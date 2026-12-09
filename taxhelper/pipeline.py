@@ -3,10 +3,11 @@
 Uses the Claude Agent SDK so the project's CLAUDE.md, subagents, skills, permissions and hooks all apply.
 """
 import asyncio
+import os
 from pathlib import Path
 
 from .aggregate import write_summary
-from .extract import extract_inbox
+from .extract import extract_inbox, format_report
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE = ROOT / "private"
@@ -25,7 +26,9 @@ async def _run_agent(year):
     opts = ClaudeAgentOptions(
         cwd=str(ROOT),
         setting_sources=["project"],           # loads CLAUDE.md, .claude/agents, skills, settings.json, hooks
-        allowed_tools=["Read", "Write", "Glob", "Grep", "Task", "Bash(python -m taxhelper calc:*)"],
+        # "Task" and "Agent" are both listed because the subagent tool name differs between versions.
+        allowed_tools=["Read", "Write", "Glob", "Grep", "Task", "Agent",
+                       "Bash(python -m taxhelper calc:*)", "Bash(python3 -m taxhelper calc:*)"],
         permission_mode="default",
         max_turns=40,
     )
@@ -36,18 +39,25 @@ async def _run_agent(year):
                 print(text)
 
 
-def run(year, inbox=None, confirm_upload=True, skip_extract=False, skip_agent=False):
+def _require_api_key():
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        raise ValueError("ANTHROPIC_API_KEY is not set. Export your own key first (see README).")
+
+
+def run(year, inbox=None, confirm_upload=True, skip_extract=False, skip_agent=False, force=False):
     inbox = Path(inbox) if inbox else PRIVATE / "inbox"
     extracted = PRIVATE / "extracted"
     if not skip_extract and inbox.exists() and any(inbox.iterdir()):
+        _require_api_key()
         if confirm_upload:
             ans = input(f"Send documents in {inbox} to the Anthropic API for extraction? [y/N] ")
             if ans.strip().lower() != "y":
                 print("Aborted. Nothing was sent.")
                 return
-        recs = extract_inbox(inbox, extracted)
-        print(f"Extracted {len(recs)} document(s).")
+        print(format_report(extract_inbox(inbox, extracted, force=force)))
     s = write_summary(extracted, PRIVATE, year)
     print(f"Summary written to private/extracted-summary.md ({len(s['needs_review'])} item(s) need review).")
     if not skip_agent:
+        _require_api_key()
         asyncio.run(_run_agent(year))
+        print("Done. Read private/report.md and check every open item before filing in ELSTER.")

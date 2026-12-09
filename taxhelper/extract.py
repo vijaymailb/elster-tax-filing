@@ -11,7 +11,11 @@ from pathlib import Path
 
 MODEL = os.environ.get("TAXHELPER_MODEL", "claude-sonnet-5-5")
 DOC_TYPES = ["lohnsteuerbescheinigung", "invoice", "donation_receipt", "insurance_statement", "other"]
-MEDIA = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
+MEDIA = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+         ".webp": "image/webp", ".gif": "image/gif"}
+# Approximate API limits; larger files fail. Re-scan or compress them first.
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+MAX_PDF_BYTES = 30 * 1024 * 1024
 
 STEUER_ID = re.compile(r"(?<!\d)\d{11}(?!\d)")
 IBAN = re.compile(r"\bDE\d{2}(?:\s?\d{4}){4}\s?\d{2}\b", re.I)
@@ -86,7 +90,11 @@ def validate(rec):
 def _block(path):
     ext = path.suffix.lower()
     if ext not in MEDIA:
-        raise ValueError(f"Unsupported file type: {path.name}")
+        raise ValueError(f"Unsupported file type: {path.name} (use PDF, JPG, PNG, WEBP or GIF; convert iPhone HEIC to JPG)")
+    size = path.stat().st_size
+    limit = MAX_PDF_BYTES if ext == ".pdf" else MAX_IMAGE_BYTES
+    if size > limit:
+        raise ValueError(f"{path.name} is {size // 1024 // 1024} MB; limit is about {limit // 1024 // 1024} MB. Compress or re-scan it.")
     data = base64.standard_b64encode(path.read_bytes()).decode()
     kind = "document" if ext == ".pdf" else "image"
     return {"type": kind, "source": {"type": "base64", "media_type": MEDIA[ext], "data": data}}
@@ -113,14 +121,40 @@ def extract_file(path, client=None, model=MODEL):
     return rec
 
 
-def extract_inbox(inbox, outdir, client=None, model=MODEL):
+def extract_inbox(inbox, outdir, client=None, model=MODEL, force=False):
+    """Extract every supported file in inbox. Returns a report dict; never stops on a single bad file.
+
+    Files that already have an output JSON are skipped unless force=True (saves API cost on re-runs).
+    """
     inbox, outdir = Path(inbox), Path(outdir)
+    if not inbox.is_dir():
+        raise ValueError(f"Inbox folder not found: {inbox}. Create it and put your documents there.")
     outdir.mkdir(parents=True, exist_ok=True)
-    results = []
+    report = {"extracted": [], "already_done": [], "unsupported": [], "failed": []}
     for p in sorted(inbox.iterdir()):
-        if p.suffix.lower() not in MEDIA:
+        if p.is_dir() or p.name.startswith("."):
             continue
-        rec = extract_file(p, client=client, model=model)
-        (outdir / f"{p.stem}.json").write_text(json.dumps(rec, indent=2, ensure_ascii=False), encoding="utf-8")
-        results.append(rec)
-    return results
+        if p.suffix.lower() not in MEDIA:
+            report["unsupported"].append(p.name)
+            continue
+        out = outdir / f"{p.stem}.json"
+        if out.exists() and not force:
+            report["already_done"].append(p.name)
+            continue
+        try:
+            rec = extract_file(p, client=client, model=model)
+        except Exception as err:  # API errors, size limits, unreadable files
+            report["failed"].append({"file": p.name, "error": str(err)[:300]})
+            continue
+        out.write_text(json.dumps(rec, indent=2, ensure_ascii=False), encoding="utf-8")
+        report["extracted"].append(rec)
+    return report
+
+
+def format_report(report):
+    lines = [f"Extracted: {len(report['extracted'])}, already done (skipped): {len(report['already_done'])}"]
+    if report["unsupported"]:
+        lines.append("Unsupported (not sent): " + ", ".join(report["unsupported"]))
+    for f in report["failed"]:
+        lines.append(f"FAILED {f['file']}: {f['error']}")
+    return "\n".join(lines)

@@ -7,6 +7,7 @@ Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein.
 ## Two ways to use it
 **1. Chat (no code):** open this folder in Claude Code or Cowork and say "start my tax return for 2025".
 **2. Automation (Python):**
+Needs Python 3.10+ (calculators alone run on 3.9). On Windows use `python` instead of `python3`.
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
@@ -19,7 +20,8 @@ python -m taxhelper run --year 2025     # extract -> aggregate -> agent review -
 ```
 Individual steps:
 ```bash
-python -m taxhelper extract                          # documents -> private/extracted/*.json (asks before upload)
+python -m taxhelper extract                          # documents -> private/extracted/*.json (asks before upload;
+                                                     # already-processed files are skipped, --force to redo)
 python -m taxhelper aggregate --year 2025            # totals -> private/summary.json
 python -m taxhelper calc commute --year 2026 --km 18 --days 190
 python -m taxhelper calc homeoffice --year 2025 --days 60
@@ -27,6 +29,8 @@ python -m taxhelper calc compare --year 2025 --commute 1300 --homeoffice 360 --o
 python -m taxhelper calc household --year 2025 --handwerker 420
 ```
 Tests: `python -m unittest discover -s tests -t .`
+
+Supported documents: PDF (up to ~30 MB), JPG/PNG/WEBP/GIF (up to ~5 MB). Convert iPhone HEIC photos to JPG first.
 
 ## How it is built
 - **LLM for fuzzy work:** document reading (`extract.py`, Claude API with PDF/image input and forced tool-use for structured output), deduction reasoning and review (Agent SDK in `pipeline.py` using the subagents in `.claude/agents/`).

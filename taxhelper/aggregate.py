@@ -29,6 +29,8 @@ def aggregate(extracted_dir, year=None):
             e["documents"] += 1
         elif t == "donation_receipt":
             s["donations"] += _n(f.get("amount"))
+            if f.get("amount") is None:
+                s["needs_review"].append({"file": r.get("source_file"), "warnings": ["Donation amount not found."]})
         elif t == "insurance_statement":
             s["insurance"] += _n(f.get("annual_contribution"))
         elif t == "invoice":
@@ -41,6 +43,10 @@ def aggregate(extracted_dir, year=None):
                 s["invoices"][cat] += _n(f.get("total_gross"))
             else:
                 s["invoices"]["other"] += _n(f.get("total_gross"))
+            if cat in ("handwerker", "household_service") and f.get("labour_cost") is None:
+                s["needs_review"].append({"file": r.get("source_file"),
+                                         "warnings": ["Labour cost not shown separately; only labour counts. "
+                                                      "Ask the provider for an invoice that splits labour and material."]})
             if cat in ("handwerker", "household_service") and f.get("paid_by_bank_transfer") is not True:
                 s["needs_review"].append({"file": r.get("source_file"),
                                          "warnings": ["Bank transfer not confirmed; cash payments are not deductible here."]})

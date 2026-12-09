@@ -6,7 +6,8 @@ from pathlib import Path
 from . import calc
 from .pipeline import PRIVATE, run
 from .aggregate import write_summary
-from .extract import extract_inbox
+from .extract import extract_inbox, format_report
+from .pipeline import _require_api_key
 
 
 def main(argv=None):
@@ -27,11 +28,13 @@ def main(argv=None):
 
     e = sub.add_parser("extract", help="extract documents in private/inbox with the Claude API")
     e.add_argument("--inbox", default=str(PRIVATE / "inbox")); e.add_argument("--yes", action="store_true")
+    e.add_argument("--force", action="store_true", help="re-extract files that were already processed")
     g = sub.add_parser("aggregate", help="roll up private/extracted into private/summary.json")
     g.add_argument("--year", type=int)
     r = sub.add_parser("run", help="extract + aggregate + agent review")
     r.add_argument("--year", type=int, required=True); r.add_argument("--yes", action="store_true")
     r.add_argument("--skip-extract", action="store_true"); r.add_argument("--skip-agent", action="store_true")
+    r.add_argument("--force", action="store_true", help="re-extract files that were already processed")
 
     args = p.parse_args(argv)
     try:
@@ -46,15 +49,19 @@ def main(argv=None):
                 out = calc.household(args.year, args.handwerker, args.services)
             print(json.dumps(out, indent=2))
         elif args.cmd == "extract":
+            _require_api_key()
             if not args.yes and input("Send documents to the Anthropic API? [y/N] ").strip().lower() != "y":
                 print("Aborted. Nothing was sent."); return 1
-            print(f"Extracted {len(extract_inbox(args.inbox, PRIVATE / 'extracted'))} document(s).")
+            print(format_report(extract_inbox(args.inbox, PRIVATE / "extracted", force=args.force)))
         elif args.cmd == "aggregate":
             write_summary(PRIVATE / "extracted", PRIVATE, args.year); print("Wrote private/summary.json")
         elif args.cmd == "run":
-            run(args.year, confirm_upload=not args.yes, skip_extract=args.skip_extract, skip_agent=args.skip_agent)
+            run(args.year, confirm_upload=not args.yes, skip_extract=args.skip_extract,
+                skip_agent=args.skip_agent, force=args.force)
     except (KeyError, ValueError) as err:
         print(f"Error: {err}", file=sys.stderr); return 2
+    except ImportError as err:
+        print(f"Error: {err}. Run: pip install -r requirements.txt", file=sys.stderr); return 2
     return 0
 
 

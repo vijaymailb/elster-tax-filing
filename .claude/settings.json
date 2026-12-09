@@ -6,6 +6,7 @@
       "Bash(python -m taxhelper calc:*)",
       "Bash(python3 -m taxhelper calc:*)",
       "Bash(python -m taxhelper aggregate:*)",
+      "Bash(python3 -m taxhelper aggregate:*)",
       "Edit(./private/**)",
       "WebFetch(domain:www.elster.de)",
       "WebFetch(domain:www.bundesfinanzministerium.de)",
@@ -19,15 +20,22 @@
       "Bash(wget:*)",
       "Bash(git push:*)",
       "Bash(git add -f:*)",
-      "Bash(git add --force:*)"
+      "Bash(git add --force:*)",
+      "Bash(python -m taxhelper extract:*)",
+      "Bash(python3 -m taxhelper extract:*)",
+      "Bash(python -m taxhelper run:*)",
+      "Bash(python3 -m taxhelper run:*)"
     ]
   },
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Write|Edit|Bash",
+        "matcher": "Write|Edit|MultiEdit|Bash",
         "hooks": [
-          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\"" }
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\""
+          }
         ]
       }
     ]

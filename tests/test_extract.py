@@ -56,6 +56,47 @@ class ExtractTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 extract.extract_file(f, client=FakeClient({}))
 
+    def test_extract_inbox_report_and_resume(self):
+        with tempfile.TemporaryDirectory() as d:
+            inbox, out = Path(d) / "inbox", Path(d) / "out"
+            inbox.mkdir()
+            (inbox / "a.pdf").write_bytes(b"%PDF-1.4 fake")
+            (inbox / "photo.heic").write_bytes(b"x")
+            (inbox / ".DS_Store").write_bytes(b"x")
+            client = FakeClient({"doc_type": "donation_receipt", "confidence": 0.9, "fields": {"amount": 10}})
+            r1 = extract.extract_inbox(inbox, out, client=client)
+            self.assertEqual(len(r1["extracted"]), 1)
+            self.assertEqual(r1["unsupported"], ["photo.heic"])
+            r2 = extract.extract_inbox(inbox, out, client=client)
+            self.assertEqual(r2["already_done"], ["a.pdf"])
+            self.assertEqual(len(client.calls), 1)  # second run did not call the API again
+            r3 = extract.extract_inbox(inbox, out, client=client, force=True)
+            self.assertEqual(len(r3["extracted"]), 1)
+
+    def test_extract_inbox_continues_after_failure(self):
+        def boom(**kw):
+            raise RuntimeError("API down")
+        client = SimpleNamespace(messages=SimpleNamespace(create=boom))
+        with tempfile.TemporaryDirectory() as d:
+            inbox = Path(d) / "inbox"
+            inbox.mkdir()
+            (inbox / "a.pdf").write_bytes(b"%PDF")
+            (inbox / "b.pdf").write_bytes(b"%PDF")
+            r = extract.extract_inbox(inbox, Path(d) / "out", client=client)
+            self.assertEqual(len(r["failed"]), 2)
+            self.assertIn("API down", extract.format_report(r))
+
+    def test_missing_inbox(self):
+        with self.assertRaises(ValueError):
+            extract.extract_inbox("/nonexistent/inbox", "/tmp/out", client=FakeClient({}))
+
+    def test_oversized_image_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "big.jpg"
+            f.write_bytes(b"0" * (extract.MAX_IMAGE_BYTES + 1))
+            with self.assertRaises(ValueError):
+                extract.extract_file(f, client=FakeClient({}))
+
     def test_aggregate(self):
         with tempfile.TemporaryDirectory() as d:
             recs = [
@@ -75,6 +116,13 @@ class ExtractTests(unittest.TestCase):
             self.assertEqual(s["invoices"]["handwerker_labour"], 800)
             self.assertEqual(s["invoices"]["work_equipment"], 999)
             self.assertTrue(any("Bank transfer" in w for n in s["needs_review"] for w in n["warnings"]))
+
+    def test_aggregate_flags_missing_labour_cost(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "x.json").write_text(json.dumps({"doc_type": "invoice", "source_file": "x.pdf",
+                "fields": {"category": "handwerker", "total_gross": 500, "paid_by_bank_transfer": True}}))
+            s = aggregate(d)
+            self.assertTrue(any("Labour cost not shown" in w for n in s["needs_review"] for w in n["warnings"]))
 
 
 if __name__ == "__main__":

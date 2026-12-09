@@ -47,6 +47,12 @@ class CalcTests(unittest.TestCase):
     def test_negative_input(self):
         with self.assertRaises(ValueError):
             calc.commute(2025, -1, 10)
+        with self.assertRaises(ValueError):
+            calc.homeoffice(2025, -5)
+        with self.assertRaises(ValueError):
+            calc.compare_werbungskosten(2025, -1)
+        with self.assertRaises(ValueError):
+            calc.household(2025, services_labour=-10)
 
 
 if __name__ == "__main__":

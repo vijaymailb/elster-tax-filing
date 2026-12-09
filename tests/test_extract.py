@@ -1,0 +1,81 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+from taxhelper import extract
+from taxhelper.aggregate import aggregate
+
+
+class FakeClient:
+    def __init__(self, payload):
+        self.payload = payload
+        self.messages = SimpleNamespace(create=self._create)
+        self.calls = []
+
+    def _create(self, **kw):
+        self.calls.append(kw)
+        return SimpleNamespace(content=[SimpleNamespace(type="tool_use", input=self.payload)])
+
+
+class ExtractTests(unittest.TestCase):
+    def test_redact(self):
+        r = extract.redact({"a": "ID 12345678901 and DE89 3704 0044 0532 0130 00", "n": 5, "l": ["x 99999999999"]})
+        self.assertNotIn("12345678901", json.dumps(r))
+        self.assertNotIn("0532", json.dumps(r))
+        self.assertEqual(r["n"], 5)
+
+    def test_validate_flags_problems(self):
+        w = extract.validate({"doc_type": "lohnsteuerbescheinigung", "confidence": 0.5,
+                              "fields": {"brutto_arbeitslohn": 100, "lohnsteuer": 500}})
+        self.assertTrue(any("Low confidence" in x for x in w))
+        self.assertTrue(any("larger than gross" in x for x in w))
+
+    def test_validate_bad_number(self):
+        w = extract.validate({"doc_type": "donation_receipt", "confidence": 0.9, "fields": {"amount": "50 EUR"}})
+        self.assertTrue(any("non-negative number" in x for x in w))
+
+    def test_extract_file_uses_tool_and_redacts(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "spende.pdf"
+            f.write_bytes(b"%PDF-1.4 fake")
+            client = FakeClient({"doc_type": "donation_receipt", "confidence": 0.95,
+                                 "fields": {"recipient": "Hilfe e.V. 12345678901", "amount": 50.0}})
+            rec = extract.extract_file(f, client=client)
+            call = client.calls[0]
+            self.assertEqual(call["tool_choice"]["name"], "record_document")
+            self.assertEqual(call["messages"][0]["content"][0]["type"], "document")
+            self.assertNotIn("12345678901", json.dumps(rec))
+            self.assertEqual(rec["source_file"], "spende.pdf")
+
+    def test_unsupported_type(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "x.docx"
+            f.write_bytes(b"x")
+            with self.assertRaises(ValueError):
+                extract.extract_file(f, client=FakeClient({}))
+
+    def test_aggregate(self):
+        with tempfile.TemporaryDirectory() as d:
+            recs = [
+                {"doc_type": "lohnsteuerbescheinigung", "fields": {"brutto_arbeitslohn": 60000, "lohnsteuer": 10000,
+                 "solidaritaetszuschlag": 0, "kirchensteuer": 800}, "warnings": []},
+                {"doc_type": "donation_receipt", "fields": {"amount": 50}, "warnings": []},
+                {"doc_type": "donation_receipt", "fields": {"amount": 25.5}, "warnings": []},
+                {"doc_type": "invoice", "source_file": "a.pdf", "fields": {"category": "handwerker", "labour_cost": 800,
+                 "total_gross": 1500, "paid_by_bank_transfer": False}, "warnings": []},
+                {"doc_type": "invoice", "fields": {"category": "work_equipment", "total_gross": 999}, "warnings": []},
+            ]
+            for i, r in enumerate(recs):
+                (Path(d) / f"{i}.json").write_text(json.dumps(r))
+            s = aggregate(d)
+            self.assertEqual(s["employment"]["brutto"], 60000)
+            self.assertEqual(s["donations"], 75.5)
+            self.assertEqual(s["invoices"]["handwerker_labour"], 800)
+            self.assertEqual(s["invoices"]["work_equipment"], 999)
+            self.assertTrue(any("Bank transfer" in w for n in s["needs_review"] for w in n["warnings"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

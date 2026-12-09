@@ -1,0 +1,40 @@
+{
+  "_note": "status: 'reported' = found in consumer guides on 2026-12-09, 'unverified' = from memory, check before use. Confirm everything against ELSTER/BMF/EStG.",
+  "_sources": [
+    "https://www.zdfheute.de/ratgeber/steuererklaerung-2025-frist-elster-tipps-100.html",
+    "https://www.steuertipps.de/finanzamt-formalitaeten/pauschbetraege-freibetraege-und-hoechstbetraege-fuer-die-steuererklaerung",
+    "https://wundertax.de/ratgeber-steuern/steueraenderungen-2026/"
+  ],
+  "years": {
+    "2025": {
+      "arbeitnehmer_pauschbetrag": {"value": 1230, "status": "reported"},
+      "sonderausgaben_pauschbetrag": {"value": 36, "status": "reported"},
+      "grundfreibetrag": {"value": 12096, "status": "reported"},
+      "homeoffice_per_day": {"value": 6, "status": "reported"},
+      "homeoffice_max_days": {"value": 210, "status": "reported"},
+      "commute_threshold_km": {"value": 20, "status": "reported"},
+      "commute_rate_first_km": {"value": 0.30, "status": "reported"},
+      "commute_rate_beyond_km": {"value": 0.38, "status": "reported"},
+      "commute_cap_without_car": {"value": 4500, "status": "unverified"},
+      "gwg_limit_net": {"value": 800, "status": "unverified"},
+      "household_rate": {"value": 0.20, "status": "unverified"},
+      "handwerker_max_reduction": {"value": 1200, "status": "unverified"},
+      "household_services_max_reduction": {"value": 4000, "status": "unverified"}
+    },
+    "2026": {
+      "arbeitnehmer_pauschbetrag": {"value": 1230, "status": "reported"},
+      "sonderausgaben_pauschbetrag": {"value": 36, "status": "reported"},
+      "grundfreibetrag": {"value": 12348, "status": "reported"},
+      "homeoffice_per_day": {"value": 6, "status": "reported"},
+      "homeoffice_max_days": {"value": 210, "status": "reported"},
+      "commute_threshold_km": {"value": 0, "status": "reported"},
+      "commute_rate_first_km": {"value": 0.38, "status": "reported"},
+      "commute_rate_beyond_km": {"value": 0.38, "status": "reported"},
+      "commute_cap_without_car": {"value": 4500, "status": "unverified"},
+      "gwg_limit_net": {"value": 800, "status": "unverified"},
+      "household_rate": {"value": 0.20, "status": "unverified"},
+      "handwerker_max_reduction": {"value": 1200, "status": "unverified"},
+      "household_services_max_reduction": {"value": 4000, "status": "unverified"}
+    }
+  }
+}

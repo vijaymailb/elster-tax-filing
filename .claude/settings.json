@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(./**)",
+      "Write(./private/**)",
+      "Bash(python -m taxhelper calc:*)",
+      "Bash(python3 -m taxhelper calc:*)",
+      "Bash(python -m taxhelper aggregate:*)",
+      "Edit(./private/**)",
+      "WebFetch(domain:www.elster.de)",
+      "WebFetch(domain:www.bundesfinanzministerium.de)",
+      "WebFetch(domain:www.gesetze-im-internet.de)",
+      "WebFetch(domain:www.bzst.de)"
+    ],
+    "deny": [
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(git push:*)",
+      "Bash(git add -f:*)",
+      "Bash(git add --force:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\"" }
+        ]
+      }
+    ]
+  }
+}

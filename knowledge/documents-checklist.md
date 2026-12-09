@@ -1,0 +1,17 @@
+# Documents checklist (employee)
+
+Always
+- Steuer-ID and bank details for refund (enter in ELSTER only)
+- Lohnsteuerbescheinigung from each employer (usually pre-filled via Belegabruf)
+
+If applicable
+- Health and care insurance statements (often transmitted automatically; check)
+- Riester / Rürup / bAV statements
+- Donation receipts (Zuwendungsbestätigung)
+- Church tax payments (on the Lohnsteuerbescheinigung)
+- Invoices for work equipment, training, job application costs, union fees
+- Commute facts: working days, distance, public transport tickets if costs exceed the flat rate
+- Craftsman and household service invoices plus proof of bank transfer
+- Childcare invoices, school fees, Kindergeld notices
+- Unemployment, parental or sickness benefit notices (Progressionsvorbehalt)
+- Previous tax assessment (Steuerbescheid) for reference

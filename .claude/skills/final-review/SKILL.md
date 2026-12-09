@@ -1,0 +1,5 @@
+---
+name: final-review
+description: Run an independent check of the prepared return data before the user submits. Use when the user says "check everything" or "ready to submit".
+---
+Delegate to the `return-reviewer` subagent. Present its issues ranked by risk. Do not fix anything without the user's confirmation. Finish with: "Verify against ELSTER's own plausibility checks (Prüfen) before sending."

@@ -11,6 +11,7 @@ Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein.
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 export ANTHROPIC_API_KEY=...            # your own key
+# If the agent step says the Claude Code CLI is missing: npm install -g @anthropic-ai/claude-code
 
 mkdir -p private/inbox                  # drop PDFs/photos of payslip, invoices, receipts here
 cp templates/my-tax-data.template.md private/my-tax-data.md   # fill in

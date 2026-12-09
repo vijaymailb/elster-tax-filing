@@ -1,6 +1,6 @@
 # Key figures (verify before relying on them)
 
-Status: researched 2026-12-09 from consumer guides, not statute texts. Confirm against the official sources linked at the bottom. Add a new row when a year changes; never overwrite old years.
+Status: researched 2026-12-09 from consumer guides, not statute texts. Confirm against the official sources linked at the bottom. Add a new year column when a year changes; never overwrite old years. Re-check filing deadlines each year too.
 
 | Item | 2025 | 2026 | Note |
 |---|---|---|---|
@@ -12,7 +12,11 @@ Status: researched 2026-12-09 from consumer guides, not statute texts. Confirm a
 | Sonderausgaben-Pauschbetrag | 36 EUR | 36 EUR | 72 EUR joint |
 | Home office flat rate | 6 EUR/day, max 1,260 EUR (210 days) | same | Conditions apply |
 | Commuting allowance (Entfernungspauschale) | 0.30 EUR/km first 20 km, 0.38 EUR from km 21 | 0.38 EUR/km from km 1 | 2026 change reported by one source; verify |
-| Work equipment immediate write-off | up to 800 EUR net per item | same | Verify |
+| Work equipment immediate write-off | up to 800 EUR net per item | same | Unverified, from memory |
+| Commute cap without own car | 4,500 EUR per year | same | Unverified, from memory |
+| Household services / craftsman tax reduction | 20% of labour cost; max 4,000 EUR (services), 1,200 EUR (craftsman) | same | Unverified, from memory. Labour cost only, bank transfer required |
+
+These rows mirror `data/key_figures.json`, which the calculators use. Keep both in sync.
 
 ## Official sources to check
 - https://www.elster.de

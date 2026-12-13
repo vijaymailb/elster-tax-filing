@@ -37,10 +37,37 @@ Supported documents: PDF (up to ~30 MB), JPG/PNG/WEBP/GIF (up to ~5 MB). Convert
 - **Code for numbers:** `calc.py` and `aggregate.py` are deterministic and unit-tested. Figures come from `data/key_figures.json` with a year and a status (`verified`, `reported`, `unverified`); every result lists figures that are not fully verified.
 - **Guardrails:** `CLAUDE.md` rules, `.claude/settings.json` permissions, `.claude/hooks/guard.py` (blocks Steuer-ID/IBAN outside `private/`, blocks staging or uploading `private/`), extraction output redacted before saving.
 
-## Privacy
-- Everything personal lives in `private/` (git-ignored).
-- `extract`/`run` send your documents to the Anthropic API after an explicit confirmation. Skip them if you do not want that; the chat flow and calculators work without uploads.
-- Do not paste Steuer-ID or IBAN into chat.
+## Privacy and guardrails
+
+### What leaves your computer (both ways of using it)
+- Anything you attach, paste or screenshot in chat, and anything the agent reads from a file, is sent to Anthropic. The same applies to `extract` and `run`.
+- The tool's automatic redaction only cleans what it **saves** (`private/extracted/*.json`). The original file is sent in full. **Black out your Steuer-ID, IBAN, address, date of birth and the employer's Steuernummer before sharing or dropping a file in `private/inbox/`.** Keep amounts, Steuerklasse and tax year visible.
+- Nothing is sent if you only use the calculators (`calc`) and `aggregate`: they run locally.
+- Your `ANTHROPIC_API_KEY` stays in your shell environment. `.env` is git-ignored; never commit a key.
+
+### Chat flow (Claude Code or similar)
+- Share screenshots in batches of 3-5, sharp and full-page. Ask the agent to show what it read and correct wrong numbers before they are saved to `private/my-tax-data.md`.
+- Agent rules (`CLAUDE.md`): it never asks for Steuer-ID, Steuernummer, IBAN or address; never writes personal data outside `private/`; never claims to file or submit anything; never invents figures; flags out-of-scope income early; ends every answer with open items for you.
+- Permissions (`.claude/settings.json`): the agent may write only under `private/`; `curl`, `wget`, `git push` and `git add -f` are denied; it may not run `extract` or `run` itself (you run them and confirm); web access is limited to elster.de, bundesfinanzministerium.de, gesetze-im-internet.de and bzst.de.
+- Hook (`.claude/hooks/guard.py`): blocks writing a Steuer-ID or IBAN outside `private/`, staging or committing files from `private/`, network commands that mention `private/`, and shell commands containing a Steuer-ID or IBAN.
+- Limits: the hook and permissions are enforced by Claude Code and the Agent SDK. Other apps may not apply them, so rely on your own care. The hook is pattern-based (it does not stop you pasting something into chat) and does not check files the agent reads.
+
+### Python commands
+- `extract` and `run` ask `Send documents ... to the Anthropic API? [y/N]` before anything is uploaded. `--yes` skips the prompt; do not use it unless you have already redacted your files.
+- Only PDF, JPG, PNG, WEBP and GIF are sent. Other files are listed as unsupported and skipped. Size limits apply (PDF ~30 MB, images ~5 MB).
+- Output goes only to `private/extracted/`, `private/summary.json`, `private/extracted-summary.md` and `private/report.md`. Steuer-ID and IBAN patterns are masked in the saved JSON.
+- Duplicate scans are counted once and flagged. Documents with low confidence (< 0.7), implausible numbers, missing labour cost or unconfirmed bank transfer are listed under "Needs manual review". Check those against the originals.
+- Figures come from `data/key_figures.json` with a status (`verified`, `reported`, `unverified`); every calculator result lists the ones that are not fully verified.
+
+### Git and GitHub
+- Everything personal lives in `private/` (git-ignored: `private/*`, plus `*.pdf`, `*.xlsx`, `*.csv`, `.env`). Keep documents inside `private/`; image files outside it are not ignored.
+- Before your first commit, set your identity to your GitHub noreply address with your real numeric ID (GitHub settings, Emails): `git config user.email "<ID>+<username>@users.noreply.github.com"`. A wrong ID can credit commits to another account.
+- Run `git status` before every commit and make sure nothing from `private/` appears. Never include personal data in pull requests.
+
+### Limits
+- Not tax advice. You file yourself in ELSTER; the tool never submits anything.
+- Scope is employees (Anlage N). Freelance, rental, foreign income and crypto are out of scope.
+- Check whether you are required to file: it decides your deadline, and late filing can cost at least 25 EUR per month.
 
 ## Layout
 ```

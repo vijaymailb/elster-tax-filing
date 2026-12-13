@@ -5,6 +5,7 @@ A Claude-powered helper for employees in Germany preparing their income tax retu
 Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein.
 
 ## What it can do
+- **Tax years 2023 to 2026:** deadlines for each year (mandatory filers and the 4-year voluntary window), year-specific figures and the correct income tax tariff for each.
 - **Intake and scoping:** interviews you about your year, screens for out-of-scope situations first, and shows deadline status (regular, with advisor, voluntary-filing window, late-filing penalty).
 - **Document reading:** extracts figures from a Lohnsteuerbescheinigung (gross wage, tax withheld, Steuerklasse, social insurance shares, Kurzarbeitergeld and similar), invoices and receipts, donation receipts, insurance statements and maintenance transfer proofs (PDF or image). Duplicate scans are counted once, and anything uncertain is listed for manual review.
 - **Documents check:** compares what you have with what you need and says where to get the rest (employer, insurer, ELSTER Belegabruf, bank).
@@ -21,7 +22,7 @@ Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein.
 - It does not decide legal questions for you, such as whether a relative counts as needy or whether you must file. The Finanzamt decides.
 - No help with freelance or trade income, rental (Anlage V), income earned abroad, capital gains beyond Sparerpauschbetrag questions, crypto, inheritance or company shares. Interest or fund income from foreign accounts is flagged, not handled.
 - Vorsorgeaufwendungen, Kinder and doppelte Haushaltsführung get guidance only, with no calculator.
-- Tax years 2025 and 2026 only. Most figures come from consumer guides, not statute texts, and are marked `reported` or `unverified`; every calculator result lists them. The country group for 2026 is assumed.
+- Tax years 2023 to 2026 only (earlier years differ, e.g. the home office flat rate). The income tax tariff and the Grundfreibetrag are verified from the statute for all four years. Other figures come mostly from consumer guides, not statute texts, and are marked `reported` or `unverified`; every calculator result lists them. Country groups for 2026 are assumed, and for 2023 you must pass the group yourself.
 - It does not translate documents. Foreign documents must be in German or officially translated.
 
 ## Two ways to use it

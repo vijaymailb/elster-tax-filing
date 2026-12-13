@@ -1,5 +1,5 @@
 {
-  "_note": "status: 'verified' = official publication read directly, 'reported' = found in consumer guides on 2026-12-09, 'unverified' = from memory or assumed, check before use. Confirm everything against ELSTER/BMF/EStG.",
+  "_note": "status: 'verified' = official publication read directly, 'reported' = found in consumer guides on 2026-12-09, 'unverified' = from memory or assumed, check before use. Confirm everything against ELSTER/BMF/EStG. Tariff values and Grundfreibetrag for 2023-2026 were read from the statute text on 2026-12-13. The 2024 Grundfreibetrag is 11,784 EUR (raised retroactively by the Gesetz zur steuerlichen Freistellung des Existenzminimums 2024), not 11,604.",
   "_sources": [
     "https://www.zdfheute.de/ratgeber/steuererklaerung-2025-frist-elster-tipps-100.html",
     "https://www.steuertipps.de/finanzamt-formalitaeten/pauschbetraege-freibetraege-und-hoechstbetraege-fuer-die-steuererklaerung",
@@ -7,66 +7,449 @@
     "https://www.finanztip.de/steuererklaerung-anlage-unterhalt/",
     "https://www.gesetze-im-internet.de/estg/__32a.html (tariff formula, version valid from 2026)",
     "https://finanzamt-bw.fv-bwl.de/Startseite/Service/Wie+hoch+ist+die+Einkommensteuer_ (2025 tariff zone boundaries)",
-    "BMF letter 2 Dec 2025, IV C 3 - S 2285/00019/007/068 (Laendergruppeneinteilung ab 1 Jan 2025), copy: https://www.steuerschroeder.de/blog/wp-content/uploads/2025/12/2025-12-02-beruecks-auslaendischer-verhaeltnisse.pdf"
+    "BMF letter 2 Dec 2025, IV C 3 - S 2285/00019/007/068 (Laendergruppeneinteilung ab 1 Jan 2025), copy: https://www.steuerschroeder.de/blog/wp-content/uploads/2025/12/2025-12-02-beruecks-auslaendischer-verhaeltnisse.pdf",
+    "§ 32a EStG consolidated versions for VZ 2023, 2024 (as amended by G. v. 2 Dec 2024, BGBl. 2024 I Nr. 386) and 2025: https://www.buzer.de/gesetz/4499/al189255-0.htm , https://www.buzer.de/gesetz/4499/al208540-0.htm , https://www.buzer.de/gesetz/4499/al210146-0.htm"
   ],
   "years": {
+    "2023": {
+      "arbeitnehmer_pauschbetrag": {
+        "value": 1230,
+        "status": "reported"
+      },
+      "sonderausgaben_pauschbetrag": {
+        "value": 36,
+        "status": "unverified"
+      },
+      "grundfreibetrag": {
+        "value": 10908,
+        "status": "verified"
+      },
+      "homeoffice_per_day": {
+        "value": 6,
+        "status": "reported"
+      },
+      "homeoffice_max_days": {
+        "value": 210,
+        "status": "reported"
+      },
+      "commute_threshold_km": {
+        "value": 20,
+        "status": "unverified"
+      },
+      "commute_rate_first_km": {
+        "value": 0.3,
+        "status": "reported"
+      },
+      "commute_rate_beyond_km": {
+        "value": 0.38,
+        "status": "unverified"
+      },
+      "commute_cap_without_car": {
+        "value": 4500,
+        "status": "unverified"
+      },
+      "gwg_limit_net": {
+        "value": 800,
+        "status": "unverified"
+      },
+      "household_rate": {
+        "value": 0.2,
+        "status": "unverified"
+      },
+      "handwerker_max_reduction": {
+        "value": 1200,
+        "status": "unverified"
+      },
+      "household_services_max_reduction": {
+        "value": 4000,
+        "status": "unverified"
+      },
+      "unterhalt_hoechstbetrag": {
+        "value": 10908,
+        "status": "reported"
+      },
+      "unterhalt_eigene_einkuenfte_grenze": {
+        "value": 624,
+        "status": "unverified"
+      },
+      "laendergruppe_1_factor": {
+        "value": 1.0,
+        "status": "unverified"
+      },
+      "laendergruppe_2_factor": {
+        "value": 0.75,
+        "status": "unverified"
+      },
+      "laendergruppe_3_factor": {
+        "value": 0.5,
+        "status": "unverified"
+      },
+      "laendergruppe_4_factor": {
+        "value": 0.25,
+        "status": "unverified"
+      },
+      "tarif_z2_end": {
+        "value": 15999,
+        "status": "verified"
+      },
+      "tarif_z2_coef": {
+        "value": 979.18,
+        "status": "verified"
+      },
+      "tarif_z3_end": {
+        "value": 62809,
+        "status": "verified"
+      },
+      "tarif_z3_coef": {
+        "value": 192.59,
+        "status": "verified"
+      },
+      "tarif_z3_const": {
+        "value": 966.53,
+        "status": "verified"
+      },
+      "tarif_z4_end": {
+        "value": 277825,
+        "status": "verified"
+      },
+      "tarif_z4_sub": {
+        "value": 9972.98,
+        "status": "verified"
+      },
+      "tarif_z5_sub": {
+        "value": 18307.73,
+        "status": "verified"
+      }
+    },
+    "2024": {
+      "arbeitnehmer_pauschbetrag": {
+        "value": 1230,
+        "status": "reported"
+      },
+      "sonderausgaben_pauschbetrag": {
+        "value": 36,
+        "status": "unverified"
+      },
+      "grundfreibetrag": {
+        "value": 11784,
+        "status": "verified"
+      },
+      "homeoffice_per_day": {
+        "value": 6,
+        "status": "reported"
+      },
+      "homeoffice_max_days": {
+        "value": 210,
+        "status": "reported"
+      },
+      "commute_threshold_km": {
+        "value": 20,
+        "status": "unverified"
+      },
+      "commute_rate_first_km": {
+        "value": 0.3,
+        "status": "reported"
+      },
+      "commute_rate_beyond_km": {
+        "value": 0.38,
+        "status": "unverified"
+      },
+      "commute_cap_without_car": {
+        "value": 4500,
+        "status": "unverified"
+      },
+      "gwg_limit_net": {
+        "value": 800,
+        "status": "unverified"
+      },
+      "household_rate": {
+        "value": 0.2,
+        "status": "unverified"
+      },
+      "handwerker_max_reduction": {
+        "value": 1200,
+        "status": "unverified"
+      },
+      "household_services_max_reduction": {
+        "value": 4000,
+        "status": "unverified"
+      },
+      "unterhalt_hoechstbetrag": {
+        "value": 11784,
+        "status": "reported"
+      },
+      "unterhalt_eigene_einkuenfte_grenze": {
+        "value": 624,
+        "status": "unverified"
+      },
+      "laendergruppe_1_factor": {
+        "value": 1.0,
+        "status": "unverified"
+      },
+      "laendergruppe_2_factor": {
+        "value": 0.75,
+        "status": "unverified"
+      },
+      "laendergruppe_3_factor": {
+        "value": 0.5,
+        "status": "unverified"
+      },
+      "laendergruppe_4_factor": {
+        "value": 0.25,
+        "status": "unverified"
+      },
+      "tarif_z2_end": {
+        "value": 17005,
+        "status": "verified"
+      },
+      "tarif_z2_coef": {
+        "value": 954.8,
+        "status": "verified"
+      },
+      "tarif_z3_end": {
+        "value": 66760,
+        "status": "verified"
+      },
+      "tarif_z3_coef": {
+        "value": 181.19,
+        "status": "verified"
+      },
+      "tarif_z3_const": {
+        "value": 991.21,
+        "status": "verified"
+      },
+      "tarif_z4_end": {
+        "value": 277825,
+        "status": "verified"
+      },
+      "tarif_z4_sub": {
+        "value": 10636.31,
+        "status": "verified"
+      },
+      "tarif_z5_sub": {
+        "value": 18971.06,
+        "status": "verified"
+      }
+    },
     "2025": {
-      "arbeitnehmer_pauschbetrag": {"value": 1230, "status": "reported"},
-      "sonderausgaben_pauschbetrag": {"value": 36, "status": "reported"},
-      "grundfreibetrag": {"value": 12096, "status": "reported"},
-      "homeoffice_per_day": {"value": 6, "status": "reported"},
-      "homeoffice_max_days": {"value": 210, "status": "reported"},
-      "commute_threshold_km": {"value": 20, "status": "reported"},
-      "commute_rate_first_km": {"value": 0.30, "status": "reported"},
-      "commute_rate_beyond_km": {"value": 0.38, "status": "reported"},
-      "commute_cap_without_car": {"value": 4500, "status": "unverified"},
-      "gwg_limit_net": {"value": 800, "status": "unverified"},
-      "household_rate": {"value": 0.20, "status": "unverified"},
-      "handwerker_max_reduction": {"value": 1200, "status": "unverified"},
-      "household_services_max_reduction": {"value": 4000, "status": "unverified"},
-      "unterhalt_hoechstbetrag": {"value": 12096, "status": "reported"},
-      "unterhalt_eigene_einkuenfte_grenze": {"value": 624, "status": "reported"},
-      "laendergruppe_1_factor": {"value": 1.0, "status": "verified"},
-      "laendergruppe_2_factor": {"value": 0.75, "status": "verified"},
-      "laendergruppe_3_factor": {"value": 0.5, "status": "verified"},
-      "laendergruppe_4_factor": {"value": 0.25, "status": "verified"},
-      "tarif_z2_end": {"value": 17443, "status": "reported"},
-      "tarif_z2_coef": {"value": 932.30, "status": "reported"},
-      "tarif_z3_end": {"value": 68480, "status": "verified"},
-      "tarif_z3_coef": {"value": 176.64, "status": "reported"},
-      "tarif_z3_const": {"value": 1015.13, "status": "reported"},
-      "tarif_z4_end": {"value": 277825, "status": "verified"},
-      "tarif_z4_sub": {"value": 10911.92, "status": "reported"},
-      "tarif_z5_sub": {"value": 19246.67, "status": "reported"}
+      "arbeitnehmer_pauschbetrag": {
+        "value": 1230,
+        "status": "reported"
+      },
+      "sonderausgaben_pauschbetrag": {
+        "value": 36,
+        "status": "reported"
+      },
+      "grundfreibetrag": {
+        "value": 12096,
+        "status": "verified"
+      },
+      "homeoffice_per_day": {
+        "value": 6,
+        "status": "reported"
+      },
+      "homeoffice_max_days": {
+        "value": 210,
+        "status": "reported"
+      },
+      "commute_threshold_km": {
+        "value": 20,
+        "status": "reported"
+      },
+      "commute_rate_first_km": {
+        "value": 0.3,
+        "status": "reported"
+      },
+      "commute_rate_beyond_km": {
+        "value": 0.38,
+        "status": "reported"
+      },
+      "commute_cap_without_car": {
+        "value": 4500,
+        "status": "unverified"
+      },
+      "gwg_limit_net": {
+        "value": 800,
+        "status": "unverified"
+      },
+      "household_rate": {
+        "value": 0.2,
+        "status": "unverified"
+      },
+      "handwerker_max_reduction": {
+        "value": 1200,
+        "status": "unverified"
+      },
+      "household_services_max_reduction": {
+        "value": 4000,
+        "status": "unverified"
+      },
+      "unterhalt_hoechstbetrag": {
+        "value": 12096,
+        "status": "reported"
+      },
+      "unterhalt_eigene_einkuenfte_grenze": {
+        "value": 624,
+        "status": "reported"
+      },
+      "laendergruppe_1_factor": {
+        "value": 1.0,
+        "status": "verified"
+      },
+      "laendergruppe_2_factor": {
+        "value": 0.75,
+        "status": "verified"
+      },
+      "laendergruppe_3_factor": {
+        "value": 0.5,
+        "status": "verified"
+      },
+      "laendergruppe_4_factor": {
+        "value": 0.25,
+        "status": "verified"
+      },
+      "tarif_z2_end": {
+        "value": 17443,
+        "status": "verified"
+      },
+      "tarif_z2_coef": {
+        "value": 932.3,
+        "status": "verified"
+      },
+      "tarif_z3_end": {
+        "value": 68480,
+        "status": "verified"
+      },
+      "tarif_z3_coef": {
+        "value": 176.64,
+        "status": "verified"
+      },
+      "tarif_z3_const": {
+        "value": 1015.13,
+        "status": "verified"
+      },
+      "tarif_z4_end": {
+        "value": 277825,
+        "status": "verified"
+      },
+      "tarif_z4_sub": {
+        "value": 10911.92,
+        "status": "verified"
+      },
+      "tarif_z5_sub": {
+        "value": 19246.67,
+        "status": "verified"
+      }
     },
     "2026": {
-      "arbeitnehmer_pauschbetrag": {"value": 1230, "status": "reported"},
-      "sonderausgaben_pauschbetrag": {"value": 36, "status": "reported"},
-      "grundfreibetrag": {"value": 12348, "status": "reported"},
-      "homeoffice_per_day": {"value": 6, "status": "reported"},
-      "homeoffice_max_days": {"value": 210, "status": "reported"},
-      "commute_threshold_km": {"value": 0, "status": "reported"},
-      "commute_rate_first_km": {"value": 0.38, "status": "reported"},
-      "commute_rate_beyond_km": {"value": 0.38, "status": "reported"},
-      "commute_cap_without_car": {"value": 4500, "status": "unverified"},
-      "gwg_limit_net": {"value": 800, "status": "unverified"},
-      "household_rate": {"value": 0.20, "status": "unverified"},
-      "handwerker_max_reduction": {"value": 1200, "status": "unverified"},
-      "household_services_max_reduction": {"value": 4000, "status": "unverified"},
-      "unterhalt_hoechstbetrag": {"value": 12348, "status": "reported"},
-      "unterhalt_eigene_einkuenfte_grenze": {"value": 624, "status": "reported"},
-      "laendergruppe_1_factor": {"value": 1.0, "status": "unverified"},
-      "laendergruppe_2_factor": {"value": 0.75, "status": "unverified"},
-      "laendergruppe_3_factor": {"value": 0.5, "status": "unverified"},
-      "laendergruppe_4_factor": {"value": 0.25, "status": "unverified"},
-      "tarif_z2_end": {"value": 17799, "status": "verified"},
-      "tarif_z2_coef": {"value": 914.51, "status": "verified"},
-      "tarif_z3_end": {"value": 69878, "status": "verified"},
-      "tarif_z3_coef": {"value": 173.10, "status": "verified"},
-      "tarif_z3_const": {"value": 1034.87, "status": "verified"},
-      "tarif_z4_end": {"value": 277825, "status": "verified"},
-      "tarif_z4_sub": {"value": 11135.63, "status": "verified"},
-      "tarif_z5_sub": {"value": 19470.38, "status": "verified"}
+      "arbeitnehmer_pauschbetrag": {
+        "value": 1230,
+        "status": "reported"
+      },
+      "sonderausgaben_pauschbetrag": {
+        "value": 36,
+        "status": "reported"
+      },
+      "grundfreibetrag": {
+        "value": 12348,
+        "status": "verified"
+      },
+      "homeoffice_per_day": {
+        "value": 6,
+        "status": "reported"
+      },
+      "homeoffice_max_days": {
+        "value": 210,
+        "status": "reported"
+      },
+      "commute_threshold_km": {
+        "value": 0,
+        "status": "reported"
+      },
+      "commute_rate_first_km": {
+        "value": 0.38,
+        "status": "reported"
+      },
+      "commute_rate_beyond_km": {
+        "value": 0.38,
+        "status": "reported"
+      },
+      "commute_cap_without_car": {
+        "value": 4500,
+        "status": "unverified"
+      },
+      "gwg_limit_net": {
+        "value": 800,
+        "status": "unverified"
+      },
+      "household_rate": {
+        "value": 0.2,
+        "status": "unverified"
+      },
+      "handwerker_max_reduction": {
+        "value": 1200,
+        "status": "unverified"
+      },
+      "household_services_max_reduction": {
+        "value": 4000,
+        "status": "unverified"
+      },
+      "unterhalt_hoechstbetrag": {
+        "value": 12348,
+        "status": "reported"
+      },
+      "unterhalt_eigene_einkuenfte_grenze": {
+        "value": 624,
+        "status": "reported"
+      },
+      "laendergruppe_1_factor": {
+        "value": 1.0,
+        "status": "unverified"
+      },
+      "laendergruppe_2_factor": {
+        "value": 0.75,
+        "status": "unverified"
+      },
+      "laendergruppe_3_factor": {
+        "value": 0.5,
+        "status": "unverified"
+      },
+      "laendergruppe_4_factor": {
+        "value": 0.25,
+        "status": "unverified"
+      },
+      "tarif_z2_end": {
+        "value": 17799,
+        "status": "verified"
+      },
+      "tarif_z2_coef": {
+        "value": 914.51,
+        "status": "verified"
+      },
+      "tarif_z3_end": {
+        "value": 69878,
+        "status": "verified"
+      },
+      "tarif_z3_coef": {
+        "value": 173.1,
+        "status": "verified"
+      },
+      "tarif_z3_const": {
+        "value": 1034.87,
+        "status": "verified"
+      },
+      "tarif_z4_end": {
+        "value": 277825,
+        "status": "verified"
+      },
+      "tarif_z4_sub": {
+        "value": 11135.63,
+        "status": "verified"
+      },
+      "tarif_z5_sub": {
+        "value": 19470.38,
+        "status": "verified"
+      }
     }
   }
 }

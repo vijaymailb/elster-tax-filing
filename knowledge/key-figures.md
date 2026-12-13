@@ -1,36 +1,43 @@
 # Key figures (verify before relying on them)
 
-Status: researched 2026-12-09 from consumer guides, not statute texts. Confirm against the official sources linked at the bottom. Add a new year column when a year changes; never overwrite old years. Re-check filing deadlines each year too.
+Status: partly read from statute texts (marked verified in `data/key_figures.json`), partly from consumer guides (reported) or memory (unverified). Confirm against the official sources linked at the bottom. Add a new year column when a year changes; never overwrite old years. Re-check filing deadlines each year too.
 
-| Item | 2025 | 2026 | Note |
-|---|---|---|---|
-| Regular filing deadline for return | 31 Jul 2026 | 31 Jul 2027 | Without advisor. With Steuerberater or Lohnsteuerhilfeverein: 1 Mar 2027 for 2025 (per sources) |
-| Late filing penalty (Verspätungszuschlag) | at least 25 EUR per month | | Per sources |
-| Voluntary filing window | 4 calendar years | | e.g. tax year 2022 until 31 Dec 2026. Verify |
-| Grundfreibetrag | 12,096 EUR | 12,348 EUR | Double for joint filing |
-| Arbeitnehmer-Pauschbetrag (Werbungskosten) | 1,230 EUR | 1,230 EUR | Applied automatically if actual costs are lower |
-| Sonderausgaben-Pauschbetrag | 36 EUR | 36 EUR | 72 EUR joint |
-| Home office flat rate | 6 EUR/day, max 1,260 EUR (210 days) | same | Conditions apply |
-| Commuting allowance (Entfernungspauschale) | 0.30 EUR/km first 20 km, 0.38 EUR from km 21 | 0.38 EUR/km from km 1 | 2026 change reported by one source; verify |
-| Work equipment immediate write-off | up to 800 EUR net per item | same | Unverified, from memory |
-| Commute cap without own car | 4,500 EUR per year | same | Unverified, from memory |
-| Household services / craftsman tax reduction | 20% of labour cost; max 4,000 EUR (services), 1,200 EUR (craftsman) | same | Unverified, from memory. Labour cost only, bank transfer required |
-| Maintenance cap per supported person (§ 33a Abs. 1 EStG) | 12,096 EUR | 12,348 EUR | Equals the Grundfreibetrag; reported by consumer guides |
-| Recipient's own-income threshold | 624 EUR | 624 EUR | Reported; for abroad also reduced by the group factor (verify) |
-| Ländergruppe factors | 1 = 100%, 2 = 75%, 3 = 50%, 4 = 25% | same, assumed | 2025: verified from BMF letter of 2 Dec 2025. 2026: assumed; a newer BMF letter may exist, check bundesfinanzministerium.de |
-| Country group: India | group 4 (25%) | group 4, assumed | Verified for 2025 in the BMF letter. Belgium is group 1 |
-
-| Income tax tariff (§ 32a EStG) | zones: 0 to 12,096; to 17,443; to 68,480; to 277,825; above | zones: 0 to 12,348; to 17,799; to 69,878; to 277,825; above | 2026 formula verified from the statute. 2025 zone boundaries confirmed by Finanzamt BW; 2025 coefficients (932.30, 176.64, 1,015.13, 10,911.92, 19,246.67) are from memory/consumer sources, checked for continuity only. Full numbers in `data/key_figures.json` |
-| Splitting (joint filing) | tax = 2 × tax on half the joint taxable income | same | § 32a Abs. 5 EStG, verified |
+| Item | 2023 | 2024 | 2025 | 2026 | Note |
+|---|---|---|---|---|---|
+| Regular filing deadline (mandatory filers), no advisor | 2 Sep 2024 | 31 Jul 2025 | 31 Jul 2026 | 31 Jul 2027 | Reported. With Steuerberater or Lohnsteuerhilfeverein: 2 Jun 2025 / 30 Apr 2026 / 1 Mar 2027 for 2023 / 2024 / 2025 |
+| Voluntary filing deadline (4 calendar years) | 31 Dec 2027 | 31 Dec 2028 | 31 Dec 2029 | 31 Dec 2030 | Tax year 2022 ends 31 Dec 2026. One source gives 2 Jan 2029 for 2024 because 31 Dec 2028 is a Sunday; verify |
+| Late filing penalty (Verspätungszuschlag) | at least 25 EUR per month | same | same | same | Per sources |
+| Grundfreibetrag | 10,908 EUR | 11,784 EUR | 12,096 EUR | 12,348 EUR | Verified (§ 32a). 2024 was raised retroactively from 11,604 to 11,784. Double for joint filing |
+| Arbeitnehmer-Pauschbetrag (Werbungskosten) | 1,230 EUR | 1,230 EUR | 1,230 EUR | 1,230 EUR | Reported. Applied automatically if actual costs are lower |
+| Sonderausgaben-Pauschbetrag | 36 EUR | 36 EUR | 36 EUR | 36 EUR | 72 EUR joint. Unverified for 2023/2024 |
+| Home office flat rate | 6 EUR/day, max 1,260 EUR (210 days) | same | same | same | Reported. Conditions apply. (Before 2023: 5 EUR, 120 days) |
+| Commuting allowance (Entfernungspauschale) | 0.30 EUR/km first 20 km, 0.38 from km 21 | same | same | 0.38 EUR/km from km 1 | 0.30 for the first 20 km is reported. 0.38 from km 21 for 2023/2024 is from memory (not found in the sources checked); 2026 change reported by one source. Verify |
+| Work equipment immediate write-off | up to 800 EUR net per item | same | same | same | Unverified, from memory |
+| Commute cap without own car | 4,500 EUR per year | same | same | same | Unverified, from memory |
+| Household services / craftsman tax reduction | 20% of labour cost; max 4,000 EUR (services), 1,200 EUR (craftsman) | same | same | same | Unverified, from memory. Labour cost only, bank transfer required |
+| Maintenance cap per supported person (§ 33a Abs. 1 EStG) | 10,908 EUR | 11,784 EUR | 12,096 EUR | 12,348 EUR | Equals the Grundfreibetrag; reported by consumer guides |
+| Recipient's own-income threshold | 624 EUR | 624 EUR | 624 EUR | 624 EUR | Reported for 2025; for abroad also reduced by the group factor (verify) |
+| Ländergruppe factors | 1 = 100%, 2 = 75%, 3 = 50%, 4 = 25% | same | same | same, assumed | 2025 verified from the BMF letter of 2 Dec 2025; other years follow the same system, unverified. A newer BMF letter may exist for 2026 |
+| Country group: India | group 4 (25%) | group 4 | group 4 | group 4, assumed | 2025 verified in the BMF letter; 2024 inferred (India is not in its change list); 2023 not built in, pass the group. Belgium is group 1 |
+| Income tax tariff (§ 32a EStG) | zones to 10,908; 15,999; 62,809; 277,825 | zones to 11,784; 17,005; 66,760; 277,825 | zones to 12,096; 17,443; 68,480; 277,825 | zones to 12,348; 17,799; 69,878; 277,825 | All four years verified from the statute text (consolidated versions). Full coefficients in `data/key_figures.json` |
+| Splitting (joint filing) | tax = 2 × tax on half the joint taxable income | same | same | same | § 32a Abs. 5 EStG, verified |
 
 These rows mirror `data/key_figures.json`, which the calculators use. Keep both in sync.
+
+## Earlier years
+- The calculators support 2023 to 2026. Tax year 2022 and earlier are not covered (for example the home office flat rate was 5 EUR for at most 120 days in 2022).
+- Rules that changed in 2025 and so differ for 2023/2024: maintenance paid abroad must be sent by bank transfer to the recipient's own account since 2025; before that, other payment methods needed strict proof.
+- Check which filing deadline applies to you: mandatory filers (for example Steuerklasse III/V) have the regular deadline, voluntary filers the 4-year window.
 
 ## Official sources to check
 - https://www.elster.de
 - https://www.bundesfinanzministerium.de
 - https://www.gesetze-im-internet.de (EStG)
+- https://www.buzer.de/32a_EStG.htm (consolidated versions of § 32a by year)
 
 ## Researched from
 - https://www.zdfheute.de/ratgeber/steuererklaerung-2025-frist-elster-tipps-100.html
 - https://www.steuertipps.de/finanzamt-formalitaeten/pauschbetraege-freibetraege-und-hoechstbetraege-fuer-die-steuererklaerung
 - https://wundertax.de/ratgeber-steuern/steueraenderungen-2026/
+- https://www.finanztip.de/steuererklaerung-anlage-unterhalt/
+- https://finanzamt-bw.fv-bwl.de/9361700 (filing deadlines 2023 to 2027)

@@ -72,8 +72,9 @@ def aggregate(extracted_dir, year=None):
             else:
                 s["unterhalt"]["excluded_not_bank_transfer"] += amt
                 s["needs_review"].append({"file": r.get("source_file"), "warnings": [
-                    "Maintenance payment is not a confirmed bank transfer to the recipient's own account; "
-                    "cash and payments to third parties are not deductible (since 2025). Not counted."]})
+                    "Maintenance payment is not a confirmed bank transfer to the recipient's own account. Since 2025 cash "
+                    "and payments to third parties are not deductible; for earlier years they need strict proof "
+                    "(e.g. signed receipts). Not counted here; ask a professional if you rely on them."]})
         elif t == "invoice":
             cat = f.get("category")
             if cat == "handwerker":

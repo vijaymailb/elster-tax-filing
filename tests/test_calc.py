@@ -47,6 +47,22 @@ class CalcTests(unittest.TestCase):
         self.assertEqual(r["deductible"], 2400)
         self.assertTrue(any("unterhalt_hoechstbetrag" in w for w in r["warnings"]))
 
+    def test_earlier_years(self):
+        self.assertEqual(calc.income_tax(2023, 10908)["income_tax"], 0)
+        self.assertEqual(calc.income_tax(2024, 11784)["income_tax"], 0)  # 11,784 not 11,604
+        self.assertGreater(calc.income_tax(2024, 11800)["income_tax"], 0)
+        self.assertEqual(calc.splitting(2024, 23568)["tax_joint"], 0)
+        self.assertEqual(calc.homeoffice(2023, 300)["amount"], 1260)
+        self.assertAlmostEqual(calc.commute(2024, 30, 200)["amount"], (20 * 0.30 + 10 * 0.38) * 200)
+
+    def test_unterhalt_earlier_years(self):
+        r = calc.unterhalt(2024, country="india", paid=5000)
+        self.assertEqual(r["max_per_person"], 2946)
+        self.assertTrue(any("Before 2025" in w for w in r["warnings"]))
+        with self.assertRaises(ValueError):
+            calc.unterhalt(2023, country="india", paid=100)  # 2023 list not built in: pass --group
+        self.assertEqual(calc.unterhalt(2023, group=4, paid=5000)["max_per_person"], 2727)
+
     def test_unterhalt_capped(self):
         self.assertEqual(calc.unterhalt(2025, group=4, paid=6000)["deductible"], 3024)
 
@@ -74,7 +90,8 @@ class CalcTests(unittest.TestCase):
         self.assertGreater(calc.income_tax(2026, 12400)["income_tax"], 0)
 
     def test_tax_is_continuous_and_monotonic(self):
-        for year, bounds in ((2025, (12096, 17443, 68480, 277825)), (2026, (12348, 17799, 69878, 277825))):
+        for year, bounds in ((2023, (10908, 15999, 62809, 277825)), (2024, (11784, 17005, 66760, 277825)),
+                             (2025, (12096, 17443, 68480, 277825)), (2026, (12348, 17799, 69878, 277825))):
             prev = -1
             for b in bounds[1:]:
                 lo, hi = calc.income_tax(year, b)["income_tax"], calc.income_tax(year, b + 1)["income_tax"]

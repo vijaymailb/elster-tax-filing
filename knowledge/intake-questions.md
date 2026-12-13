@@ -11,7 +11,7 @@ The master list of questions is `templates/my-tax-data.template.md` (sections A 
 6. Privacy: never ask for Steuer-ID, Steuernummer, IBAN, full address or date of birth in chat. Those are entered in ELSTER only.
 
 ## Scope check comes first (section A)
-- Any yes to freelance or side business, rental, income or assets abroad (for example interest, rent, dividends or a pension in India), shares, options, RSUs, crypto, asset sales, severance, inheritance, part-year residence abroad or pension income: stop the detailed work for that item and tell the user it is out of scope or needs a professional, before asking more. A German salary paid into a non-German SEPA account such as Wise Belgium is not foreign income; interest or funds on that account are asked in the capital-income line.
+- Any yes to freelance or side business, rental, income or assets abroad (for example interest, rent, dividends or a pension in another country), shares, options, RSUs, crypto, asset sales, severance, inheritance, part-year residence abroad or pension income: stop the detailed work for that item and tell the user it is out of scope or needs a professional, before asking more. A German salary paid into a non-German SEPA account such as Wise Belgium is not foreign income; interest or funds on that account are asked in the capital-income line.
 - Already filed for the year: ask whether a Steuerbescheid arrived and whether this is a correction (Einspruch or amended return) before anything else.
 
 ## Follow-up triggers
@@ -27,6 +27,14 @@ The master list of questions is `templates/my-tax-data.template.md` (sections A 
 - Children: for each child birth date, months in the household, Kindergeld, care and school costs.
 - Cleaning, gardening, caretaker, winter service or craftsman items, including those buried in the Nebenkostenabrechnung: ask for labour amounts and proof of bank transfer.
 - Supporting relatives (section K): ask one block per person: relationship, country, months, total paid by bank transfer to their own account, their own income and assets, whether they live alone, other supporters, and the documents held. Cash or payments to third parties need a separate note: since 2025 they are not deductible. Then run `calc unterhalt` once per person.
+- Remote work abroad (for example from your home country): ask the number of days and the country; wages for those days can be treated differently, so flag it for a professional if more than a few days.
+- Tax residence start: if you or your spouse moved to Germany during the year or recently, ask the date; the first year can have special rules and joint assessment depends on both being resident.
+- Spouse with religion, income or assets abroad, or not family-insured: ask in full, since they affect church tax, joint assessment and Vorsorgeaufwendungen. Foreign income or assets of the spouse are out of scope.
+- Supported relatives: also ask age, health or care need, the account the money was sent from (for example Wise), currency and exchange-rate proof, and that the receiving account is in the supported person's own name.
+- Training, first degree or language courses, tax fees, alimony or school fees: ask amounts and proof; classification (Werbungskosten or Sonderausgaben) is decided in `find-deductions`.
+- Insurance refunds, bonuses or Krankengeld: they reduce deductible insurance contributions or raise the tax rate; record amounts.
+- Earlier-year advance payments, back payments or loss carry-forward: record amounts and refer to the previous Steuerbescheid.
+- A child living abroad: ask where and whether Kindergeld is received; rules differ by country.
 - Wise or other transfer services used for the payments: ask for the EUR amounts as shown on the bank statement, and the dates.
 
 ## Before leaving the intake

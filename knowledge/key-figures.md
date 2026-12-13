@@ -18,7 +18,7 @@ Status: partly read from statute texts (marked verified in `data/key_figures.jso
 | Maintenance cap per supported person (§ 33a Abs. 1 EStG) | 10,908 EUR | 11,784 EUR | 12,096 EUR | 12,348 EUR | Equals the Grundfreibetrag; reported by consumer guides |
 | Recipient's own-income threshold | 624 EUR | 624 EUR | 624 EUR | 624 EUR | Reported for 2025; for abroad also reduced by the group factor (verify) |
 | Ländergruppe factors | 1 = 100%, 2 = 75%, 3 = 50%, 4 = 25% | same | same | same, assumed | 2025 verified from the BMF letter of 2 Dec 2025; other years follow the same system, unverified. A newer BMF letter may exist for 2026 |
-| Country group: India | group 4 (25%) | group 4 | group 4 | group 4, assumed | 2025 verified in the BMF letter; 2024 inferred (India is not in its change list); 2023 not built in, pass the group. Belgium is group 1 |
+| Country group (any country) | see `taxhelper/laender.py` | 2024 and 2025 from the BMF lists | 2025 verified in the BMF letter of 2 Dec 2025; 2024 derived from its change list | 2026 assumed equal to 2025; 2023 not built in, pass `--group` |
 | Income tax tariff (§ 32a EStG) | zones to 10,908; 15,999; 62,809; 277,825 | zones to 11,784; 17,005; 66,760; 277,825 | zones to 12,096; 17,443; 68,480; 277,825 | zones to 12,348; 17,799; 69,878; 277,825 | All four years verified from the statute text (consolidated versions). Full coefficients in `data/key_figures.json` |
 | Splitting (joint filing) | tax = 2 × tax on half the joint taxable income | same | same | same | § 32a Abs. 5 EStG, verified |
 

@@ -26,7 +26,7 @@ Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein.
 - It does not translate documents. Foreign documents must be in German or officially translated.
 
 ## The intake: every question is asked
-The agent works through the 85 questions of `templates/my-tax-data.template.md` (sections A to L: scope check, personal basics, spouse, employment, work costs, insurance, donations, medical, household services, children, support for relatives, documents), at most 4 at a time, and records each answer in `private/my-tax-data.md`. An answer, `n/a` or `unknown` is required for every line, and the protocol with follow-up rules is in `knowledge/intake-questions.md`. Check what is still open any time:
+The agent works through the 100 questions of `templates/my-tax-data.template.md` (sections A to L: scope check, personal basics, spouse, employment, work costs, insurance, donations, medical, household services, children, support for relatives, documents), at most 4 at a time, and records each answer in `private/my-tax-data.md`. An answer, `n/a` or `unknown` is required for every line, and the protocol with follow-up rules is in `knowledge/intake-questions.md`. Check what is still open any time:
 ```bash
 python -m taxhelper intake-check      # lists unanswered and "unknown" questions, exits 1 while any are unanswered
 ```
@@ -55,7 +55,7 @@ python -m taxhelper calc homeoffice --year 2025 --days 60
 python -m taxhelper calc compare --year 2025 --commute 1300 --homeoffice 360 --other 240
 python -m taxhelper calc household --year 2025 --handwerker 420
 python -m taxhelper calc splitting --year 2025 --zve-joint 60000                          # joint vs separate (spouse not working)
-python -m taxhelper calc unterhalt --year 2025 --country india --paid 2400 --own-income 0   # one parent; any country works, e.g. --country Thailand
+python -m taxhelper calc unterhalt --year 2025 --country COUNTRY --paid 2400 --own-income 0   # one parent; any country by German or English name; run once per person
 ```
 Tests: `python -m unittest discover -s tests -t .`
 

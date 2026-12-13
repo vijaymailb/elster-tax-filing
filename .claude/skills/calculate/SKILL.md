@@ -1,6 +1,8 @@
 ---
 name: calculate
-description: Compute commute allowance, home office flat rate, Werbungskosten vs Pauschbetrag, or household-services tax reduction with the deterministic calculators. Use whenever a deduction amount is needed instead of doing the arithmetic yourself.
+description: Compute commute allowance, home office flat rate, Werbungskosten vs Pauschbetrag, household-services tax reduction, maintenance for relatives, income tax and joint-vs-separate assessment with the deterministic calculators. Use whenever a deduction amount or tax comparison is needed instead of doing the arithmetic yourself.
 ---
-Run `python -m taxhelper calc <commute|homeoffice|compare|household> --year YEAR ...` (see `python -m taxhelper calc -h`).
-Report the result and every entry in `warnings` (figures that are not fully verified). Never replace the calculator with your own arithmetic. If it errors with an unknown year, tell the user the figures must be added via `update-figures`.
+Run `python -m taxhelper calc <commute|homeoffice|compare|household|unterhalt|tax|splitting> --year YEAR ...` (see `python -m taxhelper calc -h`). Years 2023 to 2026 are supported.
+- `unterhalt`: once per supported person; needs `--country` (or `--group 1-4`) and `--paid` (EUR by bank transfer to their own account); optional `--own-income`, `--kv-pv`, `--other-supporters`.
+- `splitting`: needs `--zve-joint` (taxable income, not gross salary); optional `--zve-spouse` and `--zve-self`. It is an approximation of tariff income tax only.
+Report the result and every entry in `warnings` (figures that are not fully verified). Never replace the calculator with your own arithmetic. If it errors with an unknown year or country, tell the user the figures must be added via `update-figures` or the country group looked up in the BMF list.

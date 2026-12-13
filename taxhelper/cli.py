@@ -28,7 +28,7 @@ def main(argv=None):
 
     a = cs.add_parser("unterhalt", help="maintenance for one needy relative (Anlage Unterhalt); run once per person")
     a.add_argument("--year", type=int, required=True)
-    a.add_argument("--country", help="recipient's country of residence (india, belgium...); or use --group")
+    a.add_argument("--country", help="recipient's country of residence, any country in German or English; or use --group")
     a.add_argument("--group", type=int, choices=[1, 2, 3, 4], help="BMF Laendergruppe of the recipient's country")
     a.add_argument("--paid", type=float, required=True, help="EUR paid by bank transfer to the recipient's own account")
     a.add_argument("--own-income", type=float, default=0, help="recipient's own income/benefits in EUR")

@@ -6,9 +6,21 @@ import os
 import re
 import sys
 
-STEUER_ID = re.compile(r"(?<!\d)\d{11}(?!\d)")
-IBAN = re.compile(r"\bDE\d{2}(?:\s?\d{4}){4}\s?\d{2}\b", re.I)
+STEUER_ID = re.compile(r"(?<!\d)[1-9]\d{10}(?!\d)")  # a Steuer-ID never starts with 0
+IBAN_CANDIDATE = re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]){11,30}\b", re.I)
 NETWORK = re.compile(r"\b(curl|wget|scp|sftp|rsync|nc|ncat|ftp)\b")
+
+
+def _iban_ok(candidate):
+    """ISO 13616 mod-97 check: only real IBANs (any country) count, so hashes and codes do not."""
+    s = re.sub(r"\s", "", candidate).upper()
+    if not 15 <= len(s) <= 34:
+        return False
+    return int("".join(str(int(c, 36)) for c in s[4:] + s[:4])) % 97 == 1
+
+
+def has_iban(text):
+    return any(_iban_ok(m.group(0)) for m in IBAN_CANDIDATE.finditer(text))
 
 
 def block(msg):
@@ -17,7 +29,7 @@ def block(msg):
 
 
 def has_pii(text):
-    return bool(text) and (STEUER_ID.search(text) or IBAN.search(text))
+    return bool(text) and bool(STEUER_ID.search(text) or has_iban(text))
 
 
 def main():

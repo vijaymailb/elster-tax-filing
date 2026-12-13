@@ -1,8 +1,9 @@
 ---
 name: start-tax-year
-description: Start a German tax return for a given year. Creates private/my-tax-data.md, screens scope, shows deadline status. Use when the user says "start my tax return", "begin Steuererklärung" or names a tax year.
+description: Start a German tax return for a given year. Creates private/my-tax-data.md, runs the full intake, screens scope, shows deadline status. Use when the user says "start my tax return", "begin Steuererklärung" or names a tax year.
 ---
 1. Show the disclaimer from CLAUDE.md.
-2. Ask which tax year. Check deadline status in `knowledge/key-figures.md` (regular deadline, extended deadline with advisor, voluntary-filing window, late-filing penalty).
-3. Delegate to the `tax-intake` subagent.
-4. Summarise: scope result, missing info, next step (`check-documents`).
+2. Ask which tax year (2023 to 2026 are supported). Check deadline status in `knowledge/key-figures.md` (regular deadline, extended deadline with advisor, voluntary-filing window, late-filing penalty) and tell the user whether the deadline has passed.
+3. Delegate to the `tax-intake` subagent, which must ask every question of `templates/my-tax-data.template.md` as described in `knowledge/intake-questions.md`.
+4. Ask the user to run `python -m taxhelper intake-check`. Do not move on while questions are unanswered.
+5. Summarise: scope result, answers marked `unknown`, deadline status, next step (`check-documents`).

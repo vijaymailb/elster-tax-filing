@@ -22,7 +22,7 @@ Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein.
 - It does not decide legal questions for you, such as whether a relative counts as needy or whether you must file. The Finanzamt decides.
 - No help with freelance or trade income, rental (Anlage V), income earned abroad, capital gains beyond Sparerpauschbetrag questions, crypto, inheritance or company shares. Interest or fund income from foreign accounts is flagged, not handled.
 - Vorsorgeaufwendungen, Kinder and doppelte Haushaltsführung get guidance only, with no calculator.
-- Tax years 2023 to 2026 only (earlier years differ, e.g. the home office flat rate). The income tax tariff and the Grundfreibetrag are verified from the statute for all four years. Other figures come mostly from consumer guides, not statute texts, and are marked `reported` or `unverified`; every calculator result lists them. Country groups for 2026 are assumed, and for 2023 you must pass the group yourself.
+- Tax years 2023 to 2026 only (earlier years differ, e.g. the home office flat rate). The income tax tariff and the Grundfreibetrag are verified from the statute for all four years. Other figures come mostly from consumer guides, not statute texts, and are marked `reported` or `unverified`; every calculator result lists them. Maintenance abroad accepts any country (German or English name, full BMF list for 2024 to 2026); 2026 groups are assumed equal to 2025, and for 2023 pass `--group` yourself.
 - It does not translate documents. Foreign documents must be in German or officially translated.
 
 ## The intake: every question is asked
@@ -55,7 +55,7 @@ python -m taxhelper calc homeoffice --year 2025 --days 60
 python -m taxhelper calc compare --year 2025 --commute 1300 --homeoffice 360 --other 240
 python -m taxhelper calc household --year 2025 --handwerker 420
 python -m taxhelper calc splitting --year 2025 --zve-joint 60000                          # joint vs separate (spouse not working)
-python -m taxhelper calc unterhalt --year 2025 --country india --paid 2400 --own-income 0   # one parent; run once per person
+python -m taxhelper calc unterhalt --year 2025 --country india --paid 2400 --own-income 0   # one parent; any country works, e.g. --country Thailand
 ```
 Tests: `python -m unittest discover -s tests -t .`
 
@@ -78,7 +78,7 @@ Supported documents: PDF (up to ~30 MB), JPG/PNG/WEBP/GIF (up to ~5 MB). Convert
 - Share screenshots in batches of 3-5, sharp and full-page. Ask the agent to show what it read and correct wrong numbers before they are saved to `private/my-tax-data.md`.
 - Agent rules (`CLAUDE.md`): it never asks for Steuer-ID, Steuernummer, IBAN or address; never writes personal data outside `private/`; never claims to file or submit anything; never invents figures; flags out-of-scope income early; ends every answer with open items for you.
 - Permissions (`.claude/settings.json`): the agent may write only under `private/`; `curl`, `wget`, `git push` and `git add -f` are denied; it may not run `extract` or `run` itself (you run them and confirm); web access is limited to elster.de, bundesfinanzministerium.de, gesetze-im-internet.de and bzst.de.
-- Hook (`.claude/hooks/guard.py`): blocks writing a Steuer-ID or German IBAN (`DE...`) outside `private/`, staging or committing files from `private/`, network commands that mention `private/`, and shell commands containing a Steuer-ID or IBAN.
+- Hook (`.claude/hooks/guard.py`): blocks writing a Steuer-ID or IBAN of any country (checksum validated) outside `private/`, staging or committing files from `private/`, network commands that mention `private/`, and shell commands containing a Steuer-ID or IBAN.
 - Limits: the hook and permissions are enforced by Claude Code and the Agent SDK. Other apps may not apply them, so rely on your own care. The hook is pattern-based (it does not stop you pasting something into chat) and does not check files the agent reads.
 
 ### Python commands
@@ -103,7 +103,7 @@ Supported documents: PDF (up to ~30 MB), JPG/PNG/WEBP/GIF (up to ~5 MB). Convert
 CLAUDE.md                agent rules
 .claude/agents|skills    subagents and workflow skills
 .claude/hooks/guard.py   privacy hook
-taxhelper/               calc, extract, aggregate, pipeline, CLI
+taxhelper/               calc, laender (country groups), extract, aggregate, pipeline, CLI
 data/key_figures.json    year-tagged figures
 knowledge/               checklists, deductions, ELSTER form map
 tests/                   unit tests

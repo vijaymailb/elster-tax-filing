@@ -7,6 +7,8 @@
       "Bash(python3 -m taxhelper calc:*)",
       "Bash(python -m taxhelper aggregate:*)",
       "Bash(python3 -m taxhelper aggregate:*)",
+      "Bash(python3 -m taxhelper intake-check:*)",
+      "Bash(python -m taxhelper intake-check:*)",
       "Edit(./private/**)",
       "WebFetch(domain:www.elster.de)",
       "WebFetch(domain:www.bundesfinanzministerium.de)",

@@ -1,4 +1,5 @@
 """Deterministic calculations. No LLM involved. Every result lists figures that are not fully verified."""
+from . import laender
 from .figures import Figures
 
 
@@ -106,14 +107,6 @@ def splitting(year, zve_joint, zve_spouse=0.0, zve_self=None):
             "warnings": warnings}
 
 
-# Country -> Laendergruppe (1-4). 2025: read in the BMF letter of 2 Dec 2025. 2024: that letter lists only the
-# changes against the 2024 list and India/Belgium are not among them, so their 2024 group is the same. 2026 is
-# assumed unchanged. For 2023 or any other country pass the group number from the BMF list of that year.
-_BASE_GROUPS = {"india": 4, "indien": 4, "belgium": 1, "belgien": 1, "germany": 1, "deutschland": 1}
-COUNTRY_GROUPS_BY_YEAR = {2024: _BASE_GROUPS, 2025: _BASE_GROUPS, 2026: _BASE_GROUPS}
-_COUNTRY_GROUP_VERIFIED_YEARS = (2024, 2025)
-
-
 def unterhalt(year, group=None, country=None, paid=0.0, own_income=0.0, kv_pv_paid=0.0, other_supporters_paid=0.0):
     """Maintenance for ONE needy relative (par. 33a Abs. 1 EStG). Call once per person (e.g. mother, father).
 
@@ -123,13 +116,10 @@ def unterhalt(year, group=None, country=None, paid=0.0, own_income=0.0, kv_pv_pa
     other_supporters_paid: what other people (e.g. siblings) paid the same person; the cap is shared pro rata.
     """
     _non_negative(paid=paid, own_income=own_income, kv_pv_paid=kv_pv_paid, other_supporters_paid=other_supporters_paid)
-    looked_up = False
+    looked_up, matched, eu = False, None, False
     if group is None and country is not None:
-        group = COUNTRY_GROUPS_BY_YEAR.get(int(year), {}).get(str(country).strip().lower())
-        looked_up = group is not None
-        if group is None:
-            raise ValueError(f"Country '{country}' is not in the built-in list for {year}. Look it up in the BMF "
-                             "Laendergruppeneinteilung of that year and pass --group 1-4.")
+        group, matched, eu = laender.lookup(country, year)
+        looked_up = True
     if group not in (1, 2, 3, 4):
         raise ValueError("group must be 1, 2, 3 or 4 (or pass a known --country)")
     f = Figures(year)
@@ -142,14 +132,19 @@ def unterhalt(year, group=None, country=None, paid=0.0, own_income=0.0, kv_pv_pa
     share = 1.0 if other_supporters_paid == 0 or total_paid == 0 else paid / total_paid
     deductible = min(paid, cap_after_income * share)
     warnings = f.warnings()
-    if looked_up and int(year) not in _COUNTRY_GROUP_VERIFIED_YEARS:
-        warnings.append(f"The country group for {year} is assumed to be the same as in 2025; check the BMF list for {year}.")
+    if looked_up:
+        warnings.append(f"Country matched: {matched}, group {group}. Check it against the BMF list.")
+        if int(year) not in laender.VERIFIED_YEARS:
+            warnings.append(f"The country group for {year} is assumed to be the same as in 2025; check the BMF list for {year}.")
+        if eu:
+            warnings.append("EU/EEA country: the BMF still applies the group reduction to maintenance, but its "
+                            "compatibility with EU law is doubtful; consider objecting if your assessment is reduced.")
     if int(year) < 2025:
         warnings.append("Before 2025 cash payments abroad were not yet excluded by law, but they need strict proof; "
                         "this calculator expects the amount actually proven, ideally by bank transfer.")
     warnings.append("The income threshold is also reduced by the Laendergruppe factor here; confirm this reading "
                     "in the BMF letter of 15 Oct 2025 or ELSTER's Anlage Unterhalt help.")
-    return {"group": group, "group_factor": factor, "max_per_person": _r(cap),
+    return {"country": matched, "group": group, "group_factor": factor, "max_per_person": _r(cap),
             "own_income_threshold": _r(threshold), "reduction_for_own_income": _r(own_reduction),
             "max_after_own_income": _r(cap_after_income), "share_of_cap": _r(share), "paid": _r(paid),
             "deductible": _r(deductible),

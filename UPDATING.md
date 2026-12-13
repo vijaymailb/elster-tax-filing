@@ -3,7 +3,7 @@
 Do this each January (or ask Claude: "update figures for 2027" to use the `update-figures` skill).
 
 1. Check official sources: ELSTER, Bundesfinanzministerium, EStG at gesetze-im-internet.de.
-2. Add a new year block to `data/key_figures.json`. Do not overwrite earlier years.
+2. Add a new year block to `data/key_figures.json`. Do not overwrite earlier years. Every year block must have the same keys, including the income tax tariff (`tarif_*`, from the consolidated § 32a EStG of that year, e.g. https://www.buzer.de/32a_EStG.htm), the Grundfreibetrag and maintenance cap, and the Ländergruppe factors. Update `COUNTRY_GROUPS_BY_YEAR` in `taxhelper/calc.py` from the BMF Ländergruppeneinteilung of that year, and the deadlines table in `knowledge/key-figures.md`.
 3. Status values: `verified` (statute/official), `reported` (consumer guides), `unverified` (not checked).
 4. Mirror the changes in `knowledge/key-figures.md`.
 5. Check form changes in `knowledge/elster-forms.md`.

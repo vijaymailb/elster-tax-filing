@@ -93,6 +93,9 @@ def splitting(year, zve_joint, zve_spouse=0.0, zve_self=None):
     joint = 2 * _tarif(f, int(zve_joint) / 2)
     separate = _tarif(f, zve_self) + _tarif(f, zve_spouse)
     warnings = f.warnings()
+    if abs(zve_self + zve_spouse - zve_joint) > 1:
+        warnings.append("Your and your spouse's separate incomes do not add up to the joint income; the separate "
+                        "case used the separate figures you gave.")
     warnings.append("Approximation: tariff income tax only (no Soli, Kirchensteuer, Progressionsvorbehalt). "
                     "Deductions can differ between joint and separate filing; ELSTER's own calculation is authoritative.")
     return {"tax_joint": joint, "tax_separate": separate, "saving_joint": separate - joint,

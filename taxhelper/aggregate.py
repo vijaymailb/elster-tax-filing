@@ -1,5 +1,6 @@
 """Deterministic roll-up of extracted documents. No LLM involved."""
 import json
+import re
 from pathlib import Path
 
 
@@ -34,6 +35,14 @@ def aggregate(extracted_dir, year=None):
                 "If it is a genuinely separate document, check the originals."]})
             continue
         seen[key] = r.get("source_file")
+        # Payments count in the year they were made: a document dated in another year is flagged, not summed.
+        d = f.get("date")
+        if year is not None and t in ("invoice", "donation_receipt", "unterhalt_payment") \
+                and isinstance(d, str) and re.match(r"^\d{4}-", d) and int(d[:4]) != int(year):
+            s["needs_review"].append({"file": r.get("source_file"), "warnings": [
+                f"Dated {d}, not in tax year {year}. Deductions count in the year of payment; not counted here. "
+                "If it was paid in this year, correct the date in the extracted JSON."]})
+            continue
         if t == "lohnsteuerbescheinigung":
             e = s["employment"]
             e["brutto"] += _n(f.get("brutto_arbeitslohn")); e["lohnsteuer"] += _n(f.get("lohnsteuer"))

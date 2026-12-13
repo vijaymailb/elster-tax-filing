@@ -58,6 +58,14 @@ def run(year, inbox=None, confirm_upload=True, skip_extract=False, skip_agent=Fa
     s = write_summary(extracted, PRIVATE, year)
     print(f"Summary written to private/extracted-summary.md ({len(s['needs_review'])} item(s) need review).")
     if not skip_agent:
+        from . import intake
+        try:
+            r = intake.check(PRIVATE / "my-tax-data.md")
+            if r["unanswered"] or r["unknown"]:
+                print(f"Note: my-tax-data.md has {len(r['unanswered'])} unanswered and {len(r['unknown'])} 'unknown' "
+                      "question(s). Run `python -m taxhelper intake-check`; the review will be incomplete until they are answered.")
+        except ValueError as err:
+            print(f"Note: {err} The agent review will lack your personal situation.")
         _require_api_key()
         asyncio.run(_run_agent(year))
         print("Done. Read private/report.md and check every open item before filing in ELSTER.")

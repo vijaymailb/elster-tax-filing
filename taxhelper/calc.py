@@ -50,6 +50,59 @@ def compare_werbungskosten(year, commute_amount=0.0, homeoffice_amount=0.0, othe
             "note": "Extra deduction is a deduction from taxable income, not a refund amount."}
 
 
+def _tarif(f, zve):
+    """Tariff of par. 32a Abs. 1 EStG for a single person. zve is floored to whole euros, the result too."""
+    x = int(zve + 1e-9)
+    g = f.get("grundfreibetrag")
+    if x <= g:
+        return 0
+    if x <= f.get("tarif_z2_end"):
+        y = (x - g) / 10000
+        t = (f.get("tarif_z2_coef") * y + 1400) * y
+    elif x <= f.get("tarif_z3_end"):
+        z = (x - f.get("tarif_z2_end")) / 10000
+        t = (f.get("tarif_z3_coef") * z + 2397) * z + f.get("tarif_z3_const")
+    elif x <= f.get("tarif_z4_end"):
+        t = 0.42 * x - f.get("tarif_z4_sub")
+    else:
+        t = 0.45 * x - f.get("tarif_z5_sub")
+    return int(t + 1e-9)
+
+
+def income_tax(year, zve):
+    """Income tax on a taxable income (zvE) for one person. Excludes Soli, Kirchensteuer and special rules."""
+    _non_negative(zve=zve)
+    f = Figures(year)
+    return {"zve": int(zve), "income_tax": _tarif(f, zve),
+            "note": "Tariff income tax only: no Solidaritaetszuschlag, Kirchensteuer, Progressionsvorbehalt or Tarifermaessigungen.",
+            "warnings": f.warnings()}
+
+
+def splitting(year, zve_joint, zve_spouse=0.0, zve_self=None):
+    """Joint assessment (Splitting, par. 32a Abs. 5 EStG) versus two separate assessments.
+
+    zve_joint: taxable income of the couple together (after all deductions).
+    zve_spouse / zve_self: each person's own taxable income for the separate case. If zve_self is omitted it
+    is zve_joint - zve_spouse. Taxable income is NOT gross salary: use a prior Steuerbescheid or an ELSTER estimate.
+    """
+    _non_negative(zve_joint=zve_joint, zve_spouse=zve_spouse)
+    if zve_self is None:
+        zve_self = max(0.0, zve_joint - zve_spouse)
+    _non_negative(zve_self=zve_self)
+    f = Figures(year)
+    joint = 2 * _tarif(f, int(zve_joint) / 2)
+    separate = _tarif(f, zve_self) + _tarif(f, zve_spouse)
+    warnings = f.warnings()
+    warnings.append("Approximation: tariff income tax only (no Soli, Kirchensteuer, Progressionsvorbehalt). "
+                    "Deductions can differ between joint and separate filing; ELSTER's own calculation is authoritative.")
+    return {"tax_joint": joint, "tax_separate": separate, "saving_joint": separate - joint,
+            "grundfreibetrag_joint": 2 * f.get("grundfreibetrag"),
+            "better": "joint" if joint <= separate else "separate",
+            "note": ("Requires: married, both fully tax-liable in Germany (German residence), not permanently separated. "
+                     "If you declare nothing, the Finanzamt treats a married couple as filing jointly (par. 26 Abs. 3 EStG; verify)."),
+            "warnings": warnings}
+
+
 # Country -> Laendergruppe (1-4) per BMF letter of 2 Dec 2025 (valid from tax year 2025).
 # Only entries read and checked against that letter are listed; for any other country pass the group number.
 COUNTRY_GROUPS = {"india": 4, "indien": 4, "belgium": 1, "belgien": 1, "germany": 1, "deutschland": 1}

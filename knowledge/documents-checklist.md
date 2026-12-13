@@ -12,6 +12,7 @@ If applicable
 - Invoices for work equipment, training, job application costs, union fees
 - Commute facts: working days, distance, public transport tickets if costs exceed the flat rate
 - Craftsman and household service invoices plus proof of bank transfer
+- Joint filing: marriage date, spouse's residence history, spouse's income documents if any (Arbeitslosengeld, Elterngeld, Kurzarbeitergeld, mini-job, interest), Steuerklasse of both
 - Support for relatives (e.g. parents abroad): transfer records showing amount, date and the recipient's own account; recipient's signed declaration of income, assets and household; proof of their income and assets; certified translations into German where needed; names and country of residence of any siblings who also pay
 - Childcare invoices, school fees, Kindergeld notices
 - Unemployment, parental or sickness benefit notices (Progressionsvorbehalt)

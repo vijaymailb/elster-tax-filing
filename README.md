@@ -10,15 +10,17 @@ Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein.
 - **Documents check:** compares what you have with what you need and says where to get the rest (employer, insurer, ELSTER Belegabruf, bank).
 - **Deductions with conditions and proof:** Werbungskosten, Sonderausgaben, Vorsorgeaufwendungen, haushaltsnahe Aufwendungen, Kinder, Spenden, grouped by ELSTER Anlage.
 - **Calculators (deterministic, unit-tested):** commute allowance, home office flat rate, itemised Werbungskosten versus the Pauschbetrag, household and craftsman tax reduction, and maintenance for needy relatives including abroad (country-group reduction, recipient's own income, siblings sharing the cap, bank-transfer rule).
+- **Joint filing:** explains Zusammenveranlagung and its conditions, asks about the spouse's residence and income, and compares joint (Splitting) with separate assessment from your taxable income, as an approximation of tariff income tax.
 - **Your situation:** a German salary paid into a non-German SEPA account is treated as normal wage income; support for parents abroad is handled in Anlage Unterhalt.
 - **ELSTER walkthrough and final review:** form by form, which number goes where and common mistakes; then an independent check of your prepared figures before you submit.
 
 ## What it cannot do
 - It does not log in to ELSTER, file, or submit anything, and it cannot see your ELSTER screen. You enter and send everything yourself.
-- It does not calculate your total tax or refund; deduction results reduce taxable income and are not refund amounts.
+- It does not calculate your actual tax bill or refund. Deduction results reduce taxable income and are not refund amounts, and the joint-vs-separate comparison covers tariff income tax only (no Solidaritätszuschlag, Kirchensteuer or Progressionsvorbehalt) and needs your taxable income as input.
+- Joint filing does not apply if your spouse does not live in Germany; it will tell you to check with a professional.
 - It does not decide legal questions for you, such as whether a relative counts as needy or whether you must file. The Finanzamt decides.
 - No help with freelance or trade income, rental (Anlage V), income earned abroad, capital gains beyond Sparerpauschbetrag questions, crypto, inheritance or company shares. Interest or fund income from foreign accounts is flagged, not handled.
-- Vorsorgeaufwendungen, Kinder, doppelte Haushaltsführung and joint filing get guidance only, with no calculator.
+- Vorsorgeaufwendungen, Kinder and doppelte Haushaltsführung get guidance only, with no calculator.
 - Tax years 2025 and 2026 only. Most figures come from consumer guides, not statute texts, and are marked `reported` or `unverified`; every calculator result lists them. The country group for 2026 is assumed.
 - It does not translate documents. Foreign documents must be in German or officially translated.
 
@@ -45,6 +47,7 @@ python -m taxhelper calc commute --year 2026 --km 18 --days 190
 python -m taxhelper calc homeoffice --year 2025 --days 60
 python -m taxhelper calc compare --year 2025 --commute 1300 --homeoffice 360 --other 240
 python -m taxhelper calc household --year 2025 --handwerker 420
+python -m taxhelper calc splitting --year 2025 --zve-joint 60000                          # joint vs separate (spouse not working)
 python -m taxhelper calc unterhalt --year 2025 --country india --paid 2400 --own-income 0   # one parent; run once per person
 ```
 Tests: `python -m unittest discover -s tests -t .`

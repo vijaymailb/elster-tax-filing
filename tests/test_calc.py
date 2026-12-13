@@ -68,6 +68,50 @@ class CalcTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             calc.unterhalt(2025, group=4, paid=-5)
 
+    def test_tax_zero_up_to_grundfreibetrag(self):
+        self.assertEqual(calc.income_tax(2025, 12096)["income_tax"], 0)
+        self.assertEqual(calc.income_tax(2026, 12348)["income_tax"], 0)
+        self.assertGreater(calc.income_tax(2026, 12400)["income_tax"], 0)
+
+    def test_tax_is_continuous_and_monotonic(self):
+        for year, bounds in ((2025, (12096, 17443, 68480, 277825)), (2026, (12348, 17799, 69878, 277825))):
+            prev = -1
+            for b in bounds[1:]:
+                lo, hi = calc.income_tax(year, b)["income_tax"], calc.income_tax(year, b + 1)["income_tax"]
+                self.assertLessEqual(abs(hi - lo), 1, f"jump at {b} in {year}")
+            for x in range(0, 300000, 997):
+                t = calc.income_tax(year, x)["income_tax"]
+                self.assertGreaterEqual(t, prev)
+                prev = t
+
+    def test_tax_known_rates(self):
+        # top of zone 4 is taxed at 42%, zone 5 at 45% on the margin
+        d = calc.income_tax(2026, 100001)["income_tax"] - calc.income_tax(2026, 100000)["income_tax"]
+        self.assertIn(d, (0, 1))
+        self.assertAlmostEqual(calc.income_tax(2026, 100000)["income_tax"], 0.42 * 100000 - 11135.63, delta=1)
+        self.assertAlmostEqual(calc.income_tax(2025, 300000)["income_tax"], 0.45 * 300000 - 19246.67, delta=1)
+
+    def test_splitting_non_working_spouse(self):
+        r = calc.splitting(2025, 70000)
+        self.assertEqual(r["tax_separate"], calc.income_tax(2025, 70000)["income_tax"])
+        self.assertLess(r["tax_joint"], r["tax_separate"])
+        self.assertEqual(r["saving_joint"], r["tax_separate"] - r["tax_joint"])
+        self.assertEqual(r["better"], "joint")
+        self.assertEqual(r["grundfreibetrag_joint"], 24192)
+
+    def test_splitting_equal_incomes_no_advantage(self):
+        r = calc.splitting(2025, 80000, zve_spouse=40000)
+        self.assertLessEqual(abs(r["saving_joint"]), 2)
+
+    def test_splitting_zero_tax_under_double_grundfreibetrag(self):
+        self.assertEqual(calc.splitting(2026, 24696)["tax_joint"], 0)
+
+    def test_splitting_bad_input(self):
+        with self.assertRaises(ValueError):
+            calc.splitting(2025, -1)
+        with self.assertRaises(ValueError):
+            calc.income_tax(2025, -5)
+
     def test_unknown_year(self):
         with self.assertRaises(KeyError):
             calc.commute(2019, 10, 10)

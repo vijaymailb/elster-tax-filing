@@ -20,6 +20,9 @@ Status: researched 2026-12-09 from consumer guides, not statute texts. Confirm a
 | Ländergruppe factors | 1 = 100%, 2 = 75%, 3 = 50%, 4 = 25% | same, assumed | 2025: verified from BMF letter of 2 Dec 2025. 2026: assumed; a newer BMF letter may exist, check bundesfinanzministerium.de |
 | Country group: India | group 4 (25%) | group 4, assumed | Verified for 2025 in the BMF letter. Belgium is group 1 |
 
+| Income tax tariff (§ 32a EStG) | zones: 0 to 12,096; to 17,443; to 68,480; to 277,825; above | zones: 0 to 12,348; to 17,799; to 69,878; to 277,825; above | 2026 formula verified from the statute. 2025 zone boundaries confirmed by Finanzamt BW; 2025 coefficients (932.30, 176.64, 1,015.13, 10,911.92, 19,246.67) are from memory/consumer sources, checked for continuity only. Full numbers in `data/key_figures.json` |
+| Splitting (joint filing) | tax = 2 × tax on half the joint taxable income | same | § 32a Abs. 5 EStG, verified |
+
 These rows mirror `data/key_figures.json`, which the calculators use. Keep both in sync.
 
 ## Official sources to check

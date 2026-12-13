@@ -35,6 +35,14 @@ def main(argv=None):
     a.add_argument("--kv-pv", type=float, default=0, help="health/care insurance you paid for the recipient, EUR")
     a.add_argument("--other-supporters", type=float, default=0, help="EUR others (siblings) paid the same person")
 
+    a = cs.add_parser("tax", help="tariff income tax for a taxable income (zvE), one person")
+    a.add_argument("--year", type=int, required=True); a.add_argument("--zve", type=float, required=True)
+    a = cs.add_parser("splitting", help="joint assessment (Splitting) versus two separate assessments")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--zve-joint", type=float, required=True, help="taxable income of the couple together, EUR")
+    a.add_argument("--zve-spouse", type=float, default=0, help="spouse's own taxable income, EUR (0 if not working)")
+    a.add_argument("--zve-self", type=float, help="your own taxable income, EUR (default: joint minus spouse)")
+
     e = sub.add_parser("extract", help="extract documents in private/inbox with the Claude API")
     e.add_argument("--inbox", default=str(PRIVATE / "inbox")); e.add_argument("--yes", action="store_true")
     e.add_argument("--force", action="store_true", help="re-extract files that were already processed")
@@ -54,6 +62,10 @@ def main(argv=None):
                 out = calc.homeoffice(args.year, args.days)
             elif args.what == "compare":
                 out = calc.compare_werbungskosten(args.year, args.commute, args.homeoffice, args.other)
+            elif args.what == "tax":
+                out = calc.income_tax(args.year, args.zve)
+            elif args.what == "splitting":
+                out = calc.splitting(args.year, args.zve_joint, zve_spouse=args.zve_spouse, zve_self=args.zve_self)
             elif args.what == "unterhalt":
                 out = calc.unterhalt(args.year, group=args.group, country=args.country, paid=args.paid,
                                      own_income=args.own_income, kv_pv_paid=args.kv_pv,

@@ -28,6 +28,15 @@ Always check figures in key-figures.md. Keep proof for 1 year after receiving th
 - Use `python -m taxhelper calc unterhalt --year 2025 --country india --paid AMOUNT --own-income AMOUNT`, once per parent. It only computes the cap; whether the person counts as needy is the Finanzamt's decision.
 - Salary paid into a non-German account (e.g. a Belgian Wise account) is German wage income, not foreign income. It does not change the return.
 
+## Joint filing for spouses (Zusammenveranlagung, Splitting)
+- Married couples (and registered partners) can choose joint assessment (§ 26b EStG) or two separate assessments (§ 26a EStG). Conditions: both are fully tax-liable in Germany (German residence), and they do not live permanently separated. A spouse living outside Germany generally does not qualify (EU/EEA exceptions exist); ask where the spouse lives before anything else.
+- With joint assessment the tax is twice the tax on half the joint taxable income (Splitting). With one earner and a non-working spouse this is usually clearly better than filing alone. Use `python -m taxhelper calc splitting --year YEAR --zve-joint AMOUNT` to compare; it needs the taxable income (zvE), not the gross salary. Take it from a previous Steuerbescheid or ELSTER's estimate.
+- The calculator is an approximation of tariff income tax only (no Solidaritätszuschlag, Kirchensteuer or Progressionsvorbehalt). ELSTER's own calculation is authoritative.
+- Allowances double: Grundfreibetrag (24,192 EUR for 2025), Sonderausgaben-Pauschbetrag (72 EUR). The Arbeitnehmer-Pauschbetrag applies per person with wage income. A non-working spouse has no Werbungskosten.
+- Income of the spouse that is not taxed but raises your rate (Progressionsvorbehalt: e.g. Arbeitslosengeld, Elterngeld, Kurzarbeitergeld, Krankengeld) must be declared. Ask for it. Mini-jobs, small side income or interest of the spouse must also be declared.
+- Tax classes: with Steuerklasse III/V, or IV with Faktor, filing is generally mandatory (§ 46 EStG; verify), which makes the deadline binding. Joint filing is also the default if the couple makes no other choice (§ 26 Abs. 3 EStG; verify).
+- In the return, both spouses' data go into the Hauptvordruck; each spouse with wage income gets their own Anlage N. Support for the spouse's own parents is claimed per person in Anlage Unterhalt like your own parents.
+
 ## Kinder (Anlage Kind)
 - Kindergeld vs Kinderfreibetrag is checked automatically by the Finanzamt (Günstigerprüfung). Enter child data and months correctly.
 

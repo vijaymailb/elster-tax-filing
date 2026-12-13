@@ -1,7 +1,10 @@
 # My tax data (copy to private/my-tax-data.md, never commit)
 
 Tax year:
-Filing status: single / married (joint) / other
+Filing status: single / married (joint) / married (separate) / other
+Spouse (if married): lives in Germany with me? permanently separated? income in the year (none / wages / benefits like Arbeitslosengeld, Elterngeld / mini-job / interest):
+Steuerklasse (me / spouse):
+Taxable income estimate (zvE) from last Steuerbescheid, for the joint-vs-separate comparison:
 Employers during the year (start/end dates):
 Children (birth year, months in household):
 

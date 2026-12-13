@@ -5,6 +5,8 @@
     "https://www.steuertipps.de/finanzamt-formalitaeten/pauschbetraege-freibetraege-und-hoechstbetraege-fuer-die-steuererklaerung",
     "https://wundertax.de/ratgeber-steuern/steueraenderungen-2026/",
     "https://www.finanztip.de/steuererklaerung-anlage-unterhalt/",
+    "https://www.gesetze-im-internet.de/estg/__32a.html (tariff formula, version valid from 2026)",
+    "https://finanzamt-bw.fv-bwl.de/Startseite/Service/Wie+hoch+ist+die+Einkommensteuer_ (2025 tariff zone boundaries)",
     "BMF letter 2 Dec 2025, IV C 3 - S 2285/00019/007/068 (Laendergruppeneinteilung ab 1 Jan 2025), copy: https://www.steuerschroeder.de/blog/wp-content/uploads/2025/12/2025-12-02-beruecks-auslaendischer-verhaeltnisse.pdf"
   ],
   "years": {
@@ -27,7 +29,15 @@
       "laendergruppe_1_factor": {"value": 1.0, "status": "verified"},
       "laendergruppe_2_factor": {"value": 0.75, "status": "verified"},
       "laendergruppe_3_factor": {"value": 0.5, "status": "verified"},
-      "laendergruppe_4_factor": {"value": 0.25, "status": "verified"}
+      "laendergruppe_4_factor": {"value": 0.25, "status": "verified"},
+      "tarif_z2_end": {"value": 17443, "status": "reported"},
+      "tarif_z2_coef": {"value": 932.30, "status": "reported"},
+      "tarif_z3_end": {"value": 68480, "status": "verified"},
+      "tarif_z3_coef": {"value": 176.64, "status": "reported"},
+      "tarif_z3_const": {"value": 1015.13, "status": "reported"},
+      "tarif_z4_end": {"value": 277825, "status": "verified"},
+      "tarif_z4_sub": {"value": 10911.92, "status": "reported"},
+      "tarif_z5_sub": {"value": 19246.67, "status": "reported"}
     },
     "2026": {
       "arbeitnehmer_pauschbetrag": {"value": 1230, "status": "reported"},
@@ -48,7 +58,15 @@
       "laendergruppe_1_factor": {"value": 1.0, "status": "unverified"},
       "laendergruppe_2_factor": {"value": 0.75, "status": "unverified"},
       "laendergruppe_3_factor": {"value": 0.5, "status": "unverified"},
-      "laendergruppe_4_factor": {"value": 0.25, "status": "unverified"}
+      "laendergruppe_4_factor": {"value": 0.25, "status": "unverified"},
+      "tarif_z2_end": {"value": 17799, "status": "verified"},
+      "tarif_z2_coef": {"value": 914.51, "status": "verified"},
+      "tarif_z3_end": {"value": 69878, "status": "verified"},
+      "tarif_z3_coef": {"value": 173.10, "status": "verified"},
+      "tarif_z3_const": {"value": 1034.87, "status": "verified"},
+      "tarif_z4_end": {"value": 277825, "status": "verified"},
+      "tarif_z4_sub": {"value": 11135.63, "status": "verified"},
+      "tarif_z5_sub": {"value": 19470.38, "status": "verified"}
     }
   }
 }

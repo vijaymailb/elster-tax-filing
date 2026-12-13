@@ -10,7 +10,9 @@
     "BMF letter 2 Dec 2025, IV C 3 - S 2285/00019/007/068 (Laendergruppeneinteilung ab 1 Jan 2025), copy: https://www.steuerschroeder.de/blog/wp-content/uploads/2025/12/2025-12-02-beruecks-auslaendischer-verhaeltnisse.pdf",
     "§ 32a EStG consolidated versions for VZ 2023, 2024 (as amended by G. v. 2 Dec 2024, BGBl. 2024 I Nr. 386) and 2025: https://www.buzer.de/gesetz/4499/al189255-0.htm , https://www.buzer.de/gesetz/4499/al208540-0.htm , https://www.buzer.de/gesetz/4499/al210146-0.htm",
     "https://www.gesetze-im-internet.de/estg/__9.html, __9a.html, __6.html, __10c.html, __33a.html, __35a.html (current text read Dec 2026: 1,230 / 36 / 800 / 20%, 4,000, 1,200 / 624 / 4,500 cap / 0.38 per km from km 1 for 2026). Values for 2023-2025 are marked verified because they have been unchanged in the statute for those years; spot-check the historical versions if in doubt.",
-    "https://www.gesetze-im-internet.de/solzg_1995/__3.html and __4.html (Soli 5.5%, max 11.9% of the excess over the Freigrenze; Freigrenze 20,350 / 40,700 for 2026). 2023-2025 Freigrenzen from https://finanztip.de/solidaritaetszuschlag/ (Steuerfortentwicklungsgesetz); one source gave 19,450 for 2025, so treat as reported."
+    "https://www.gesetze-im-internet.de/solzg_1995/__3.html and __4.html (Soli 5.5%, max 11.9% of the excess over the Freigrenze; Freigrenze 20,350 / 40,700 for 2026). 2023-2025 Freigrenzen from https://finanztip.de/solidaritaetszuschlag/ (Steuerfortentwicklungsgesetz); one source gave 19,450 for 2025, so treat as reported.",
+    "Kindergeld per month and Kinderfreibetrag (both parents, incl. Betreuungs-/Erziehungs-/Ausbildungsfreibetrag 2,928) per child: § 32 Abs. 6 and § 66 EStG; values not yet checked against the statute text, so treat as reported/unverified until verified.",
+    "https://www.gesetze-im-internet.de/estg/__32.html and __66.html (read Dec 2026: Kinderfreibetrag 3,414 + 1,464 per parent, doubled for joint = 9,756; Kindergeld 259 per month). 2023 to 2025 values remain reported."
   ],
   "years": {
     "2023": {
@@ -128,6 +130,14 @@
       },
       "soli_freigrenze_joint": {
         "value": 35086,
+        "status": "reported"
+      },
+      "kindergeld_monthly_per_child": {
+        "value": 250,
+        "status": "reported"
+      },
+      "kinderfreibetrag_total_per_child": {
+        "value": 8952,
         "status": "reported"
       }
     },
@@ -247,6 +257,14 @@
       "soli_freigrenze_joint": {
         "value": 36260,
         "status": "reported"
+      },
+      "kindergeld_monthly_per_child": {
+        "value": 250,
+        "status": "reported"
+      },
+      "kinderfreibetrag_total_per_child": {
+        "value": 9312,
+        "status": "reported"
       }
     },
     "2025": {
@@ -365,6 +383,14 @@
       "soli_freigrenze_joint": {
         "value": 39900,
         "status": "reported"
+      },
+      "kindergeld_monthly_per_child": {
+        "value": 255,
+        "status": "reported"
+      },
+      "kinderfreibetrag_total_per_child": {
+        "value": 9600,
+        "status": "reported"
       }
     },
     "2026": {
@@ -482,6 +508,14 @@
       },
       "soli_freigrenze_joint": {
         "value": 40700,
+        "status": "verified"
+      },
+      "kindergeld_monthly_per_child": {
+        "value": 259,
+        "status": "verified"
+      },
+      "kinderfreibetrag_total_per_child": {
+        "value": 9756,
         "status": "verified"
       }
     }

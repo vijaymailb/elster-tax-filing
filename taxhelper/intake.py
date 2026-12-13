@@ -23,17 +23,32 @@ def parse(text):
     return out
 
 
-def check(path):
+TEMPLATE = Path(__file__).resolve().parents[1] / "templates" / "my-tax-data.template.md"
+
+
+def check(path, template=TEMPLATE):
+    """Count only the questions of the template (sections A to L). Extra bullet lines, for example appended notes,
+    are ignored; template questions missing from the file are reported as unanswered."""
     path = Path(path)
     if not path.is_file():
         raise ValueError(f"{path} not found. Copy templates/my-tax-data.template.md to private/my-tax-data.md first.")
     items = parse(path.read_text(encoding="utf-8"))
     if not items:
         raise ValueError(f"No question lines found in {path}. Use the format '- Question: answer'.")
-    unanswered = [(s, l) for s, l, v in items if not v]
+    template = Path(template) if template else None
+    missing = []
+    if template and template.is_file():
+        order = [(s, l) for s, l, _ in parse(template.read_text(encoding="utf-8"))]
+        have = {}
+        for s, l, v in items:
+            have.setdefault(l, v)
+        missing = [(s, l) for s, l in order if l not in have]
+        items = [(s, l, have[l]) for s, l in order if l in have]
+    unanswered = [(s, l) for s, l, v in items if not v] + missing
     unknown = [(s, l) for s, l, v in items if v.strip().lower() in UNKNOWN]
-    return {"total": len(items), "answered": len(items) - len(unanswered) - len(unknown),
-            "unanswered": unanswered, "unknown": unknown}
+    total = len(items) + len(missing)
+    return {"total": total, "answered": total - len(unanswered) - len(unknown),
+            "unanswered": unanswered, "unknown": unknown, "missing": missing}
 
 
 def format_report(r):

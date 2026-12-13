@@ -52,6 +52,34 @@ def main(argv=None):
     a.add_argument("--kirchensteuer", type=float, default=0, help="church tax withheld")
     a.add_argument("--church-rate", type=float, default=0, choices=[0, 0.08, 0.09], help="0, 0.08 (BY, BW) or 0.09")
     a.add_argument("--prepaid", type=float, default=0, help="other prepayments (Vorauszahlungen)")
+    a.add_argument("--kindergeld-addback", type=float, default=0, help="Kindergeld added back when the Kinderfreibetrag wins")
+
+    a = cs.add_parser("zve", help="rough taxable income (zvE) from gross wages, with the Kindergeld/Kinderfreibetrag check")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--gross", type=float, required=True, help="taxable gross wages of all earners together, EUR")
+    a.add_argument("--werbungskosten", type=float, default=0, help="itemised work costs, EUR")
+    a.add_argument("--earners", type=int, default=1, help="number of people with wages")
+    a.add_argument("--joint", action="store_true")
+    a.add_argument("--sonderausgaben", type=float, default=0, help="Sonderausgaben other than Vorsorge, EUR")
+    a.add_argument("--vorsorge", type=float, default=0, help="deductible Vorsorge amount you computed, EUR")
+    a.add_argument("--other-deductions", type=float, default=0, help="e.g. Unterhalt or other deductible burdens, EUR")
+    a.add_argument("--tax-free-wages", type=float, default=0, help="tax-free parts of the gross wage, EUR")
+    a.add_argument("--children", type=int, default=0)
+    a.add_argument("--kindergeld-months", type=int, default=12, help="months of Kindergeld per child (0 to 12)")
+
+    a = cs.add_parser("commute-days", help="estimate office days from working days, holidays (Bundesland) and absences")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--state", required=True, help="Bundesland: code (BW, BY, ...) or name")
+    a.add_argument("--vacation", type=int, default=0, help="vacation working days")
+    a.add_argument("--sick", type=int, default=0, help="sick working days")
+    a.add_argument("--homeoffice", type=int, default=0)
+    a.add_argument("--other-absent", type=int, default=0)
+    a.add_argument("--weekdays", default="0,1,2,3,4", help="working weekdays, Monday=0 (default 0,1,2,3,4)")
+
+    cc = sub.add_parser("crosscheck", help="find conflicts inside private/my-tax-data.md and against document values")
+    cc.add_argument("--file", default=str(PRIVATE / "my-tax-data.md"))
+    for k in ("steuerklasse", "gross", "lohnsteuer", "soli", "kirchensteuer"):
+        cc.add_argument(f"--doc-{k}", type=float, help=f"{k} as shown on the document")
 
     ic = sub.add_parser("intake-check", help="list unanswered questions in private/my-tax-data.md")
     ic.add_argument("--file", default=str(PRIVATE / "my-tax-data.md"))
@@ -82,7 +110,18 @@ def main(argv=None):
             elif args.what == "refund":
                 out = calc.refund(args.year, args.zve, joint=args.joint, withheld_lohnsteuer=args.lohnsteuer,
                                   withheld_soli=args.soli, withheld_kirchensteuer=args.kirchensteuer,
-                                  church_rate=args.church_rate, other_prepaid=args.prepaid)
+                                  church_rate=args.church_rate, other_prepaid=args.prepaid,
+                                  kindergeld_addback=args.kindergeld_addback)
+            elif args.what == "zve":
+                out = calc.zve(args.year, args.gross, werbungskosten=args.werbungskosten, wage_earners=args.earners,
+                               joint=args.joint, sonderausgaben=args.sonderausgaben, vorsorge_deductible=args.vorsorge,
+                               other_deductions=args.other_deductions, children=args.children,
+                               kindergeld_months=args.kindergeld_months, tax_free_wages=args.tax_free_wages)
+            elif args.what == "commute-days":
+                from . import workdays
+                out = workdays.commute_days(args.year, args.state, vacation_days=args.vacation, sick_days=args.sick,
+                                            home_office_days=args.homeoffice, other_absent_days=args.other_absent,
+                                            weekdays=tuple(int(x) for x in args.weekdays.split(",")))
             elif args.what == "unterhalt":
                 out = calc.unterhalt(args.year, group=args.group, country=args.country, paid=args.paid,
                                      own_income=args.own_income, kv_pv_paid=args.kv_pv,
@@ -90,6 +129,16 @@ def main(argv=None):
             else:
                 out = calc.household(args.year, args.handwerker, args.services)
             print(json.dumps(out, indent=2))
+        elif args.cmd == "crosscheck":
+            from . import consistency
+            path = Path(args.file)
+            if not path.is_file():
+                raise ValueError(f"{path} not found.")
+            docs = {k: getattr(args, f"doc_{k}") for k in ("steuerklasse", "gross", "lohnsteuer", "soli", "kirchensteuer")
+                    if getattr(args, f"doc_{k}") is not None}
+            findings = consistency.check(path.read_text(encoding="utf-8"), docs)
+            print(consistency.format_report(findings))
+            return 1 if any(l == "CONFLICT" for l, _ in findings) else 0
         elif args.cmd == "intake-check":
             from . import intake
             report = intake.check(args.file)

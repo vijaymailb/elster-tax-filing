@@ -1,0 +1,118 @@
+"""Generic consistency checks on private/my-tax-data.md, optionally against values read from documents.
+
+Rules: documents win over typed answers; nothing is inferred; every finding is a question to resolve, not a verdict.
+"""
+import re
+
+from . import intake
+
+
+def num(s):
+    """First number in a string, understanding 1.234,56 and 1,234.56. Returns None if none."""
+    m = re.search(r"\d[\d.,]*", s or "")
+    if not m:
+        return None
+    t = m.group(0).rstrip(".,")
+    if "," in t and "." in t:
+        t = t.replace(".", "").replace(",", ".") if t.rfind(",") > t.rfind(".") else t.replace(",", "")
+    elif "," in t:
+        t = t.replace(",", "") if re.fullmatch(r"\d{1,3}(,\d{3})+", t) else t.replace(",", ".")
+    elif "." in t and re.fullmatch(r"\d{1,3}(\.\d{3})+", t):
+        t = t.replace(".", "")
+    try:
+        return float(t)
+    except ValueError:
+        return None
+
+
+def _get(items, *needles):
+    for _s, label, value in items:
+        if all(n in label.lower() for n in needles):
+            return value
+    return ""
+
+
+def _yes(v):
+    return v.strip().lower().startswith(("yes", "y ", "ja", "true"))
+
+
+def _no(v):
+    return v.strip().lower().startswith(("no", "none", "nein", "0", "n/a"))
+
+
+def check(text, docs=None):
+    """docs: optional dict with keys steuerklasse, gross, lohnsteuer, soli, kirchensteuer (values from documents)."""
+    docs = docs or {}
+    items = intake.parse(text)
+    out = []
+
+    def add(level, msg):
+        out.append((level, msg))
+
+    marital = _get(items, "marital status").lower()
+    married = any(k in marital for k in ("married", "registered partnership", "verheiratet"))
+    single = any(k in marital for k in ("single", "divorced", "widowed", "ledig", "geschieden"))
+    klasse = num(_get(items, "your steuerklasse"))
+    s_klasse = _get(items, "spouse steuerklasse")
+    spouse_here = _get(items, "spouse lives with you")
+    separated = _get(items, "permanently separated")
+    pref = _get(items, "preferred assessment").lower()
+    spouse_emp = _get(items, "spouse employment").lower()
+    church = _get(items, "church tax applies")
+    gross = num(_get(items, "bruttoarbeitslohn"))
+    lst = num(_get(items, "einbehaltene lohnsteuer"))
+    soli = num(_get(items, "solidarit"))
+    kist = num(_get(items, "einbehaltene kirchensteuer"))
+    children = _get(items, "number of children")
+
+    if single and klasse in (3, 4, 5):
+        add("CONFLICT", f"Marital status says single/divorced/widowed but Steuerklasse is {int(klasse)} (3 to 5 are for married couples; widowed can differ in the year after death).")
+    if married and klasse in (1, 2) and not (_yes(separated) or _no(spouse_here)):
+        add("CHECK", f"Married and not separated, with the spouse in Germany, but Steuerklasse is {int(klasse)}. Normally 3, 4 or 5. Check the Lohnsteuerbescheinigung.")
+    if single and "joint" in pref:
+        add("CONFLICT", "Joint assessment is only for married couples or registered partners.")
+    if married and "joint" in pref and (spouse_here.lower().startswith("no") or _yes(separated)):
+        add("CONFLICT", "Joint assessment needs both spouses fully tax-liable in Germany and not permanently separated. Confirm with a Steuerberater or Lohnsteuerhilfeverein.")
+    if klasse == 3 and spouse_emp and not spouse_emp.startswith(("none", "n/a")):
+        add("CHECK", "Steuerklasse 3 normally means the spouse has no or low income (class 5 for the spouse if both work). Check the spouse's class and income.")
+    if klasse == 5 and spouse_emp.startswith(("none", "n/a")):
+        add("CHECK", "Steuerklasse 5 normally pairs with a spouse in class 3 who works. Check.")
+    if klasse in (3, 5):
+        add("INFO", "Steuerklasse 3 or 5: filing is generally mandatory.")
+    if s_klasse and klasse and s_klasse.strip().lower() not in ("n/a", "none", "unknown"):
+        sk = num(s_klasse)
+        if sk and {int(klasse), int(sk)} not in ({3, 5}, {4}, {4, 4}) and int(klasse) != int(sk):
+            add("CHECK", f"Steuerklasse combination {int(klasse)} and {int(sk)} is unusual for spouses (usual: 3/5, 4/4, 4 with Faktor).")
+    if church and kist is not None:
+        if _no(church) and kist > 0:
+            add("CONFLICT", "Typed: no church tax, but church tax was withheld according to the Lohnsteuerbescheinigung line.")
+        if _yes(church) and kist == 0:
+            add("CHECK", "Typed: church tax applies, but withheld church tax is 0. Check which line and whether a spouse's share is shown.")
+    if gross is not None and lst is not None:
+        if gross <= 0:
+            add("CONFLICT", "Gross wage is 0 or negative.")
+        elif lst > gross:
+            add("CONFLICT", "Lohnsteuer withheld is higher than the gross wage; the lines are probably swapped or mistyped.")
+        elif lst > 0.45 * gross:
+            add("CONFLICT", f"Lohnsteuer is {lst / gross:.0%} of gross, above the top rate of 45%; probably a mistyped figure.")
+        if soli is not None and soli > lst:
+            add("CONFLICT", "Soli withheld is higher than Lohnsteuer; check the lines.")
+    for key, val, label in (("gross", gross, "gross wage"), ("lohnsteuer", lst, "Lohnsteuer"),
+                            ("soli", soli, "Soli"), ("kirchensteuer", kist, "church tax")):
+        if key in docs and val is not None and abs(float(docs[key]) - val) > 1:
+            add("CONFLICT", f"{label}: typed {val:,.2f} but the document shows {float(docs[key]):,.2f}. The document wins; fix the typed value.")
+    if "steuerklasse" in docs and klasse is not None and int(docs["steuerklasse"]) != int(klasse):
+        add("CONFLICT", f"Steuerklasse: typed {int(klasse)} but the document shows {int(docs['steuerklasse'])}. The document wins.")
+    if children and _no(children) and _yes(_get(items, "kindergeld received")):
+        add("CONFLICT", "No children typed, but Kindergeld received is yes.")
+    return out
+
+
+def format_report(findings):
+    if not findings:
+        return "No conflicts found by the automatic checks. This does not prove the answers are right."
+    order = {"CONFLICT": 0, "CHECK": 1, "INFO": 2}
+    lines = [f"{lvl}: {msg}" for lvl, msg in sorted(findings, key=lambda x: order[x[0]])]
+    if any(l == "CONFLICT" for l, _ in findings):
+        lines.append("\nResolve every CONFLICT before estimating anything. Documents take precedence over typed answers.")
+    return "\n".join(lines)

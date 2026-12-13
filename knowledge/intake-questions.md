@@ -43,3 +43,15 @@ The master list of questions is `templates/my-tax-data.template.md` (sections A 
 - Every `unknown` is listed as an open item with who or what can resolve it.
 - The user has seen the read-back and confirmed it.
 - The next step is `check-documents`.
+
+## Document precedence and conflicts
+- Documents (Lohnsteuerbescheinigung, Bescheide, payslips) take precedence over typed answers. Never infer facts (for example insurance type or Steuerklasse) from a document layout; read the printed value.
+- After the Lohnsteuerbescheinigung figures are in, run `python -m taxhelper crosscheck --doc-steuerklasse N --doc-gross X --doc-lohnsteuer Y ...` (or without `--doc-*` for internal checks). Resolve every CONFLICT with the user before estimating a refund.
+- Line labels per document: `knowledge/lohnsteuerbescheinigung-lines.md`.
+
+## Screenshots and photos
+- Before sharing an image or screenshot in chat, black out the Steuer-ID, Steuernummer, IBAN, full name and address. Type only the amounts. Files with personal data belong in `private/`.
+
+## Helpers
+- Office days: `python -m taxhelper calc commute-days --year Y --state XX --vacation N --sick N --homeoffice N`. It estimates working days minus Bundesland holidays and absences; the user confirms the real number.
+- Taxable income: `python -m taxhelper calc zve ...`, then `calc refund`. The Vorsorge deduction is entered by the user from ELSTER or an adviser.

@@ -121,3 +121,9 @@ See `CONTRIBUTING.md` (figures need a source link; never include personal data) 
 
 ## License
 MIT
+
+## More helpers
+- `calc zve` rough taxable income with the Kindergeld vs Kinderfreibetrag check; `calc refund --kindergeld-addback` for the result.
+- `calc commute-days` office days from working days, Bundesland holidays and absences.
+- `crosscheck` finds conflicts between your typed answers and your documents (documents win).
+- Privacy: black out Steuer-ID, IBAN, name and address before sharing any screenshot; typed amounts are enough.

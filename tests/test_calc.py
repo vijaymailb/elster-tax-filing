@@ -173,3 +173,34 @@ class CalcTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ZveAndWorkdaysTests(unittest.TestCase):
+    def test_zve_uses_pauschbetraege(self):
+        r = calc.zve(2024, 50000)
+        self.assertEqual(r["zve"], 50000 - 1230 - 36)
+
+    def test_zve_itemised_beats_pauschbetrag(self):
+        self.assertEqual(calc.zve(2024, 50000, werbungskosten=3000)["werbungskosten_used"], 3000)
+
+    def test_children_guenstigerpruefung_and_warns_unverified(self):
+        r = calc.zve(2024, 200000, joint=True, children=2)
+        self.assertEqual(r["guenstigerpruefung"], "Kinderfreibetrag")
+        self.assertEqual(r["kindergeld_addback"], r["kindergeld_received"])
+        self.assertTrue(any("kinderfreibetrag" in w for w in r["warnings"]))
+
+    def test_refund_kindergeld_addback_lowers_refund(self):
+        a = calc.refund(2024, 40000, withheld_lohnsteuer=9000)["refund"]
+        b = calc.refund(2024, 40000, withheld_lohnsteuer=9000, kindergeld_addback=500)["refund"]
+        self.assertAlmostEqual(a - b, 500, delta=0.01)
+
+    def test_commute_days_holidays(self):
+        from taxhelper import workdays
+        self.assertEqual(workdays.easter(2024).isoformat(), "2024-03-31")
+        by = workdays.holidays(2024, "BY")
+        self.assertIn(__import__("datetime").date(2024, 1, 6), by)
+        self.assertNotIn(__import__("datetime").date(2024, 10, 31), by)
+        r = workdays.commute_days(2024, "NW", vacation_days=30, sick_days=5, home_office_days=10)
+        self.assertEqual(r["commute_days_estimate"], r["working_days_after_holidays"] - 45)
+        with self.assertRaises(ValueError):
+            workdays.commute_days(2024, "XX")

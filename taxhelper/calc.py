@@ -155,7 +155,7 @@ def unterhalt(year, group=None, country=None, paid=0.0, own_income=0.0, kv_pv_pa
 
 
 def refund(year, zve, joint=False, withheld_lohnsteuer=0.0, withheld_soli=0.0, withheld_kirchensteuer=0.0,
-           church_rate=0.0, other_prepaid=0.0):
+           church_rate=0.0, other_prepaid=0.0, kindergeld_addback=0.0):
     """Rough estimate of the result of the assessment: tax due minus what was already withheld.
 
     zve: taxable income (zvE). With joint=True it is the couple's joint taxable income (Splitting).
@@ -164,7 +164,8 @@ def refund(year, zve, joint=False, withheld_lohnsteuer=0.0, withheld_soli=0.0, w
     Result: positive refund means the Finanzamt pays you, negative means you owe.
     """
     _non_negative(zve=zve, withheld_lohnsteuer=withheld_lohnsteuer, withheld_soli=withheld_soli,
-                  withheld_kirchensteuer=withheld_kirchensteuer, church_rate=church_rate, other_prepaid=other_prepaid)
+                  withheld_kirchensteuer=withheld_kirchensteuer, church_rate=church_rate, other_prepaid=other_prepaid,
+                  kindergeld_addback=kindergeld_addback)
     if church_rate not in (0, 0.08, 0.09):
         raise ValueError("church_rate must be 0, 0.08 or 0.09")
     f = Figures(year)
@@ -173,7 +174,7 @@ def refund(year, zve, joint=False, withheld_lohnsteuer=0.0, withheld_soli=0.0, w
     soli = 0.0 if tax <= freigrenze else min(0.055 * tax, 0.119 * (tax - freigrenze))
     soli = int(soli * 100) / 100  # fractions of a cent are dropped (par. 4 SolzG)
     kist = tax * church_rate
-    owed = tax + soli + kist
+    owed = tax + soli + kist + kindergeld_addback
     paid = withheld_lohnsteuer + withheld_soli + withheld_kirchensteuer + other_prepaid
     warnings = f.warnings()
     warnings.append("Estimate only: uses the tariff on the zvE you give. It ignores Progressionsvorbehalt "
@@ -186,6 +187,59 @@ def refund(year, zve, joint=False, withheld_lohnsteuer=0.0, withheld_soli=0.0, w
             "result": "refund" if paid >= owed else "additional payment",
             "note": "Positive refund = money back; the sign flips for an additional payment. Not a promise of any amount.",
             "warnings": warnings}
+
+
+def zve(year, gross_wages, werbungskosten=0.0, wage_earners=1, joint=False, sonderausgaben=0.0,
+        vorsorge_deductible=0.0, other_deductions=0.0, children=0, kindergeld_months=12, tax_free_wages=0.0):
+    """Rough taxable income (zvE) from gross wages, plus the Guenstigerpruefung for children.
+
+    gross_wages: taxable gross wages of all earners together (Lohnsteuerbescheinigung, taxable gross wage).
+    werbungskosten: all itemised work costs together; the Arbeitnehmer-Pauschbetrag applies per earner, so the
+    larger of the itemised total and wage_earners x Pauschbetrag is used (a rough rule if earners differ).
+    sonderausgaben: Sonderausgaben other than Vorsorge (donations, church tax paid, ...); the Pauschbetrag applies
+    if lower (doubled for joint assessment).
+    vorsorge_deductible: the deductible amount of pension, health and care contributions that YOU worked out
+    (ELSTER or Steuerberater); this tool does not compute the Vorsorge rules.
+    other_deductions: for example Unterhalt or other extraordinary burdens that are deductible.
+    children, kindergeld_months: for the Guenstigerpruefung (Kindergeld versus Kinderfreibetrag), per child.
+    """
+    _non_negative(gross_wages=gross_wages, werbungskosten=werbungskosten, sonderausgaben=sonderausgaben,
+                  vorsorge_deductible=vorsorge_deductible, other_deductions=other_deductions,
+                  children=children, kindergeld_months=kindergeld_months, tax_free_wages=tax_free_wages)
+    if wage_earners < 1 or int(wage_earners) != wage_earners:
+        raise ValueError("wage_earners must be a whole number >= 1")
+    if kindergeld_months > 12 * max(children, 1):
+        raise ValueError("kindergeld_months is the months per child (0 to 12)")
+    f = Figures(year)
+    pausch = f.get("arbeitnehmer_pauschbetrag") * wage_earners
+    wk = max(werbungskosten, pausch)
+    sa_p = f.get("sonderausgaben_pauschbetrag") * (2 if joint else 1)
+    sa = max(sonderausgaben, sa_p)
+    taxable_wages = max(gross_wages - tax_free_wages, 0)
+    z = max(0.0, taxable_wages - wk - sa - vorsorge_deductible - other_deductions)
+    out = {"werbungskosten_used": _r(wk), "sonderausgaben_used": _r(sa), "zve_before_children": int(z)}
+    tax_of = (lambda x: 2 * _tarif(f, int(x) / 2)) if joint else (lambda x: _tarif(f, x))
+    out["tax_before_children"] = tax_of(z)
+    warnings = []
+    if children:
+        kf = f.get("kinderfreibetrag_total_per_child") * children
+        kg = f.get("kindergeld_monthly_per_child") * kindergeld_months * children
+        z_kf = max(0.0, z - kf)
+        saving = tax_of(z) - tax_of(z_kf)
+        out.update({"kinderfreibetrag_total": kf, "kindergeld_received": kg, "tax_saving_from_freibetrag": saving,
+                    "guenstigerpruefung": "Kinderfreibetrag" if saving > kg else "Kindergeld",
+                    "zve_with_kinderfreibetrag": int(z_kf), "zve": int(z_kf if saving > kg else z),
+                    "kindergeld_addback": kg if saving > kg else 0})
+        warnings.append("Guenstigerpruefung is approximate: it ignores Soli and church tax effects, shared custody "
+                        "splits and months with different Kindergeld. The Finanzamt does the real check automatically. "
+                        "If the Kinderfreibetrag wins, the Kindergeld is added back to the tax: pass 'zve' and "
+                        "'kindergeld_addback' to 'calc refund' (--kindergeld-addback).")
+    else:
+        out["zve"] = int(z)
+    warnings.append("Rough estimate, not a tax assessment: Vorsorge is entered by you, and Progressionsvorbehalt, "
+                    "Versorgungsfreibetrag and special cases are ignored. Use it to sanity-check ELSTER, not to file.")
+    out["warnings"] = f.warnings() + warnings
+    return out
 
 
 def household(year, handwerker_labour=0.0, services_labour=0.0):

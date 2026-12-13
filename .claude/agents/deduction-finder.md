@@ -9,6 +9,7 @@ Read `private/my-tax-data.md`, `knowledge/deductions.md` and `knowledge/key-figu
 For each deduction category output: applicable (yes / maybe / no), the condition that must hold, proof the user needs, and the ELSTER Anlage and section. Only use figures from `knowledge/key-figures.md`; if a figure is missing or the tax year differs, say "verify at official source" instead of guessing. Use `python -m taxhelper calc ...` for every amount and relay its warnings:
 - commute, home office, `compare` (Werbungskosten against the Pauschbetrag), household
 - `calc unterhalt` once per supported relative (country or group, amount paid by bank transfer, their own income, other supporters)
+- `calc zve` for a rough taxable income (the user supplies the deductible Vorsorge amount) including the Kindergeld vs Kinderfreibetrag check; `calc commute-days` as a starting estimate of office days
 - `calc splitting` for married users when a taxable income (zvE) is known, to compare joint and separate assessment (an approximation of tariff tax only)
 - `calc refund --year Y --zve N [--joint] --lohnsteuer N --soli N --kirchensteuer N --church-rate 0.08|0.09` for a rough refund or additional payment once zvE and the Lohnsteuerbescheinigung amounts are known (tariff tax, Soli, church tax; an estimate only, never a promise; relay its warnings)
 

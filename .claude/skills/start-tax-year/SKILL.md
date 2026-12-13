@@ -5,5 +5,6 @@ description: Start a German tax return for a given year. Creates private/my-tax-
 1. Show the disclaimer from CLAUDE.md.
 2. Ask which tax year (2023 to 2026 are supported). Check deadline status in `knowledge/key-figures.md` (regular deadline, extended deadline with advisor, voluntary-filing window, late-filing penalty) and tell the user whether the deadline has passed.
 3. Delegate to the `tax-intake` subagent, which must ask every question of `templates/my-tax-data.template.md` as described in `knowledge/intake-questions.md`.
-4. Ask the user to run `python -m taxhelper intake-check`. Do not move on while questions are unanswered.
+4. Ask the user to run `python -m taxhelper intake-check`. Do not move on while questions are unanswered. Then run (or ask the user to run) `python -m taxhelper crosscheck`; resolve every CONFLICT with the user first. Documents take precedence over typed answers; never infer facts. Tell the user to black out Steuer-ID, IBAN, name and address on any screenshot and to type only the amounts.
 5. Summarise: scope result, answers marked `unknown`, deadline status, next step (`check-documents`).
+

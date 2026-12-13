@@ -25,6 +25,12 @@ Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein.
 - Tax years 2023 to 2026 only (earlier years differ, e.g. the home office flat rate). The income tax tariff and the Grundfreibetrag are verified from the statute for all four years. Other figures come mostly from consumer guides, not statute texts, and are marked `reported` or `unverified`; every calculator result lists them. Country groups for 2026 are assumed, and for 2023 you must pass the group yourself.
 - It does not translate documents. Foreign documents must be in German or officially translated.
 
+## The intake: every question is asked
+The agent works through the 85 questions of `templates/my-tax-data.template.md` (sections A to L: scope check, personal basics, spouse, employment, work costs, insurance, donations, medical, household services, children, support for relatives, documents), at most 4 at a time, and records each answer in `private/my-tax-data.md`. An answer, `n/a` or `unknown` is required for every line, and the protocol with follow-up rules is in `knowledge/intake-questions.md`. Check what is still open any time:
+```bash
+python -m taxhelper intake-check      # lists unanswered and "unknown" questions, exits 1 while any are unanswered
+```
+
 ## Two ways to use it
 **1. Chat (no code):** open this folder in Claude Code or Cowork and say "start my tax return for 2025".
 **2. Automation (Python):**

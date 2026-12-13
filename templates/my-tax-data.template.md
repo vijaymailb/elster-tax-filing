@@ -1,42 +1,112 @@
 # My tax data (copy to private/my-tax-data.md, never commit)
 
-Tax year:
-Filing status: single / married (joint) / married (separate) / other
-Spouse (if married): lives in Germany with me? permanently separated? income in the year (none / wages / benefits like Arbeitslosengeld, Elterngeld / mini-job / interest):
-Steuerklasse (me / spouse):
-Taxable income estimate (zvE) from last Steuerbescheid, for the joint-vs-separate comparison:
-Employers during the year (start/end dates):
-Children (birth year, months in household):
+How to fill this in: write the answer after each colon. Every line needs an answer, "n/a" (does not apply) or "unknown" (you will find out). Check progress with `python -m taxhelper intake-check`. Do not write Steuer-ID, Steuernummer, IBAN or your full address here; those go only into ELSTER.
 
-## Income documents
-- Lohnsteuerbescheinigung(en): have / missing
-- Brutto / Lohnsteuer / Soli / Kirchensteuer (from the Bescheinigung):
+## A. Scope check (answer first)
+- Tax year or years to file [for example 2025]:
+- Already filed for this year or received a Steuerbescheid [yes or no, date]:
+- Freelance, trade or side-business income [yes or no]:
+- Rental or letting income, in Germany or abroad [yes or no]:
+- Income earned or assets held abroad, for example in India (interest, rent, dividends, pension, sale of assets) [yes or no]:
+- Interest, dividends or fund income from any account, including Wise, ETFs and foreign accounts [yes or no, amount if known]:
+- Shares, stock options, RSUs, crypto or sale of any asset this year [yes or no]:
+- Severance (Abfindung), inheritance or large gifts [yes or no]:
+- Lived outside Germany for part of the year, or moved in or out [yes or no, dates]:
+- Pension or other retirement income [yes or no]:
 
-## Werbungskosten
-- Commute: working days, one-way km, mode:
+## B. Personal basics
+- Employed for the full year [yes, or which months]:
+- Church tax applies (religion) [yes or no]:
+- Disability or care grade for you, spouse, child or a supported relative [yes or no, degree]:
+- ELSTER account with certificate and Belegabruf access [yes, no or pending]:
+- Previous Steuerbescheid available [yes or no]:
+- Taxable income (zvE) from the last Steuerbescheid [amount or unknown]:
+- Filing is mandatory or voluntary [mandatory, voluntary or unknown]:
+
+## C. Marital status and spouse
+- Marital status [single, married, registered partnership, separated, divorced or widowed]:
+- Date of marriage or of any change in status [date or n/a]:
+- Spouse lives with you in Germany all year [yes, no or n/a]:
+- Permanently separated at any time this year [yes, no or n/a]:
+- Preferred assessment [joint, separate, not sure or n/a]:
+- Your Steuerklasse [1 to 6]:
+- Spouse Steuerklasse [1 to 6 or n/a]:
+- Faktorverfahren used [yes, no or n/a]:
+- Spouse employment this year [none, employed, mini-job, self-employed or n/a]:
+- Spouse income or benefits (wages, Arbeitslosengeld, Elterngeld, Kurzarbeitergeld, Krankengeld, pension, interest, rent) [amounts, none or n/a]:
+- Spouse Lohnsteuerbescheinigung [have, missing or n/a]:
+- Spouse's own parents supported by you [yes, no or n/a]:
+
+## D. Employment (repeat per employer if there is more than one)
+- Employer names and employment dates:
+- Lohnsteuerbescheinigung for each employer [have or missing]:
+- Brutto, Lohnsteuer, Soli and Kirchensteuer from the Bescheinigung:
+- Steuerklasse during the year, including any change:
+- Kurzarbeitergeld, Elterngeld or other wage replacement received [amount or none]:
+- Bonus, one-off payments or Abfindung [amount or none]:
+- Company car, Jobticket, Deutschlandticket or employer travel allowance [yes or no, details]:
+- Costs reimbursed by the employer (travel, training, home office) [yes or no, amount]:
+- Kind of account your salary is paid into [German or non-German SEPA, for example Wise Belgium]:
+- Freibetrag entered in your ELStAM [yes, no or amount]:
+
+## E. Work costs (Werbungskosten)
+- Commute working days at the office:
+- Commute one-way kilometres (shortest road route):
+- Commute transport [car, public transport, bike or other]:
+- Public transport ticket costs if higher than the flat rate [amount or n/a]:
 - Home office days:
-- Work equipment (item, date, gross price):
-- Training / courses:
-- Application costs, relocation for work, union fees:
+- Days with another workplace available while working from home [number or none]:
+- Work equipment (item, date, gross price) [list or none]:
+- Training or courses (amount) [amount or none]:
+- Job application costs [amount or none]:
+- Union or professional association fees [amount or none]:
+- Phone and internet share for work [amount or none]:
+- Work clothing or tools [amount or none]:
+- Moving costs for work or second household (doppelte Haushaltsführung) [yes or no, details]:
 
-## Sonderausgaben / Vorsorge
-- Church tax paid:
-- Donations (recipient, amount, receipt Y/N):
-- Private pension / Riester / Rürup contributions:
-- Insurance statements available (health, care, other):
+## F. Insurance and pensions
+- Health insurance [statutory or private, and any Zusatzbeitrag]:
+- Care insurance [statutory or private]:
+- Insurance statements available [yes or no]:
+- Riester, Rürup or company pension (bAV) contributions [amounts or none]:
+- Liability, disability, accident or term life insurance premiums [amounts or none]:
+- Social insurance contributions paid outside payroll [amounts or none]:
 
-## Haushaltsnahe Aufwendungen
-- Craftsman invoices (labour cost, paid by bank transfer Y/N):
-- Household services (cleaning, gardening):
+## G. Donations and memberships
+- Church tax paid [amount from the Bescheinigung or n/a]:
+- Donations (recipient, amount, receipt yes or no) [list or none]:
+- Party or association membership contributions [amount or none]:
 
-## Support for relatives (Anlage Unterhalt), one entry per person
-- Person (e.g. mother / father), country of residence:
-- Total paid in the year by bank transfer to their own account (EUR), months supported:
-- Their own income in the year (pension etc., in EUR) and assets (property, savings):
-- Do siblings also support them? (who, how much):
-- Documents I hold (transfer records, their signed declaration, income/asset proof, translations):
+## H. Medical and special costs
+- Medical costs not reimbursed (doctor, dentist, glasses, treatments, prescriptions) [amount or none]:
+- Care costs or funeral costs [amount or none]:
+- Disability-related costs [amount or none]:
 
-## Other
-- Salary paid into a non-German account (SEPA)? That is fine and not foreign income. Any interest or fund income from foreign accounts?
-- Any freelance, rental, foreign or crypto income? (if yes, out of scope)
+## I. Household services and repairs
+- Craftsman invoices (labour cost, paid by bank transfer yes or no) [list or none]:
+- Cleaning, gardening, caretaker or winter service, including items in the Nebenkostenabrechnung [amounts or none]:
+- Minijob household employee [yes or no]:
+
+## J. Children
+- Number of children [number or none]:
+- Each child's birth date and months in your household [list or n/a]:
+- Kindergeld received [yes or no, months, or n/a]:
+- Childcare or school costs [amounts, none or n/a]:
+- Child over 18 in education [yes, no or n/a]:
+- Other parent and arrangement [details or n/a]:
+
+## K. Support for relatives (one entry per person)
+- Do you support anyone, for example parents or your spouse's parents [yes or no]:
+- Person 1 relationship and country of residence [or n/a]:
+- Person 1 total paid in the year by bank transfer to their own account in EUR, and months supported [or n/a]:
+- Person 1 own income in the year (pension and so on, EUR) and assets (property, savings) [or n/a]:
+- Person 1 lives alone or with others [or n/a]:
+- Person 1 any payments in cash or to third parties [yes, no or n/a]:
+- Siblings or others who also support Person 1 (who, how much) [or none or n/a]:
+- Documents held for Person 1 (transfer records, signed declaration, income and asset proof, translations) [or n/a]:
+- Person 2 relationship, country, amount paid, own income and assets, documents [or n/a]:
+
+## L. Documents and notes
+- Documents already collected:
+- Documents still missing:
 - Notes:

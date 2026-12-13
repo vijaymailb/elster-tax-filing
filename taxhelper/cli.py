@@ -43,6 +43,9 @@ def main(argv=None):
     a.add_argument("--zve-spouse", type=float, default=0, help="spouse's own taxable income, EUR (0 if not working)")
     a.add_argument("--zve-self", type=float, help="your own taxable income, EUR (default: joint minus spouse)")
 
+    ic = sub.add_parser("intake-check", help="list unanswered questions in private/my-tax-data.md")
+    ic.add_argument("--file", default=str(PRIVATE / "my-tax-data.md"))
+
     e = sub.add_parser("extract", help="extract documents in private/inbox with the Claude API")
     e.add_argument("--inbox", default=str(PRIVATE / "inbox")); e.add_argument("--yes", action="store_true")
     e.add_argument("--force", action="store_true", help="re-extract files that were already processed")
@@ -73,6 +76,11 @@ def main(argv=None):
             else:
                 out = calc.household(args.year, args.handwerker, args.services)
             print(json.dumps(out, indent=2))
+        elif args.cmd == "intake-check":
+            from . import intake
+            report = intake.check(args.file)
+            print(intake.format_report(report))
+            return 1 if report["unanswered"] else 0
         elif args.cmd == "extract":
             _require_api_key()
             if not args.yes and input("Send documents to the Anthropic API? [y/N] ").strip().lower() != "y":

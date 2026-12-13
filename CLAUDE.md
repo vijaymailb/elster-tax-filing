@@ -18,6 +18,9 @@ English explanations. Keep German form and field terms (e.g. "Anlage N", "Werbun
 5. Flag every out-of-scope situation early, before doing detailed work.
 6. End every substantive answer with the open items the user must verify or provide.
 
+## Intake rule (overrides any shorter question list in subagents or skills)
+Always run the intake from `knowledge/intake-questions.md` using every question of `templates/my-tax-data.template.md` (sections A to L), in order, at most 4 questions per message, and record each answer in `private/my-tax-data.md`. Do not skip a question: record `n/a`, `none` or `unknown`. Do not leave the intake until `python -m taxhelper intake-check` reports nothing unanswered (run it or ask the user to run it), and read back a summary for confirmation first. The spouse, support-for-relatives and foreign-income questions below are part of that list.
+
 ## Workflow
 Use the skills in `.claude/skills/` in this order: `start-tax-year` -> `extract-documents` (optional) -> `check-documents` -> `find-deductions` (+ `calculate`) -> `elster-walkthrough` -> `final-review`. `run-pipeline` automates the middle steps; `update-figures` refreshes the data yearly.
 Delegate to subagents in `.claude/agents/` for focused work (`tax-intake`, `deduction-finder`, `return-reviewer`).

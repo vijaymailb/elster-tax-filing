@@ -86,6 +86,39 @@ class ExtractTests(unittest.TestCase):
             self.assertEqual(len(r["failed"]), 2)
             self.assertIn("API down", extract.format_report(r))
 
+    def test_same_stem_different_extension_not_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            inbox, out = Path(d) / "inbox", Path(d) / "out"
+            inbox.mkdir()
+            (inbox / "a.pdf").write_bytes(b"%PDF-1.4 fake")
+            (inbox / "a.jpg").write_bytes(b"fake")
+            client = FakeClient({"doc_type": "donation_receipt", "confidence": 0.9, "fields": {"amount": 10}})
+            r = extract.extract_inbox(inbox, out, client=client)
+            self.assertEqual(len(r["extracted"]), 2)
+            self.assertEqual(len(list(out.glob("*.json"))), 2)
+
+    def test_redact_non_german_iban_and_leading_zero(self):
+        r = extract.redact({"a": "GB82 WEST 1234 5698 7654 32", "b": "ref 01234567890"})
+        self.assertIn("[REDACTED-IBAN]", r["a"])
+        self.assertEqual(r["b"], "ref 01234567890")
+
+    def test_aggregate_skips_duplicate_scan(self):
+        with tempfile.TemporaryDirectory() as d:
+            rec = {"doc_type": "lohnsteuerbescheinigung", "tax_year": 2025, "warnings": [],
+                   "fields": {"brutto_arbeitslohn": 50000, "lohnsteuer": 8000, "solidaritaetszuschlag": 0,
+                              "kirchensteuer": 0, "steuerklasse": 1, "lohnersatzleistungen": 1200,
+                              "an_anteil_rentenversicherung": 4650}}
+            for name in ("a.json", "b.json"):
+                (Path(d) / name).write_text(json.dumps(dict(rec, source_file=name)))
+            s = aggregate(d)
+            self.assertEqual(s["employment"]["brutto"], 50000)
+            self.assertEqual(s["employment"]["documents"], 1)
+            self.assertEqual(s["employment"]["steuerklassen"], [1])
+            self.assertEqual(s["employment"]["an_rv"], 4650)
+            msgs = [w for n in s["needs_review"] for w in n["warnings"]]
+            self.assertTrue(any("duplicate" in w for w in msgs))
+            self.assertTrue(any("Kurzarbeitergeld" in w for w in msgs))
+
     def test_missing_inbox(self):
         with self.assertRaises(ValueError):
             extract.extract_inbox("/nonexistent/inbox", "/tmp/out", client=FakeClient({}))

@@ -17,8 +17,21 @@ MEDIA = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", "
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 MAX_PDF_BYTES = 30 * 1024 * 1024
 
-STEUER_ID = re.compile(r"(?<!\d)\d{11}(?!\d)")
-IBAN = re.compile(r"\bDE\d{2}(?:\s?\d{4}){4}\s?\d{2}\b", re.I)
+STEUER_ID = re.compile(r"(?<!\d)[1-9]\d{10}(?!\d)")  # a Steuer-ID never starts with 0
+IBAN_CANDIDATE = re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]){11,30}\b", re.I)
+
+
+def _iban_ok(candidate):
+    """ISO 13616 mod-97 check, so only real IBANs (any country) are masked."""
+    s = re.sub(r"\s", "", candidate).upper()
+    if not 15 <= len(s) <= 34:
+        return False
+    digits = "".join(str(int(c, 36)) for c in s[4:] + s[:4])
+    return int(digits) % 97 == 1
+
+
+def mask_iban(text):
+    return IBAN_CANDIDATE.sub(lambda m: "[REDACTED-IBAN]" if _iban_ok(m.group(0)) else m.group(0), text)
 
 TOOL = {
     "name": "record_document",
@@ -42,7 +55,9 @@ Amounts are EUR as plain numbers (1234.56). Dates are YYYY-MM-DD.
 Do NOT include Steuer-ID, Steuernummer, IBAN, or addresses in any field.
 
 fields by doc_type:
-- lohnsteuerbescheinigung: employer, period_start, period_end, brutto_arbeitslohn (Zeile 3), lohnsteuer (Zeile 4), solidaritaetszuschlag (Zeile 5), kirchensteuer (Zeile 6)
+- lohnsteuerbescheinigung: employer, period_start, period_end, steuerklasse (1-6 or null), brutto_arbeitslohn (Zeile 3), lohnsteuer (Zeile 4), solidaritaetszuschlag (Zeile 5), kirchensteuer (Zeile 6),
+  lohnersatzleistungen (Kurzarbeitergeld, Elterngeld or similar wage-replacement amounts used for Progressionsvorbehalt; null if none shown),
+  an_anteil_rentenversicherung, an_anteil_krankenversicherung, an_anteil_pflegeversicherung, an_anteil_arbeitslosenversicherung (employee shares of social insurance, copy by label, not by line number)
 - invoice: vendor, date, total_gross, labour_cost (only if shown separately), category (handwerker | household_service | work_equipment | training | other), paid_by_bank_transfer (true/false/null)
 - donation_receipt: recipient, date, amount
 - insurance_statement: provider, insurance_type, annual_contribution
@@ -53,7 +68,7 @@ Call record_document exactly once."""
 def redact(obj):
     """Recursively mask Steuer-ID and IBAN patterns in strings."""
     if isinstance(obj, str):
-        return IBAN.sub("[REDACTED-IBAN]", STEUER_ID.sub("[REDACTED-ID]", obj))
+        return mask_iban(STEUER_ID.sub("[REDACTED-ID]", obj))
     if isinstance(obj, list):
         return [redact(x) for x in obj]
     if isinstance(obj, dict):
@@ -71,7 +86,9 @@ def validate(rec):
         w.append("Low confidence: check this document manually.")
     for k, v in fields.items():
         if k in ("brutto_arbeitslohn", "lohnsteuer", "solidaritaetszuschlag", "kirchensteuer", "total_gross",
-                 "labour_cost", "amount", "annual_contribution") and v is not None:
+                 "labour_cost", "amount", "annual_contribution", "lohnersatzleistungen",
+                 "an_anteil_rentenversicherung", "an_anteil_krankenversicherung",
+                 "an_anteil_pflegeversicherung", "an_anteil_arbeitslosenversicherung") and v is not None:
             if not isinstance(v, (int, float)) or isinstance(v, bool) or v < 0:
                 w.append(f"Field '{k}' is not a non-negative number: {v!r}")
     if rec.get("doc_type") == "lohnsteuerbescheinigung":
@@ -131,13 +148,15 @@ def extract_inbox(inbox, outdir, client=None, model=MODEL, force=False):
         raise ValueError(f"Inbox folder not found: {inbox}. Create it and put your documents there.")
     outdir.mkdir(parents=True, exist_ok=True)
     report = {"extracted": [], "already_done": [], "unsupported": [], "failed": []}
-    for p in sorted(inbox.iterdir()):
-        if p.is_dir() or p.name.startswith("."):
-            continue
+    files = [p for p in sorted(inbox.iterdir()) if not p.is_dir() and not p.name.startswith(".")]
+    stems = [p.stem for p in files if p.suffix.lower() in MEDIA]
+    for p in files:
         if p.suffix.lower() not in MEDIA:
             report["unsupported"].append(p.name)
             continue
-        out = outdir / f"{p.stem}.json"
+        # a.pdf and a.jpg share a stem: keep their outputs apart so neither is silently skipped
+        name = p.stem if stems.count(p.stem) == 1 else f"{p.stem}{p.suffix.lower().replace('.', '_')}"
+        out = outdir / f"{name}.json"
         if out.exists() and not force:
             report["already_done"].append(p.name)
             continue

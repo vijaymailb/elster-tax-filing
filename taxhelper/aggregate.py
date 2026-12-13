@@ -13,19 +13,39 @@ def aggregate(extracted_dir, year=None):
         recs.append(json.loads(p.read_text(encoding="utf-8")))
     if year is not None:
         recs = [r for r in recs if r.get("tax_year") in (None, int(year))]
-    s = {"employment": {"brutto": 0.0, "lohnsteuer": 0.0, "soli": 0.0, "kirchensteuer": 0.0, "documents": 0},
+    s = {"employment": {"brutto": 0.0, "lohnsteuer": 0.0, "soli": 0.0, "kirchensteuer": 0.0, "documents": 0,
+                        "lohnersatz": 0.0, "an_rv": 0.0, "an_kv": 0.0, "an_pv": 0.0, "an_av": 0.0,
+                        "steuerklassen": []},
          "donations": 0.0, "insurance": 0.0,
          "invoices": {"handwerker_labour": 0.0, "household_service_labour": 0.0,
                       "work_equipment": 0.0, "training": 0.0, "other": 0.0},
          "needs_review": []}
+    seen = {}
     for r in recs:
         f, t = r.get("fields") or {}, r.get("doc_type")
         if r.get("warnings"):
             s["needs_review"].append({"file": r.get("source_file"), "warnings": r["warnings"]})
+        # The same document scanned twice would be counted twice: skip exact content duplicates.
+        key = json.dumps([t, r.get("tax_year"), f], sort_keys=True, default=str)
+        if t != "other" and key in seen:
+            s["needs_review"].append({"file": r.get("source_file"), "warnings": [
+                f"Looks like a duplicate of {seen[key]}; not counted twice. "
+                "If it is a genuinely separate document, check the originals."]})
+            continue
+        seen[key] = r.get("source_file")
         if t == "lohnsteuerbescheinigung":
             e = s["employment"]
             e["brutto"] += _n(f.get("brutto_arbeitslohn")); e["lohnsteuer"] += _n(f.get("lohnsteuer"))
             e["soli"] += _n(f.get("solidaritaetszuschlag")); e["kirchensteuer"] += _n(f.get("kirchensteuer"))
+            e["lohnersatz"] += _n(f.get("lohnersatzleistungen"))
+            e["an_rv"] += _n(f.get("an_anteil_rentenversicherung")); e["an_kv"] += _n(f.get("an_anteil_krankenversicherung"))
+            e["an_pv"] += _n(f.get("an_anteil_pflegeversicherung")); e["an_av"] += _n(f.get("an_anteil_arbeitslosenversicherung"))
+            if f.get("steuerklasse") is not None and f["steuerklasse"] not in e["steuerklassen"]:
+                e["steuerklassen"].append(f["steuerklasse"])
+            if _n(f.get("lohnersatzleistungen")) > 0:
+                s["needs_review"].append({"file": r.get("source_file"), "warnings": [
+                    "Wage-replacement benefits (e.g. Kurzarbeitergeld) present: they affect the tax rate "
+                    "(Progressionsvorbehalt) and can make filing mandatory. Check with ELSTER/a Lohnsteuerhilfeverein."]})
             e["documents"] += 1
         elif t == "donation_receipt":
             s["donations"] += _n(f.get("amount"))
@@ -58,6 +78,8 @@ def to_markdown(s):
     lines = ["# Extracted summary (generated, verify against originals)", "",
              f"- Employment documents: {e['documents']}",
              f"- Brutto: {e['brutto']:.2f} EUR, Lohnsteuer: {e['lohnsteuer']:.2f}, Soli: {e['soli']:.2f}, Kirchensteuer: {e['kirchensteuer']:.2f}",
+             f"- Steuerklasse: {', '.join(str(x) for x in e['steuerklassen']) or 'not found'}; wage-replacement benefits: {e['lohnersatz']:.2f} EUR",
+             f"- Employee social insurance shares (from Bescheinigung): pension {e['an_rv']:.2f}, health {e['an_kv']:.2f}, care {e['an_pv']:.2f}, unemployment {e['an_av']:.2f}",
              f"- Donations: {s['donations']:.2f} EUR", f"- Insurance contributions: {s['insurance']:.2f} EUR",
              f"- Craftsman labour: {i['handwerker_labour']:.2f}, household service labour: {i['household_service_labour']:.2f}",
              f"- Work equipment: {i['work_equipment']:.2f}, training: {i['training']:.2f}, other invoices: {i['other']:.2f}", ""]

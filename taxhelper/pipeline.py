@@ -27,7 +27,7 @@ async def _run_agent(year):
         cwd=str(ROOT),
         setting_sources=["project"],           # loads CLAUDE.md, .claude/agents, skills, settings.json, hooks
         # "Task" and "Agent" are both listed because the subagent tool name differs between versions.
-        allowed_tools=["Read", "Write", "Glob", "Grep", "Task", "Agent",
+        allowed_tools=["Read", "Write(./private/**)", "Glob", "Grep", "Task", "Agent",
                        "Bash(python -m taxhelper calc:*)", "Bash(python3 -m taxhelper calc:*)"],
         permission_mode="default",
         max_turns=40,

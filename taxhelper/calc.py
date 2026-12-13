@@ -50,6 +50,49 @@ def compare_werbungskosten(year, commute_amount=0.0, homeoffice_amount=0.0, othe
             "note": "Extra deduction is a deduction from taxable income, not a refund amount."}
 
 
+# Country -> Laendergruppe (1-4) per BMF letter of 2 Dec 2025 (valid from tax year 2025).
+# Only entries read and checked against that letter are listed; for any other country pass the group number.
+COUNTRY_GROUPS = {"india": 4, "indien": 4, "belgium": 1, "belgien": 1, "germany": 1, "deutschland": 1}
+
+
+def unterhalt(year, group=None, country=None, paid=0.0, own_income=0.0, kv_pv_paid=0.0, other_supporters_paid=0.0):
+    """Maintenance for ONE needy relative (par. 33a Abs. 1 EStG). Call once per person (e.g. mother, father).
+
+    paid: amounts actually paid in the year by bank transfer to the recipient's own account (no cash).
+    own_income: the recipient's own income and benefits in the year, in EUR (e.g. pension).
+    kv_pv_paid: health/care insurance contributions you bore for the recipient (raises the cap).
+    other_supporters_paid: what other people (e.g. siblings) paid the same person; the cap is shared pro rata.
+    """
+    _non_negative(paid=paid, own_income=own_income, kv_pv_paid=kv_pv_paid, other_supporters_paid=other_supporters_paid)
+    if group is None and country is not None:
+        group = COUNTRY_GROUPS.get(str(country).strip().lower())
+        if group is None:
+            raise ValueError(f"Country '{country}' is not in the built-in list. Look it up in the BMF "
+                             "Laendergruppeneinteilung and pass --group 1-4.")
+    if group not in (1, 2, 3, 4):
+        raise ValueError("group must be 1, 2, 3 or 4 (or pass a known --country)")
+    f = Figures(year)
+    factor = f.get(f"laendergruppe_{group}_factor")
+    cap = f.get("unterhalt_hoechstbetrag") * factor + kv_pv_paid
+    threshold = f.get("unterhalt_eigene_einkuenfte_grenze") * factor
+    own_reduction = max(0.0, own_income - threshold)
+    cap_after_income = max(0.0, cap - own_reduction)
+    total_paid = paid + other_supporters_paid
+    share = 1.0 if other_supporters_paid == 0 or total_paid == 0 else paid / total_paid
+    deductible = min(paid, cap_after_income * share)
+    warnings = f.warnings()
+    warnings.append("The income threshold is also reduced by the Laendergruppe factor here; confirm this reading "
+                    "in the BMF letter of 15 Oct 2025 or ELSTER's Anlage Unterhalt help.")
+    return {"group": group, "group_factor": factor, "max_per_person": _r(cap),
+            "own_income_threshold": _r(threshold), "reduction_for_own_income": _r(own_reduction),
+            "max_after_own_income": _r(cap_after_income), "share_of_cap": _r(share), "paid": _r(paid),
+            "deductible": _r(deductible),
+            "note": ("Deduction from taxable income (außergewöhnliche Belastung, Anlage Unterhalt), not a refund amount. "
+                     "Needs: recipient is needy (little or no own assets), you are legally obliged to support them, "
+                     "payments by bank transfer to the recipient's own account, and proof of their income and assets."),
+            "warnings": warnings}
+
+
 def household(year, handwerker_labour=0.0, services_labour=0.0):
     _non_negative(handwerker=handwerker_labour, services=services_labour)
     f = Figures(year)

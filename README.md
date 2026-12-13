@@ -4,6 +4,24 @@ A Claude-powered helper for employees in Germany preparing their income tax retu
 
 Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein.
 
+## What it can do
+- **Intake and scoping:** interviews you about your year, screens for out-of-scope situations first, and shows deadline status (regular, with advisor, voluntary-filing window, late-filing penalty).
+- **Document reading:** extracts figures from a Lohnsteuerbescheinigung (gross wage, tax withheld, Steuerklasse, social insurance shares, Kurzarbeitergeld and similar), invoices and receipts, donation receipts, insurance statements and maintenance transfer proofs (PDF or image). Duplicate scans are counted once, and anything uncertain is listed for manual review.
+- **Documents check:** compares what you have with what you need and says where to get the rest (employer, insurer, ELSTER Belegabruf, bank).
+- **Deductions with conditions and proof:** Werbungskosten, Sonderausgaben, Vorsorgeaufwendungen, haushaltsnahe Aufwendungen, Kinder, Spenden, grouped by ELSTER Anlage.
+- **Calculators (deterministic, unit-tested):** commute allowance, home office flat rate, itemised Werbungskosten versus the Pauschbetrag, household and craftsman tax reduction, and maintenance for needy relatives including abroad (country-group reduction, recipient's own income, siblings sharing the cap, bank-transfer rule).
+- **Your situation:** a German salary paid into a non-German SEPA account is treated as normal wage income; support for parents abroad is handled in Anlage Unterhalt.
+- **ELSTER walkthrough and final review:** form by form, which number goes where and common mistakes; then an independent check of your prepared figures before you submit.
+
+## What it cannot do
+- It does not log in to ELSTER, file, or submit anything, and it cannot see your ELSTER screen. You enter and send everything yourself.
+- It does not calculate your total tax or refund; deduction results reduce taxable income and are not refund amounts.
+- It does not decide legal questions for you, such as whether a relative counts as needy or whether you must file. The Finanzamt decides.
+- No help with freelance or trade income, rental (Anlage V), income earned abroad, capital gains beyond Sparerpauschbetrag questions, crypto, inheritance or company shares. Interest or fund income from foreign accounts is flagged, not handled.
+- Vorsorgeaufwendungen, Kinder, doppelte Haushaltsführung and joint filing get guidance only, with no calculator.
+- Tax years 2025 and 2026 only. Most figures come from consumer guides, not statute texts, and are marked `reported` or `unverified`; every calculator result lists them. The country group for 2026 is assumed.
+- It does not translate documents. Foreign documents must be in German or officially translated.
+
 ## Two ways to use it
 **1. Chat (no code):** open this folder in Claude Code or Cowork and say "start my tax return for 2025".
 **2. Automation (Python):**
@@ -27,6 +45,7 @@ python -m taxhelper calc commute --year 2026 --km 18 --days 190
 python -m taxhelper calc homeoffice --year 2025 --days 60
 python -m taxhelper calc compare --year 2025 --commute 1300 --homeoffice 360 --other 240
 python -m taxhelper calc household --year 2025 --handwerker 420
+python -m taxhelper calc unterhalt --year 2025 --country india --paid 2400 --own-income 0   # one parent; run once per person
 ```
 Tests: `python -m unittest discover -s tests -t .`
 
@@ -49,7 +68,7 @@ Supported documents: PDF (up to ~30 MB), JPG/PNG/WEBP/GIF (up to ~5 MB). Convert
 - Share screenshots in batches of 3-5, sharp and full-page. Ask the agent to show what it read and correct wrong numbers before they are saved to `private/my-tax-data.md`.
 - Agent rules (`CLAUDE.md`): it never asks for Steuer-ID, Steuernummer, IBAN or address; never writes personal data outside `private/`; never claims to file or submit anything; never invents figures; flags out-of-scope income early; ends every answer with open items for you.
 - Permissions (`.claude/settings.json`): the agent may write only under `private/`; `curl`, `wget`, `git push` and `git add -f` are denied; it may not run `extract` or `run` itself (you run them and confirm); web access is limited to elster.de, bundesfinanzministerium.de, gesetze-im-internet.de and bzst.de.
-- Hook (`.claude/hooks/guard.py`): blocks writing a Steuer-ID or IBAN outside `private/`, staging or committing files from `private/`, network commands that mention `private/`, and shell commands containing a Steuer-ID or IBAN.
+- Hook (`.claude/hooks/guard.py`): blocks writing a Steuer-ID or German IBAN (`DE...`) outside `private/`, staging or committing files from `private/`, network commands that mention `private/`, and shell commands containing a Steuer-ID or IBAN.
 - Limits: the hook and permissions are enforced by Claude Code and the Agent SDK. Other apps may not apply them, so rely on your own care. The hook is pattern-based (it does not stop you pasting something into chat) and does not check files the agent reads.
 
 ### Python commands
@@ -83,7 +102,7 @@ UPDATING.md              yearly refresh checklist
 ```
 
 ## Scope
-Employees (Anlage N). Freelance, rental, foreign income and crypto are out of scope.
+Employees (Anlage N), including maintenance for needy relatives at home or abroad (Anlage Unterhalt). A salary paid into a non-German SEPA account is ordinary wage income. Freelance, rental, income earned abroad and crypto are out of scope.
 
 ## Contributing
 Update figures with a source link (see UPDATING.md). Never include personal data in PRs.

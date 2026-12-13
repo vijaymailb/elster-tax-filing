@@ -119,6 +119,33 @@ class ExtractTests(unittest.TestCase):
             self.assertTrue(any("duplicate" in w for w in msgs))
             self.assertTrue(any("Kurzarbeitergeld" in w for w in msgs))
 
+    def test_aggregate_unterhalt(self):
+        with tempfile.TemporaryDirectory() as d:
+            recs = [
+                {"doc_type": "unterhalt_payment", "source_file": "a.png", "warnings": [],
+                 "fields": {"recipient_relationship": "mother", "amount_eur": 300, "date": "2025-03-01",
+                            "paid_by_bank_transfer": True, "to_recipient_own_account": True}},
+                {"doc_type": "unterhalt_payment", "source_file": "b.png", "warnings": [],
+                 "fields": {"recipient_relationship": "mother", "amount_eur": 300, "date": "2025-04-01",
+                            "paid_by_bank_transfer": True, "to_recipient_own_account": True}},
+                {"doc_type": "unterhalt_payment", "source_file": "c.png", "warnings": [],
+                 "fields": {"recipient_relationship": "father", "amount_eur": 200, "date": "2025-05-01",
+                            "paid_by_bank_transfer": False, "to_recipient_own_account": None}},
+                {"doc_type": "unterhalt_payment", "source_file": "d.png", "warnings": [],
+                 "fields": {"recipient_relationship": "father", "amount_eur": 150, "date": "2025-06-01",
+                            "paid_by_bank_transfer": True, "to_recipient_own_account": None}},
+            ]
+            for i, r in enumerate(recs):
+                (Path(d) / f"{i}.json").write_text(json.dumps(r))
+            s = aggregate(d)
+            u = s["unterhalt"]
+            self.assertEqual(u["by_person"]["mother"], {"paid": 600.0, "payments": 2})
+            self.assertEqual(u["by_person"]["father"]["paid"], 150.0)
+            self.assertEqual(u["excluded_not_bank_transfer"], 200.0)
+            msgs = [w for n in s["needs_review"] for w in n["warnings"]]
+            self.assertTrue(any("cash" in w for w in msgs))
+            self.assertTrue(any("own account" in w for w in msgs))
+
     def test_missing_inbox(self):
         with self.assertRaises(ValueError):
             extract.extract_inbox("/nonexistent/inbox", "/tmp/out", client=FakeClient({}))

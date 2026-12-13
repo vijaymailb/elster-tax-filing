@@ -8,6 +8,7 @@ Layouts change every year. Use ELSTER's on-screen help if a name differs.
 | Anlage N | Wages, tax withheld, Werbungskosten (commute, equipment, home office, training) | Lohnsteuerbescheinigung, receipts |
 | Anlage Vorsorgeaufwand | Insurance and pension contributions | Insurer statements, Belegabruf |
 | Anlage Sonderausgaben | Church tax, donations, other special expenses | Receipts |
+| Anlage Unterhalt | Maintenance for needy relatives, also abroad: one block per person (relationship, months, amounts paid, their own income and assets, country of residence) | Transfer records, recipient's declaration, proof of their income and assets |
 | Anlage Kind | Child data, care costs | Birth certificates, invoices |
 | Anlage Haushaltsnahe Aufwendungen | Household services, craftsman labour | Invoices + bank transfers |
 

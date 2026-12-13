@@ -17,6 +17,7 @@ def aggregate(extracted_dir, year=None):
                         "lohnersatz": 0.0, "an_rv": 0.0, "an_kv": 0.0, "an_pv": 0.0, "an_av": 0.0,
                         "steuerklassen": []},
          "donations": 0.0, "insurance": 0.0,
+         "unterhalt": {"by_person": {}, "excluded_not_bank_transfer": 0.0},
          "invoices": {"handwerker_labour": 0.0, "household_service_labour": 0.0,
                       "work_equipment": 0.0, "training": 0.0, "other": 0.0},
          "needs_review": []}
@@ -53,6 +54,26 @@ def aggregate(extracted_dir, year=None):
                 s["needs_review"].append({"file": r.get("source_file"), "warnings": ["Donation amount not found."]})
         elif t == "insurance_statement":
             s["insurance"] += _n(f.get("annual_contribution"))
+        elif t == "unterhalt_payment":
+            who = f.get("recipient_relationship") or "unknown"
+            amt = _n(f.get("amount_eur"))
+            if f.get("amount_eur") is None:
+                s["needs_review"].append({"file": r.get("source_file"), "warnings": [
+                    "Maintenance payment has no EUR amount; enter it by hand (convert foreign amounts using the "
+                    "EUR value on your bank statement)."]})
+            if f.get("paid_by_bank_transfer") is True and f.get("to_recipient_own_account") is not False:
+                p = s["unterhalt"]["by_person"].setdefault(who, {"paid": 0.0, "payments": 0})
+                p["paid"] += amt
+                p["payments"] += 1
+                if f.get("to_recipient_own_account") is None:
+                    s["needs_review"].append({"file": r.get("source_file"), "warnings": [
+                        "Not confirmed that the money went to the recipient's own account; since 2025 only "
+                        "transfers to the recipient's own account count."]})
+            else:
+                s["unterhalt"]["excluded_not_bank_transfer"] += amt
+                s["needs_review"].append({"file": r.get("source_file"), "warnings": [
+                    "Maintenance payment is not a confirmed bank transfer to the recipient's own account; "
+                    "cash and payments to third parties are not deductible (since 2025). Not counted."]})
         elif t == "invoice":
             cat = f.get("category")
             if cat == "handwerker":
@@ -81,6 +102,9 @@ def to_markdown(s):
              f"- Steuerklasse: {', '.join(str(x) for x in e['steuerklassen']) or 'not found'}; wage-replacement benefits: {e['lohnersatz']:.2f} EUR",
              f"- Employee social insurance shares (from Bescheinigung): pension {e['an_rv']:.2f}, health {e['an_kv']:.2f}, care {e['an_pv']:.2f}, unemployment {e['an_av']:.2f}",
              f"- Donations: {s['donations']:.2f} EUR", f"- Insurance contributions: {s['insurance']:.2f} EUR",
+             "- Maintenance paid by bank transfer: " + (", ".join(
+                 f"{who} {v['paid']:.2f} EUR ({v['payments']} payments)" for who, v in s["unterhalt"]["by_person"].items())
+                 or "none") + f"; excluded (not a bank transfer): {s['unterhalt']['excluded_not_bank_transfer']:.2f} EUR",
              f"- Craftsman labour: {i['handwerker_labour']:.2f}, household service labour: {i['household_service_labour']:.2f}",
              f"- Work equipment: {i['work_equipment']:.2f}, training: {i['training']:.2f}, other invoices: {i['other']:.2f}", ""]
     if s["needs_review"]:

@@ -26,6 +26,15 @@ def main(argv=None):
     a = cs.add_parser("household"); a.add_argument("--year", type=int, required=True)
     a.add_argument("--handwerker", type=float, default=0); a.add_argument("--services", type=float, default=0)
 
+    a = cs.add_parser("unterhalt", help="maintenance for one needy relative (Anlage Unterhalt); run once per person")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--country", help="recipient's country of residence (india, belgium...); or use --group")
+    a.add_argument("--group", type=int, choices=[1, 2, 3, 4], help="BMF Laendergruppe of the recipient's country")
+    a.add_argument("--paid", type=float, required=True, help="EUR paid by bank transfer to the recipient's own account")
+    a.add_argument("--own-income", type=float, default=0, help="recipient's own income/benefits in EUR")
+    a.add_argument("--kv-pv", type=float, default=0, help="health/care insurance you paid for the recipient, EUR")
+    a.add_argument("--other-supporters", type=float, default=0, help="EUR others (siblings) paid the same person")
+
     e = sub.add_parser("extract", help="extract documents in private/inbox with the Claude API")
     e.add_argument("--inbox", default=str(PRIVATE / "inbox")); e.add_argument("--yes", action="store_true")
     e.add_argument("--force", action="store_true", help="re-extract files that were already processed")
@@ -45,6 +54,10 @@ def main(argv=None):
                 out = calc.homeoffice(args.year, args.days)
             elif args.what == "compare":
                 out = calc.compare_werbungskosten(args.year, args.commute, args.homeoffice, args.other)
+            elif args.what == "unterhalt":
+                out = calc.unterhalt(args.year, group=args.group, country=args.country, paid=args.paid,
+                                     own_income=args.own_income, kv_pv_paid=args.kv_pv,
+                                     other_supporters_paid=args.other_supporters)
             else:
                 out = calc.household(args.year, args.handwerker, args.services)
             print(json.dumps(out, indent=2))

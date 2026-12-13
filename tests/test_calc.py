@@ -40,6 +40,34 @@ class CalcTests(unittest.TestCase):
         self.assertEqual(r["handwerker_reduction"], 1200)
         self.assertEqual(r["services_reduction"], 4000)
 
+    def test_unterhalt_india_2025(self):
+        r = calc.unterhalt(2025, country="india", paid=2400)
+        self.assertEqual(r["group"], 4)
+        self.assertEqual(r["max_per_person"], 3024)
+        self.assertEqual(r["deductible"], 2400)
+        self.assertTrue(any("unterhalt_hoechstbetrag" in w for w in r["warnings"]))
+
+    def test_unterhalt_capped(self):
+        self.assertEqual(calc.unterhalt(2025, group=4, paid=6000)["deductible"], 3024)
+
+    def test_unterhalt_own_income_reduces_cap(self):
+        r = calc.unterhalt(2025, group=4, paid=6000, own_income=1000)
+        # threshold 624 * 0.25 = 156; reduction 844; cap 3024 - 844 = 2180
+        self.assertEqual(r["max_after_own_income"], 2180)
+        self.assertEqual(r["deductible"], 2180)
+
+    def test_unterhalt_shared_with_siblings(self):
+        r = calc.unterhalt(2025, group=4, paid=2000, other_supporters_paid=2000)
+        self.assertEqual(r["deductible"], 1512)
+
+    def test_unterhalt_bad_input(self):
+        with self.assertRaises(ValueError):
+            calc.unterhalt(2025, paid=100)  # no group or country
+        with self.assertRaises(ValueError):
+            calc.unterhalt(2025, country="atlantis", paid=100)
+        with self.assertRaises(ValueError):
+            calc.unterhalt(2025, group=4, paid=-5)
+
     def test_unknown_year(self):
         with self.assertRaises(KeyError):
             calc.commute(2019, 10, 10)

@@ -1,9 +1,11 @@
 {
-  "_note": "status: 'reported' = found in consumer guides on 2026-12-09, 'unverified' = from memory, check before use. Confirm everything against ELSTER/BMF/EStG.",
+  "_note": "status: 'verified' = official publication read directly, 'reported' = found in consumer guides on 2026-12-09, 'unverified' = from memory or assumed, check before use. Confirm everything against ELSTER/BMF/EStG.",
   "_sources": [
     "https://www.zdfheute.de/ratgeber/steuererklaerung-2025-frist-elster-tipps-100.html",
     "https://www.steuertipps.de/finanzamt-formalitaeten/pauschbetraege-freibetraege-und-hoechstbetraege-fuer-die-steuererklaerung",
-    "https://wundertax.de/ratgeber-steuern/steueraenderungen-2026/"
+    "https://wundertax.de/ratgeber-steuern/steueraenderungen-2026/",
+    "https://www.finanztip.de/steuererklaerung-anlage-unterhalt/",
+    "BMF letter 2 Dec 2025, IV C 3 - S 2285/00019/007/068 (Laendergruppeneinteilung ab 1 Jan 2025), copy: https://www.steuerschroeder.de/blog/wp-content/uploads/2025/12/2025-12-02-beruecks-auslaendischer-verhaeltnisse.pdf"
   ],
   "years": {
     "2025": {
@@ -19,7 +21,13 @@
       "gwg_limit_net": {"value": 800, "status": "unverified"},
       "household_rate": {"value": 0.20, "status": "unverified"},
       "handwerker_max_reduction": {"value": 1200, "status": "unverified"},
-      "household_services_max_reduction": {"value": 4000, "status": "unverified"}
+      "household_services_max_reduction": {"value": 4000, "status": "unverified"},
+      "unterhalt_hoechstbetrag": {"value": 12096, "status": "reported"},
+      "unterhalt_eigene_einkuenfte_grenze": {"value": 624, "status": "reported"},
+      "laendergruppe_1_factor": {"value": 1.0, "status": "verified"},
+      "laendergruppe_2_factor": {"value": 0.75, "status": "verified"},
+      "laendergruppe_3_factor": {"value": 0.5, "status": "verified"},
+      "laendergruppe_4_factor": {"value": 0.25, "status": "verified"}
     },
     "2026": {
       "arbeitnehmer_pauschbetrag": {"value": 1230, "status": "reported"},
@@ -34,7 +42,13 @@
       "gwg_limit_net": {"value": 800, "status": "unverified"},
       "household_rate": {"value": 0.20, "status": "unverified"},
       "handwerker_max_reduction": {"value": 1200, "status": "unverified"},
-      "household_services_max_reduction": {"value": 4000, "status": "unverified"}
+      "household_services_max_reduction": {"value": 4000, "status": "unverified"},
+      "unterhalt_hoechstbetrag": {"value": 12348, "status": "reported"},
+      "unterhalt_eigene_einkuenfte_grenze": {"value": 624, "status": "reported"},
+      "laendergruppe_1_factor": {"value": 1.0, "status": "unverified"},
+      "laendergruppe_2_factor": {"value": 0.75, "status": "unverified"},
+      "laendergruppe_3_factor": {"value": 0.5, "status": "unverified"},
+      "laendergruppe_4_factor": {"value": 0.25, "status": "unverified"}
     }
   }
 }

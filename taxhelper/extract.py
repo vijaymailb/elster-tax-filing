@@ -10,7 +10,8 @@ import re
 from pathlib import Path
 
 MODEL = os.environ.get("TAXHELPER_MODEL", "claude-sonnet-5-5")
-DOC_TYPES = ["lohnsteuerbescheinigung", "invoice", "donation_receipt", "insurance_statement", "other"]
+DOC_TYPES = ["lohnsteuerbescheinigung", "invoice", "donation_receipt", "insurance_statement",
+             "unterhalt_payment", "other"]
 MEDIA = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
          ".webp": "image/webp", ".gif": "image/gif"}
 # Approximate API limits; larger files fail. Re-scan or compress them first.
@@ -61,6 +62,7 @@ fields by doc_type:
 - invoice: vendor, date, total_gross, labour_cost (only if shown separately), category (handwerker | household_service | work_equipment | training | other), paid_by_bank_transfer (true/false/null)
 - donation_receipt: recipient, date, amount
 - insurance_statement: provider, insurance_type, annual_contribution
+- unterhalt_payment (bank transfer proof or statement line for money sent to a relative, e.g. parent abroad): recipient_relationship (mother | father | other), recipient_country, date, amount_eur (amount in EUR; if only a foreign-currency amount is shown use null and put it in notes), paid_by_bank_transfer (true if it is a bank/transfer-service transfer, false if cash, null if unclear), to_recipient_own_account (true/false/null)
 - other: description
 Call record_document exactly once."""
 
@@ -86,7 +88,7 @@ def validate(rec):
         w.append("Low confidence: check this document manually.")
     for k, v in fields.items():
         if k in ("brutto_arbeitslohn", "lohnsteuer", "solidaritaetszuschlag", "kirchensteuer", "total_gross",
-                 "labour_cost", "amount", "annual_contribution", "lohnersatzleistungen",
+                 "labour_cost", "amount", "annual_contribution", "lohnersatzleistungen", "amount_eur",
                  "an_anteil_rentenversicherung", "an_anteil_krankenversicherung",
                  "an_anteil_pflegeversicherung", "an_anteil_arbeitslosenversicherung") and v is not None:
             if not isinstance(v, (int, float)) or isinstance(v, bool) or v < 0:

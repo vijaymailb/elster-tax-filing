@@ -26,6 +26,14 @@ Children (birth year, months in household):
 - Craftsman invoices (labour cost, paid by bank transfer Y/N):
 - Household services (cleaning, gardening):
 
+## Support for relatives (Anlage Unterhalt), one entry per person
+- Person (e.g. mother / father), country of residence:
+- Total paid in the year by bank transfer to their own account (EUR), months supported:
+- Their own income in the year (pension etc., in EUR) and assets (property, savings):
+- Do siblings also support them? (who, how much):
+- Documents I hold (transfer records, their signed declaration, income/asset proof, translations):
+
 ## Other
+- Salary paid into a non-German account (SEPA)? That is fine and not foreign income. Any interest or fund income from foreign accounts?
 - Any freelance, rental, foreign or crypto income? (if yes, out of scope)
 - Notes:

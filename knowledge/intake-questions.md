@@ -35,6 +35,7 @@ The master list of questions is `templates/my-tax-data.template.md` (sections A 
 - Insurance refunds, bonuses or Krankengeld: they reduce deductible insurance contributions or raise the tax rate; record amounts.
 - Earlier-year advance payments, back payments or loss carry-forward: record amounts and refer to the previous Steuerbescheid.
 - A child living abroad: ask where and whether Kindergeld is received; rules differ by country.
+- Lohnsteuerbescheinigung figures: ask each amount separately and by its name, with the Zeile number only as a hint. Zeile numbers can change between tax years (the 2025 layout changed lines 9 and 10 and the social insurance lines 22 to 27), so confirm the label next to the number on the user's own form. Only Zeile 3 (Bruttoarbeitslohn) and Zeile 4 (Lohnsteuer) were confirmed in sources; treat the other numbers as unverified.
 - Wise or other transfer services used for the payments: ask for the EUR amounts as shown on the bank statement, and the dates.
 
 ## Before leaving the intake

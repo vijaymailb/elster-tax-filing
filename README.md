@@ -2,7 +2,7 @@
 
 A Claude-powered helper for employees in Germany preparing their income tax return (Einkommensteuererklärung). You file yourself in ELSTER.
 
-Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein.
+Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein. This is a free, open-source project; it does not offer tax services, and you remain responsible for your own return. Check amounts against official sources before submitting.
 
 ## What it can do
 - **Tax years 2023 to 2026:** deadlines for each year (mandatory filers and the 4-year voluntary window), year-specific figures and the correct income tax tariff for each.
@@ -11,6 +11,7 @@ Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein.
 - **Documents check:** compares what you have with what you need and says where to get the rest (employer, insurer, ELSTER Belegabruf, bank).
 - **Deductions with conditions and proof:** Werbungskosten, Sonderausgaben, Vorsorgeaufwendungen, haushaltsnahe Aufwendungen, Kinder, Spenden, grouped by ELSTER Anlage.
 - **Calculators (deterministic, unit-tested):** commute allowance, home office flat rate, itemised Werbungskosten versus the Pauschbetrag, household and craftsman tax reduction, and maintenance for needy relatives including abroad (country-group reduction, recipient's own income, siblings sharing the cap, bank-transfer rule).
+- **Refund estimate:** `calc refund` estimates the refund or additional payment from a taxable income and the amounts withheld (tariff tax, Soli with its Freigrenze, church tax). It is an approximation, not a promise.
 - **Joint filing:** explains Zusammenveranlagung and its conditions, asks about the spouse's residence and income, and compares joint (Splitting) with separate assessment from your taxable income, as an approximation of tariff income tax.
 - **Your situation:** a German salary paid into a non-German SEPA account is treated as normal wage income; support for parents abroad is handled in Anlage Unterhalt.
 - **ELSTER walkthrough and final review:** form by form, which number goes where and common mistakes; then an independent check of your prepared figures before you submit.
@@ -26,7 +27,7 @@ Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein.
 - It does not translate documents. Foreign documents must be in German or officially translated.
 
 ## The intake: every question is asked
-The agent works through the 100 questions of `templates/my-tax-data.template.md` (sections A to L: scope check, personal basics, spouse, employment, work costs, insurance, donations, medical, household services, children, support for relatives, documents), at most 4 at a time, and records each answer in `private/my-tax-data.md`. An answer, `n/a` or `unknown` is required for every line, and the protocol with follow-up rules is in `knowledge/intake-questions.md`. Check what is still open any time:
+The agent works through the 103 questions of `templates/my-tax-data.template.md` (sections A to L: scope check, personal basics, spouse, employment, work costs, insurance, donations, medical, household services, children, support for relatives, documents), at most 4 at a time, and records each answer in `private/my-tax-data.md`. An answer, `n/a` or `unknown` is required for every line, and the protocol with follow-up rules is in `knowledge/intake-questions.md`. Check what is still open any time:
 ```bash
 python -m taxhelper intake-check      # lists unanswered and "unknown" questions, exits 1 while any are unanswered
 ```
@@ -54,6 +55,7 @@ python -m taxhelper calc commute --year 2026 --km 18 --days 190
 python -m taxhelper calc homeoffice --year 2025 --days 60
 python -m taxhelper calc compare --year 2025 --commute 1300 --homeoffice 360 --other 240
 python -m taxhelper calc household --year 2025 --handwerker 420
+python -m taxhelper calc refund --year 2025 --zve 44000 --lohnsteuer 8900 --soli 0   # rough refund estimate; add --joint for Splitting
 python -m taxhelper calc splitting --year 2025 --zve-joint 60000                          # joint vs separate (spouse not working)
 python -m taxhelper calc unterhalt --year 2025 --country COUNTRY --paid 2400 --own-income 0   # one parent; any country by German or English name; run once per person
 ```
@@ -115,7 +117,7 @@ UPDATING.md              yearly refresh checklist
 Employees (Anlage N), including maintenance for needy relatives at home or abroad (Anlage Unterhalt). A salary paid into a non-German SEPA account is ordinary wage income. Freelance, rental, income earned abroad and crypto are out of scope.
 
 ## Contributing
-Update figures with a source link (see UPDATING.md). Never include personal data in PRs.
+See `CONTRIBUTING.md` (figures need a source link; never include personal data) and `SECURITY.md` for privacy issues. CI runs the tests on every push.
 
 ## License
 MIT

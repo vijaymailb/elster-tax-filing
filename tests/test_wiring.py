@@ -103,7 +103,7 @@ class WiringTests(unittest.TestCase):
             ["calc", "compare", "--year", "2025", "--commute", "1300", "--homeoffice", "360", "--other", "240"],
             ["calc", "household", "--year", "2025", "--handwerker", "420"],
             ["calc", "splitting", "--year", "2025", "--zve-joint", "60000"],
-            ["calc", "unterhalt", "--year", "2025", "--country", "india", "--paid", "2400", "--own-income", "0"],
+            ["calc", "unterhalt", "--year", "2025", "--country", "vietnam", "--paid", "2400", "--own-income", "0"],
             ["calc", "tax", "--year", "2024", "--zve", "50000"],
             ["intake-check", "--file", str(ROOT / "examples" / "sample-my-tax-data.md")],
         ]

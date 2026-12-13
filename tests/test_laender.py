@@ -6,7 +6,7 @@ from taxhelper import calc, laender
 class LaenderTests(unittest.TestCase):
     def test_groups_2025(self):
         for name, g in [("Spain", 1), ("Spanien", 1), ("Thailand", 3), ("Vietnam", 4), ("Switzerland", 1),
-                        ("india", 4), ("USA", 1), ("Türkei", 3), ("Poland", 2), ("Congo", 4)]:
+                        ("vietnam", 4), ("USA", 1), ("Türkei", 3), ("Poland", 2), ("Congo", 4)]:
             self.assertEqual(laender.lookup(name, 2025)[0], g, name)
 
     def test_2024_reversed_changes(self):
@@ -15,7 +15,7 @@ class LaenderTests(unittest.TestCase):
         self.assertEqual(laender.lookup("Thailand", 2024)[0], 3)
 
     def test_errors(self):
-        for name, year in [("Atlantis", 2025), ("Korea", 2025), ("India", 2023), ("", 2025)]:
+        for name, year in [("Atlantis", 2025), ("Korea", 2025), ("Vietnam", 2023), ("", 2025)]:
             with self.assertRaises(ValueError):
                 laender.lookup(name, year)
 

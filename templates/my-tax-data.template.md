@@ -47,7 +47,10 @@ How to fill this in: write the answer after each colon. Every line needs an answ
 ## D. Employment (repeat per employer if there is more than one)
 - Employer names and employment dates:
 - Lohnsteuerbescheinigung for each employer [have or missing]:
-- Brutto, Lohnsteuer, Soli and Kirchensteuer from the Bescheinigung:
+- Bruttoarbeitslohn, the taxable gross wage (usually Zeile 3 of the Lohnsteuerbescheinigung; check the numbering on your form for the tax year) [EUR]:
+- Einbehaltene Lohnsteuer (usually Zeile 4) [EUR]:
+- Einbehaltener Solidaritätszuschlag (usually Zeile 5) [EUR or 0]:
+- Einbehaltene Kirchensteuer, yours and a spouse's if shown (usually Zeilen 6 and 7) [EUR or 0]:
 - Steuerklasse during the year, including any change:
 - Kurzarbeitergeld, Elterngeld or other wage replacement received [amount or none]:
 - Bonus, one-off payments or Abfindung [amount or none]:

@@ -43,6 +43,16 @@ def main(argv=None):
     a.add_argument("--zve-spouse", type=float, default=0, help="spouse's own taxable income, EUR (0 if not working)")
     a.add_argument("--zve-self", type=float, help="your own taxable income, EUR (default: joint minus spouse)")
 
+    a = cs.add_parser("refund", help="rough refund or additional payment from a taxable income and amounts withheld")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--zve", type=float, required=True, help="taxable income (zvE); joint income with --joint")
+    a.add_argument("--joint", action="store_true", help="joint assessment (Splitting)")
+    a.add_argument("--lohnsteuer", type=float, default=0, help="Lohnsteuer withheld (all employers, both spouses if joint)")
+    a.add_argument("--soli", type=float, default=0, help="Soli withheld")
+    a.add_argument("--kirchensteuer", type=float, default=0, help="church tax withheld")
+    a.add_argument("--church-rate", type=float, default=0, choices=[0, 0.08, 0.09], help="0, 0.08 (BY, BW) or 0.09")
+    a.add_argument("--prepaid", type=float, default=0, help="other prepayments (Vorauszahlungen)")
+
     ic = sub.add_parser("intake-check", help="list unanswered questions in private/my-tax-data.md")
     ic.add_argument("--file", default=str(PRIVATE / "my-tax-data.md"))
 
@@ -69,6 +79,10 @@ def main(argv=None):
                 out = calc.income_tax(args.year, args.zve)
             elif args.what == "splitting":
                 out = calc.splitting(args.year, args.zve_joint, zve_spouse=args.zve_spouse, zve_self=args.zve_self)
+            elif args.what == "refund":
+                out = calc.refund(args.year, args.zve, joint=args.joint, withheld_lohnsteuer=args.lohnsteuer,
+                                  withheld_soli=args.soli, withheld_kirchensteuer=args.kirchensteuer,
+                                  church_rate=args.church_rate, other_prepaid=args.prepaid)
             elif args.what == "unterhalt":
                 out = calc.unterhalt(args.year, group=args.group, country=args.country, paid=args.paid,
                                      own_income=args.own_income, kv_pv_paid=args.kv_pv,

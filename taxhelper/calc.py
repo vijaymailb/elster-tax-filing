@@ -154,6 +154,40 @@ def unterhalt(year, group=None, country=None, paid=0.0, own_income=0.0, kv_pv_pa
             "warnings": warnings}
 
 
+def refund(year, zve, joint=False, withheld_lohnsteuer=0.0, withheld_soli=0.0, withheld_kirchensteuer=0.0,
+           church_rate=0.0, other_prepaid=0.0):
+    """Rough estimate of the result of the assessment: tax due minus what was already withheld.
+
+    zve: taxable income (zvE). With joint=True it is the couple's joint taxable income (Splitting).
+    church_rate: 0.08 (Bayern, Baden-Wuerttemberg) or 0.09 (other Laender); 0 if no church tax. Church tax is
+    computed on the income tax here; it is not deducted from zvE again (enter a zvE that already contains it).
+    Result: positive refund means the Finanzamt pays you, negative means you owe.
+    """
+    _non_negative(zve=zve, withheld_lohnsteuer=withheld_lohnsteuer, withheld_soli=withheld_soli,
+                  withheld_kirchensteuer=withheld_kirchensteuer, church_rate=church_rate, other_prepaid=other_prepaid)
+    if church_rate not in (0, 0.08, 0.09):
+        raise ValueError("church_rate must be 0, 0.08 or 0.09")
+    f = Figures(year)
+    tax = 2 * _tarif(f, int(zve) / 2) if joint else _tarif(f, zve)
+    freigrenze = f.get("soli_freigrenze_joint" if joint else "soli_freigrenze_single")
+    soli = 0.0 if tax <= freigrenze else min(0.055 * tax, 0.119 * (tax - freigrenze))
+    soli = int(soli * 100) / 100  # fractions of a cent are dropped (par. 4 SolzG)
+    kist = tax * church_rate
+    owed = tax + soli + kist
+    paid = withheld_lohnsteuer + withheld_soli + withheld_kirchensteuer + other_prepaid
+    warnings = f.warnings()
+    warnings.append("Estimate only: uses the tariff on the zvE you give. It ignores Progressionsvorbehalt "
+                    "(wage replacement), Kindergeld/Kinderfreibetrag comparison, Tarifermaessigungen, and the household "
+                    "tax reductions (par. 35a), which reduce the tax directly. ELSTER's calculation is authoritative.")
+    if withheld_soli == 0 and soli > 0:
+        warnings.append("No Soli withheld was entered but Soli is due on this income; check the Lohnsteuerbescheinigung.")
+    return {"income_tax": tax, "soli": _r(soli), "church_tax": _r(kist), "total_tax": _r(owed),
+            "already_paid": _r(paid), "refund": _r(paid - owed),
+            "result": "refund" if paid >= owed else "additional payment",
+            "note": "Positive refund = money back; the sign flips for an additional payment. Not a promise of any amount.",
+            "warnings": warnings}
+
+
 def household(year, handwerker_labour=0.0, services_labour=0.0):
     _non_negative(handwerker=handwerker_labour, services=services_labour)
     f = Figures(year)

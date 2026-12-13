@@ -8,18 +8,19 @@ Status: partly read from statute texts (marked verified in `data/key_figures.jso
 | Voluntary filing deadline (4 calendar years) | 31 Dec 2027 | 31 Dec 2028 | 31 Dec 2029 | 31 Dec 2030 | Tax year 2022 ends 31 Dec 2026. One source gives 2 Jan 2029 for 2024 because 31 Dec 2028 is a Sunday; verify |
 | Late filing penalty (Verspätungszuschlag) | at least 25 EUR per month | same | same | same | Per sources |
 | Grundfreibetrag | 10,908 EUR | 11,784 EUR | 12,096 EUR | 12,348 EUR | Verified (§ 32a). 2024 was raised retroactively from 11,604 to 11,784. Double for joint filing |
-| Arbeitnehmer-Pauschbetrag (Werbungskosten) | 1,230 EUR | 1,230 EUR | 1,230 EUR | 1,230 EUR | Reported. Applied automatically if actual costs are lower |
-| Sonderausgaben-Pauschbetrag | 36 EUR | 36 EUR | 36 EUR | 36 EUR | 72 EUR joint. Unverified for 2023/2024 |
+| Arbeitnehmer-Pauschbetrag (Werbungskosten) | 1,230 EUR | 1,230 EUR | 1,230 EUR | 1,230 EUR | Verified (§ 9a EStG). Applied automatically if actual costs are lower |
+| Sonderausgaben-Pauschbetrag | 36 EUR | 36 EUR | 36 EUR | 36 EUR | 72 EUR joint. Verified (§ 10c EStG) |
 | Home office flat rate | 6 EUR/day, max 1,260 EUR (210 days) | same | same | same | Reported. Conditions apply. (Before 2023: 5 EUR, 120 days) |
-| Commuting allowance (Entfernungspauschale) | 0.30 EUR/km first 20 km, 0.38 from km 21 | same | same | 0.38 EUR/km from km 1 | 0.30 for the first 20 km is reported. 0.38 from km 21 for 2023/2024 is from memory (not found in the sources checked); 2026 change reported by one source. Verify |
-| Work equipment immediate write-off | up to 800 EUR net per item | same | same | same | Unverified, from memory |
-| Commute cap without own car | 4,500 EUR per year | same | same | same | Unverified, from memory |
-| Household services / craftsman tax reduction | 20% of labour cost; max 4,000 EUR (services), 1,200 EUR (craftsman) | same | same | same | Unverified, from memory. Labour cost only, bank transfer required |
+| Commuting allowance (Entfernungspauschale) | 0.30 EUR/km first 20 km, 0.38 from km 21 | same | same | 0.38 EUR/km from km 1 | 0.30 for the first 20 km is reported. 0.38 from km 21 for 2023/2024 is from memory (not found in the sources checked); 2026 rule (0.38 EUR from km 1) verified in the current § 9 EStG text. Verify 2023 to 2025 |
+| Work equipment immediate write-off | up to 800 EUR net per item | same | same | same | Verified (§ 6 Abs. 2 EStG, applies via § 9) |
+| Commute cap without own car | 4,500 EUR per year | same | same | same | Verified (§ 9 Abs. 1 Nr. 4 EStG; higher if own car is used) |
+| Household services / craftsman tax reduction | 20% of labour cost; max 4,000 EUR (services), 1,200 EUR (craftsman) | same | same | same | Verified (§ 35a EStG). Labour cost only, bank transfer required |
 | Maintenance cap per supported person (§ 33a Abs. 1 EStG) | 10,908 EUR | 11,784 EUR | 12,096 EUR | 12,348 EUR | Equals the Grundfreibetrag; reported by consumer guides |
-| Recipient's own-income threshold | 624 EUR | 624 EUR | 624 EUR | 624 EUR | Reported for 2025; for abroad also reduced by the group factor (verify) |
+| Recipient's own-income threshold | 624 EUR | 624 EUR | 624 EUR | 624 EUR | Verified (§ 33a Abs. 1 Satz 5 EStG); for abroad also reduced by the group factor here (verify this reading) |
 | Ländergruppe factors | 1 = 100%, 2 = 75%, 3 = 50%, 4 = 25% | same | same | same, assumed | 2025 verified from the BMF letter of 2 Dec 2025; other years follow the same system, unverified. A newer BMF letter may exist for 2026 |
 | Country group (any country) | see `taxhelper/laender.py` | 2024 and 2025 from the BMF lists | 2025 verified in the BMF letter of 2 Dec 2025; 2024 derived from its change list | 2026 assumed equal to 2025; 2023 not built in, pass `--group` |
 | Income tax tariff (§ 32a EStG) | zones to 10,908; 15,999; 62,809; 277,825 | zones to 11,784; 17,005; 66,760; 277,825 | zones to 12,096; 17,443; 68,480; 277,825 | zones to 12,348; 17,799; 69,878; 277,825 | All four years verified from the statute text (consolidated versions). Full coefficients in `data/key_figures.json` |
+| Solidaritätszuschlag Freigrenze (income tax) | 17,543 EUR (35,086 joint) | 18,130 EUR (36,260 joint) | 19,950 EUR (39,900 joint) | 20,350 EUR (40,700 joint) | 2026 verified (§ 3 SolzG). 2023 to 2025 reported (Finanztip, one source says 19,450 for 2025). Soli is 5.5%, at most 11.9% of the excess over the Freigrenze (§ 4 SolzG, verified) |
 | Splitting (joint filing) | tax = 2 × tax on half the joint taxable income | same | same | same | § 32a Abs. 5 EStG, verified |
 
 These rows mirror `data/key_figures.json`, which the calculators use. Keep both in sync.

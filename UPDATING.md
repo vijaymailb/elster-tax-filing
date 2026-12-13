@@ -9,3 +9,6 @@ Do this each January (or ask Claude: "update figures for 2027" to use the `updat
 5. Check form changes in `knowledge/elster-forms.md`.
 6. Run `python -m unittest discover -s tests -t .` and add test cases for any rule that changed shape.
 7. Open a PR with source links in the description.
+
+## Every January
+Add the new tax year to `data/key_figures.json` and `knowledge/key-figures.md`: Grundfreibetrag and tariff coefficients (§ 32a EStG), Soli Freigrenze (§ 3 SolzG), Pauschbeträge, commute rates, the BMF Ländergruppen list (`taxhelper/laender.py`) and the filing deadlines. Mark a figure `verified` only after reading it in the statute or a BMF letter, then run the tests.

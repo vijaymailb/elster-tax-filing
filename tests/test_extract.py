@@ -119,6 +119,19 @@ class ExtractTests(unittest.TestCase):
             self.assertTrue(any("duplicate" in w for w in msgs))
             self.assertTrue(any("Kurzarbeitergeld" in w for w in msgs))
 
+    def test_aggregate_two_employers_are_summed(self):
+        with tempfile.TemporaryDirectory() as d:
+            for i, (b, l) in enumerate(((30000, 4000), (22000, 3500))):
+                rec = {"doc_type": "lohnsteuerbescheinigung", "tax_year": 2025, "warnings": [],
+                       "source_file": f"e{i}.json",
+                       "fields": {"employer": f"Employer {i}", "brutto_arbeitslohn": b, "lohnsteuer": l,
+                                  "solidaritaetszuschlag": 0, "kirchensteuer": 0, "steuerklasse": 1}}
+                (Path(d) / f"e{i}.json").write_text(json.dumps(rec))
+            s = aggregate(d)
+            self.assertEqual(s["employment"]["brutto"], 52000)
+            self.assertEqual(s["employment"]["lohnsteuer"], 7500)
+            self.assertEqual(s["employment"]["documents"], 2)
+
     def test_aggregate_unterhalt(self):
         with tempfile.TemporaryDirectory() as d:
             recs = [

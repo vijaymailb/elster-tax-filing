@@ -19,7 +19,8 @@ class CalcTests(unittest.TestCase):
     def test_commute_cap_without_car(self):
         r = calc.commute(2026, 60, 220, uses_car=False)
         self.assertEqual(r["amount"], 4500)
-        self.assertTrue(any("commute_cap_without_car" in w for w in r["warnings"]))
+        self.assertEqual(r["warnings"], [])  # 2026 commute figures are verified in the statute
+        self.assertTrue(calc.homeoffice(2025, 10)["warnings"])  # home office figures are still only reported
 
     def test_homeoffice_cap(self):
         self.assertEqual(calc.homeoffice(2025, 300)["amount"], 1260)
@@ -40,8 +41,8 @@ class CalcTests(unittest.TestCase):
         self.assertEqual(r["handwerker_reduction"], 1200)
         self.assertEqual(r["services_reduction"], 4000)
 
-    def test_unterhalt_india_2025(self):
-        r = calc.unterhalt(2025, country="india", paid=2400)
+    def test_unterhalt_vietnam_2025(self):
+        r = calc.unterhalt(2025, country="vietnam", paid=2400)
         self.assertEqual(r["group"], 4)
         self.assertEqual(r["max_per_person"], 3024)
         self.assertEqual(r["deductible"], 2400)
@@ -56,11 +57,11 @@ class CalcTests(unittest.TestCase):
         self.assertAlmostEqual(calc.commute(2024, 30, 200)["amount"], (20 * 0.30 + 10 * 0.38) * 200)
 
     def test_unterhalt_earlier_years(self):
-        r = calc.unterhalt(2024, country="india", paid=5000)
+        r = calc.unterhalt(2024, country="vietnam", paid=5000)
         self.assertEqual(r["max_per_person"], 2946)
         self.assertTrue(any("Before 2025" in w for w in r["warnings"]))
         with self.assertRaises(ValueError):
-            calc.unterhalt(2023, country="india", paid=100)  # 2023 list not built in: pass --group
+            calc.unterhalt(2023, country="vietnam", paid=100)  # 2023 list not built in: pass --group
         self.assertEqual(calc.unterhalt(2023, group=4, paid=5000)["max_per_person"], 2727)
 
     def test_unterhalt_capped(self):
@@ -142,6 +143,32 @@ class CalcTests(unittest.TestCase):
             calc.compare_werbungskosten(2025, -1)
         with self.assertRaises(ValueError):
             calc.household(2025, services_labour=-10)
+
+
+    def test_refund_single_basic(self):
+        r = calc.refund(2025, 44000, withheld_lohnsteuer=8900)
+        self.assertEqual(r["income_tax"], calc.income_tax(2025, 44000)["income_tax"])
+        self.assertEqual(r["soli"], 0.0)  # below the Freigrenze
+        self.assertAlmostEqual(r["refund"], 8900 - r["income_tax"], places=2)
+
+    def test_refund_soli_zone_and_cap(self):
+        r = calc.refund(2026, 90000)
+        tax = r["income_tax"]
+        self.assertGreater(tax, 20350)
+        self.assertAlmostEqual(r["soli"], min(0.055 * tax, 0.119 * (tax - 20350)), delta=0.01)
+        self.assertEqual(calc.refund(2026, 20000)["soli"], 0.0)
+
+    def test_refund_joint_and_church(self):
+        j = calc.refund(2025, 60000, joint=True, church_rate=0.09)
+        self.assertEqual(j["income_tax"], calc.splitting(2025, 60000)["tax_joint"])
+        self.assertAlmostEqual(j["church_tax"], j["income_tax"] * 0.09, places=2)
+        with self.assertRaises(ValueError):
+            calc.refund(2025, 1000, church_rate=0.1)
+
+    def test_refund_additional_payment_sign(self):
+        r = calc.refund(2025, 50000, withheld_lohnsteuer=0)
+        self.assertLess(r["refund"], 0)
+        self.assertEqual(r["result"], "additional payment")
 
 
 if __name__ == "__main__":

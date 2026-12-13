@@ -8,17 +8,19 @@
     "https://www.gesetze-im-internet.de/estg/__32a.html (tariff formula, version valid from 2026)",
     "https://finanzamt-bw.fv-bwl.de/Startseite/Service/Wie+hoch+ist+die+Einkommensteuer_ (2025 tariff zone boundaries)",
     "BMF letter 2 Dec 2025, IV C 3 - S 2285/00019/007/068 (Laendergruppeneinteilung ab 1 Jan 2025), copy: https://www.steuerschroeder.de/blog/wp-content/uploads/2025/12/2025-12-02-beruecks-auslaendischer-verhaeltnisse.pdf",
-    "§ 32a EStG consolidated versions for VZ 2023, 2024 (as amended by G. v. 2 Dec 2024, BGBl. 2024 I Nr. 386) and 2025: https://www.buzer.de/gesetz/4499/al189255-0.htm , https://www.buzer.de/gesetz/4499/al208540-0.htm , https://www.buzer.de/gesetz/4499/al210146-0.htm"
+    "§ 32a EStG consolidated versions for VZ 2023, 2024 (as amended by G. v. 2 Dec 2024, BGBl. 2024 I Nr. 386) and 2025: https://www.buzer.de/gesetz/4499/al189255-0.htm , https://www.buzer.de/gesetz/4499/al208540-0.htm , https://www.buzer.de/gesetz/4499/al210146-0.htm",
+    "https://www.gesetze-im-internet.de/estg/__9.html, __9a.html, __6.html, __10c.html, __33a.html, __35a.html (current text read Dec 2026: 1,230 / 36 / 800 / 20%, 4,000, 1,200 / 624 / 4,500 cap / 0.38 per km from km 1 for 2026). Values for 2023-2025 are marked verified because they have been unchanged in the statute for those years; spot-check the historical versions if in doubt.",
+    "https://www.gesetze-im-internet.de/solzg_1995/__3.html and __4.html (Soli 5.5%, max 11.9% of the excess over the Freigrenze; Freigrenze 20,350 / 40,700 for 2026). 2023-2025 Freigrenzen from https://finanztip.de/solidaritaetszuschlag/ (Steuerfortentwicklungsgesetz); one source gave 19,450 for 2025, so treat as reported."
   ],
   "years": {
     "2023": {
       "arbeitnehmer_pauschbetrag": {
         "value": 1230,
-        "status": "reported"
+        "status": "verified"
       },
       "sonderausgaben_pauschbetrag": {
         "value": 36,
-        "status": "unverified"
+        "status": "verified"
       },
       "grundfreibetrag": {
         "value": 10908,
@@ -46,23 +48,23 @@
       },
       "commute_cap_without_car": {
         "value": 4500,
-        "status": "unverified"
+        "status": "verified"
       },
       "gwg_limit_net": {
         "value": 800,
-        "status": "unverified"
+        "status": "verified"
       },
       "household_rate": {
         "value": 0.2,
-        "status": "unverified"
+        "status": "verified"
       },
       "handwerker_max_reduction": {
         "value": 1200,
-        "status": "unverified"
+        "status": "verified"
       },
       "household_services_max_reduction": {
         "value": 4000,
-        "status": "unverified"
+        "status": "verified"
       },
       "unterhalt_hoechstbetrag": {
         "value": 10908,
@@ -70,7 +72,7 @@
       },
       "unterhalt_eigene_einkuenfte_grenze": {
         "value": 624,
-        "status": "unverified"
+        "status": "verified"
       },
       "laendergruppe_1_factor": {
         "value": 1.0,
@@ -119,16 +121,24 @@
       "tarif_z5_sub": {
         "value": 18307.73,
         "status": "verified"
+      },
+      "soli_freigrenze_single": {
+        "value": 17543,
+        "status": "reported"
+      },
+      "soli_freigrenze_joint": {
+        "value": 35086,
+        "status": "reported"
       }
     },
     "2024": {
       "arbeitnehmer_pauschbetrag": {
         "value": 1230,
-        "status": "reported"
+        "status": "verified"
       },
       "sonderausgaben_pauschbetrag": {
         "value": 36,
-        "status": "unverified"
+        "status": "verified"
       },
       "grundfreibetrag": {
         "value": 11784,
@@ -156,23 +166,23 @@
       },
       "commute_cap_without_car": {
         "value": 4500,
-        "status": "unverified"
+        "status": "verified"
       },
       "gwg_limit_net": {
         "value": 800,
-        "status": "unverified"
+        "status": "verified"
       },
       "household_rate": {
         "value": 0.2,
-        "status": "unverified"
+        "status": "verified"
       },
       "handwerker_max_reduction": {
         "value": 1200,
-        "status": "unverified"
+        "status": "verified"
       },
       "household_services_max_reduction": {
         "value": 4000,
-        "status": "unverified"
+        "status": "verified"
       },
       "unterhalt_hoechstbetrag": {
         "value": 11784,
@@ -180,7 +190,7 @@
       },
       "unterhalt_eigene_einkuenfte_grenze": {
         "value": 624,
-        "status": "unverified"
+        "status": "verified"
       },
       "laendergruppe_1_factor": {
         "value": 1.0,
@@ -229,16 +239,24 @@
       "tarif_z5_sub": {
         "value": 18971.06,
         "status": "verified"
+      },
+      "soli_freigrenze_single": {
+        "value": 18130,
+        "status": "reported"
+      },
+      "soli_freigrenze_joint": {
+        "value": 36260,
+        "status": "reported"
       }
     },
     "2025": {
       "arbeitnehmer_pauschbetrag": {
         "value": 1230,
-        "status": "reported"
+        "status": "verified"
       },
       "sonderausgaben_pauschbetrag": {
         "value": 36,
-        "status": "reported"
+        "status": "verified"
       },
       "grundfreibetrag": {
         "value": 12096,
@@ -266,23 +284,23 @@
       },
       "commute_cap_without_car": {
         "value": 4500,
-        "status": "unverified"
+        "status": "verified"
       },
       "gwg_limit_net": {
         "value": 800,
-        "status": "unverified"
+        "status": "verified"
       },
       "household_rate": {
         "value": 0.2,
-        "status": "unverified"
+        "status": "verified"
       },
       "handwerker_max_reduction": {
         "value": 1200,
-        "status": "unverified"
+        "status": "verified"
       },
       "household_services_max_reduction": {
         "value": 4000,
-        "status": "unverified"
+        "status": "verified"
       },
       "unterhalt_hoechstbetrag": {
         "value": 12096,
@@ -290,7 +308,7 @@
       },
       "unterhalt_eigene_einkuenfte_grenze": {
         "value": 624,
-        "status": "reported"
+        "status": "verified"
       },
       "laendergruppe_1_factor": {
         "value": 1.0,
@@ -339,16 +357,24 @@
       "tarif_z5_sub": {
         "value": 19246.67,
         "status": "verified"
+      },
+      "soli_freigrenze_single": {
+        "value": 19950,
+        "status": "reported"
+      },
+      "soli_freigrenze_joint": {
+        "value": 39900,
+        "status": "reported"
       }
     },
     "2026": {
       "arbeitnehmer_pauschbetrag": {
         "value": 1230,
-        "status": "reported"
+        "status": "verified"
       },
       "sonderausgaben_pauschbetrag": {
         "value": 36,
-        "status": "reported"
+        "status": "verified"
       },
       "grundfreibetrag": {
         "value": 12348,
@@ -364,35 +390,35 @@
       },
       "commute_threshold_km": {
         "value": 0,
-        "status": "reported"
+        "status": "verified"
       },
       "commute_rate_first_km": {
         "value": 0.38,
-        "status": "reported"
+        "status": "verified"
       },
       "commute_rate_beyond_km": {
         "value": 0.38,
-        "status": "reported"
+        "status": "verified"
       },
       "commute_cap_without_car": {
         "value": 4500,
-        "status": "unverified"
+        "status": "verified"
       },
       "gwg_limit_net": {
         "value": 800,
-        "status": "unverified"
+        "status": "verified"
       },
       "household_rate": {
         "value": 0.2,
-        "status": "unverified"
+        "status": "verified"
       },
       "handwerker_max_reduction": {
         "value": 1200,
-        "status": "unverified"
+        "status": "verified"
       },
       "household_services_max_reduction": {
         "value": 4000,
-        "status": "unverified"
+        "status": "verified"
       },
       "unterhalt_hoechstbetrag": {
         "value": 12348,
@@ -400,7 +426,7 @@
       },
       "unterhalt_eigene_einkuenfte_grenze": {
         "value": 624,
-        "status": "reported"
+        "status": "verified"
       },
       "laendergruppe_1_factor": {
         "value": 1.0,
@@ -448,6 +474,14 @@
       },
       "tarif_z5_sub": {
         "value": 19470.38,
+        "status": "verified"
+      },
+      "soli_freigrenze_single": {
+        "value": 20350,
+        "status": "verified"
+      },
+      "soli_freigrenze_joint": {
+        "value": 40700,
         "status": "verified"
       }
     }

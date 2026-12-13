@@ -45,7 +45,10 @@
 ## D. Employment (repeat per employer if there is more than one)
 - Employer names and employment dates: Example GmbH, 2025-01-01 to 2025-12-31
 - Lohnsteuerbescheinigung for each employer [have or missing]: have
-- Brutto, Lohnsteuer, Soli and Kirchensteuer from the Bescheinigung: 52000 / 8900 / 0 / 0
+- Bruttoarbeitslohn, the taxable gross wage (usually Zeile 3 of the Lohnsteuerbescheinigung; check the numbering on your form for the tax year) [EUR]: 52000
+- Einbehaltene Lohnsteuer (usually Zeile 4) [EUR]: 8900
+- Einbehaltener Solidaritätszuschlag (usually Zeile 5) [EUR or 0]: 0
+- Einbehaltene Kirchensteuer, yours and a spouse's if shown (usually Zeilen 6 and 7) [EUR or 0]: 0
 - Steuerklasse during the year, including any change: 1, no change
 - Kurzarbeitergeld, Elterngeld or other wage replacement received [amount or none]: none
 - Bonus, one-off payments or Abfindung [amount or none]: none

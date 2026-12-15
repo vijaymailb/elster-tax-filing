@@ -8,7 +8,8 @@ How to fill this in: write the answer after each colon. Every line needs an answ
 - Freelance, trade or side-business income [yes or no]:
 - Rental or letting income, in Germany or abroad [yes or no]:
 - Income earned or assets held abroad, in any country (interest, rent, dividends, pension, sale of assets) [yes or no]:
-- Interest, dividends or fund income from any account, including Wise, ETFs and foreign accounts [yes or no, amount if known]:
+- Interest, dividends or fund income from any account, including online banks, ETFs and foreign accounts [yes or no, amount if known]:
+- Capital income details, bank in Germany or abroad, tax withheld or not, Freistellungsauftrag amount given [details or n/a]:
 - Shares, stock options, RSUs, crypto or sale of any asset this year [yes or no]:
 - Severance (Abfindung), inheritance or large gifts [yes or no]:
 - Lived outside Germany for part of the year, or moved in or out [yes or no, dates]:
@@ -55,8 +56,9 @@ How to fill this in: write the answer after each colon. Every line needs an answ
 - Kurzarbeitergeld, Elterngeld or other wage replacement received [amount or none]:
 - Bonus, one-off payments or Abfindung [amount or none]:
 - Company car, Jobticket, Deutschlandticket or employer travel allowance [yes or no, details]:
+- Jobticket or Deutschlandticket, who paid, employer-paid amount (see Lohnsteuerbescheinigung) and your own contribution [details or n/a]:
 - Costs reimbursed by the employer (travel, training, home office) [yes or no, amount]:
-- Kind of account your salary is paid into [German or non-German SEPA, for example Wise Belgium]:
+- Kind of account your salary is paid into [German or non-German SEPA account, for example at an online bank abroad]:
 - Freibetrag entered in your ELStAM [yes, no or amount]:
 
 ## E. Work costs (Werbungskosten)
@@ -65,12 +67,14 @@ How to fill this in: write the answer after each colon. Every line needs an answ
 - Commute transport [car, public transport, bike or other]:
 - Public transport ticket costs if higher than the flat rate [amount or n/a]:
 - Home office days:
+- Weekend, holiday or on-call work done mainly at home, number of days [number or none]:
 - Days with another workplace available while working from home [number or none]:
 - Work equipment (item, date, gross price) [list or none]:
 - Training or courses (amount) [amount or none]:
 - Job application costs [amount or none]:
 - Union or professional association fees [amount or none]:
 - Phone and internet share for work [amount or none]:
+- Mobile phone used for work, yearly cost and work share [amounts or none]:
 - Work clothing or tools [amount or none]:
 - Moving costs for work or second household (doppelte Haushaltsführung) [yes or no, details]:
 - First degree, vocational training or language course costs [amount or none]:
@@ -117,7 +121,7 @@ How to fill this in: write the answer after each colon. Every line needs an answ
 - Person 1 own income in the year (pension and so on, EUR) and assets (property, savings) [or n/a]:
 - Person 1 lives alone or with others [or n/a]:
 - Person 1 age, health and care need [or n/a]:
-- Person 1 payments sent from which of your accounts (for example Wise), currency and exchange-rate proof [or n/a]:
+- Person 1 payments sent from which of your accounts (for example an online bank or transfer service), currency and exchange-rate proof [or n/a]:
 - Person 1 name on the receiving account matches the person supported [yes, no or n/a]:
 - Person 1 any payments in cash or to third parties [yes, no or n/a]:
 - Siblings or others who also support Person 1 (who, how much) [or none or n/a]:

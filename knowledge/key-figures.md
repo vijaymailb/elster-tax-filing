@@ -23,6 +23,9 @@ Status: partly read from statute texts (marked verified in `data/key_figures.jso
 | Solidaritätszuschlag Freigrenze (income tax) | 17,543 EUR (35,086 joint) | 18,130 EUR (36,260 joint) | 19,950 EUR (39,900 joint) | 20,350 EUR (40,700 joint) | 2026 verified (§ 3 SolzG). 2023 to 2025 reported (Finanztip, one source says 19,450 for 2025). Soli is 5.5%, at most 11.9% of the excess over the Freigrenze (§ 4 SolzG, verified) |
 | Splitting (joint filing) | tax = 2 × tax on half the joint taxable income | same | same | same | § 32a Abs. 5 EStG, verified |
 | Kindergeld per child per month / Kinderfreibetrag per child (both parents, incl. BEA 2,928) | 250 / 8,952 EUR | 250 / 9,312 EUR | 255 / 9,600 EUR | 259 / 9,756 EUR | 2026 verified (§ 32 Abs. 6, § 66 EStG, read Dec 2026); 2023 to 2025 reported |
+| Sparer-Pauschbetrag (capital income allowance) | 1,000 EUR (2,000 joint) | same | same | same | verified (§ 20 Abs. 9 EStG). Capital income tax 25% plus 5.5% Soli on it (§ 32d, § 4 SolzG), verified |
+| Vorsorge rules used by `calc vorsorge` | RV 100% of employee plus employer share minus employer share; KV reduced by 4%; cap for health, care and other premiums 2,800 (1,900 with employer subsidy) per person | same | same | same | verified from § 10 EStG (read Dec 2026); the way the tool combines the lines is an unverified reading, ELSTER decides |
+| Home-office flat rate (Tagespauschale) | 6 EUR per day, max 1,260 EUR (210 days) | same | same | same | 2026 verified (§ 4 Abs. 5 Nr. 6c EStG): work mainly at home and no first workplace visited that day, or no other workplace available; 2023 to 2025 reported |
 
 These rows mirror `data/key_figures.json`, which the calculators use. Keep both in sync.
 

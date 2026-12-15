@@ -12,3 +12,7 @@ Do this each January (or ask Claude: "update figures for 2027" to use the `updat
 
 ## Every January
 Add the new tax year to `data/key_figures.json` and `knowledge/key-figures.md`: Grundfreibetrag and tariff coefficients (§ 32a EStG), Soli Freigrenze (§ 3 SolzG), Pauschbeträge, commute rates, the BMF Ländergruppen list (`taxhelper/laender.py`) and the filing deadlines. Mark a figure `verified` only after reading it in the statute or a BMF letter, then run the tests.
+
+## Also each January
+- Add the new year to `data/deadlines.json` (regular, adviser, voluntary), with a source.
+- Re-read § 10, § 20 Abs. 9, § 32d, § 9 and § 4 Abs. 5 Nr. 6c EStG and update the figures used by `calc vorsorge`, `calc kap` and the home-office flat rate.

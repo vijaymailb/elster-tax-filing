@@ -39,6 +39,12 @@ class ConsistencyTests(unittest.TestCase):
         f = self.levels(doc(**{"Marital status [x]": "single"}))
         self.assertGreaterEqual(sum(1 for l, _ in f if l == "CONFLICT"), 2)
 
+    def test_both_spouses_class_3_is_conflict(self):
+        f = self.levels(doc(**{"Spouse Steuerklasse [x]": "3"}))
+        self.assertTrue(any(l == "CONFLICT" and "Both spouses" in m for l, m in f))
+        f = self.levels(doc(**{"Spouse Steuerklasse [x]": "5"}))
+        self.assertFalse(any("Both spouses" in m for _, m in f))
+
     def test_church_tax_withheld_but_typed_no(self):
         f = self.levels(doc(**{"Einbehaltene Kirchensteuer": "400"}))
         self.assertTrue(any("church tax" in m.lower() for l, m in f if l == "CONFLICT"))

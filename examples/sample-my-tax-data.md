@@ -6,7 +6,8 @@
 - Freelance, trade or side-business income [yes or no]: no
 - Rental or letting income, in Germany or abroad [yes or no]: no
 - Income earned or assets held abroad, in any country (interest, rent, dividends, pension, sale of assets) [yes or no]: no
-- Interest, dividends or fund income from any account, including Wise, ETFs and foreign accounts [yes or no, amount if known]: no
+- Interest, dividends or fund income from any account, including online banks, ETFs and foreign accounts [yes or no, amount if known]: no
+- Capital income details, bank in Germany or abroad, tax withheld or not, Freistellungsauftrag amount given [details or n/a]: German bank, tax withheld, no Freistellungsauftrag
 - Shares, stock options, RSUs, crypto or sale of any asset this year [yes or no]: no
 - Severance (Abfindung), inheritance or large gifts [yes or no]: no
 - Lived outside Germany for part of the year, or moved in or out [yes or no, dates]: no
@@ -22,7 +23,7 @@
 - Previous Steuerbescheid available [yes or no]: yes
 - Taxable income (zvE) from the last Steuerbescheid [amount or unknown]: 44000
 - Filing is mandatory or voluntary [mandatory, voluntary or unknown]: voluntary
-- Own or rent your home, and Bundesland of residence [own or rent, state]: rent, Bayern
+- Own or rent your home, and Bundesland of residence [own or rent, state]: rent, Hessen
 - Advance payments, back payments or loss carry-forward from earlier years [amount or none]: none
 
 ## C. Marital status and spouse
@@ -53,8 +54,9 @@
 - Kurzarbeitergeld, Elterngeld or other wage replacement received [amount or none]: none
 - Bonus, one-off payments or Abfindung [amount or none]: none
 - Company car, Jobticket, Deutschlandticket or employer travel allowance [yes or no, details]: no
+- Jobticket or Deutschlandticket, who paid, employer-paid amount (see Lohnsteuerbescheinigung) and your own contribution [details or n/a]: employer pays in full, 294 EUR on the certificate, no own contribution
 - Costs reimbursed by the employer (travel, training, home office) [yes or no, amount]: no
-- Kind of account your salary is paid into [German or non-German SEPA, for example Wise Belgium]: German
+- Kind of account your salary is paid into [German or non-German SEPA account, for example at an online bank abroad]: German
 - Freibetrag entered in your ELStAM [yes, no or amount]: no
 
 ## E. Work costs (Werbungskosten)
@@ -63,12 +65,14 @@
 - Commute transport [car, public transport, bike or other]: car
 - Public transport ticket costs if higher than the flat rate [amount or n/a]: n/a
 - Home office days: 60
+- Weekend, holiday or on-call work done mainly at home, number of days [number or none]: none
 - Days with another workplace available while working from home [number or none]: none
 - Work equipment (item, date, gross price) [list or none]: laptop, 2025-03-10, 1150 EUR
 - Training or courses (amount) [amount or none]: online course 240 EUR
 - Job application costs [amount or none]: none
 - Union or professional association fees [amount or none]: none
 - Phone and internet share for work [amount or none]: none
+- Mobile phone used for work, yearly cost and work share [amounts or none]: none
 - Work clothing or tools [amount or none]: none
 - Moving costs for work or second household (doppelte Haushaltsführung) [yes or no, details]: no
 - First degree, vocational training or language course costs [amount or none]: none
@@ -115,7 +119,7 @@
 - Person 1 own income in the year (pension and so on, EUR) and assets (property, savings) [or n/a]: n/a
 - Person 1 lives alone or with others [or n/a]: n/a
 - Person 1 age, health and care need [or n/a]: n/a
-- Person 1 payments sent from which of your accounts (for example Wise), currency and exchange-rate proof [or n/a]: n/a
+- Person 1 payments sent from which of your accounts (for example an online bank or transfer service), currency and exchange-rate proof [or n/a]: n/a
 - Person 1 name on the receiving account matches the person supported [yes, no or n/a]: n/a
 - Person 1 any payments in cash or to third parties [yes, no or n/a]: n/a
 - Siblings or others who also support Person 1 (who, how much) [or none or n/a]: n/a

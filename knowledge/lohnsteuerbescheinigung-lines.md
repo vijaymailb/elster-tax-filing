@@ -20,3 +20,11 @@ Rules for the agent
 - Ask the user to type the figure together with the label printed next to it, and record both.
 - If a letter code or label is not on this list, say it is unknown and list it as an open item for the employer or adviser.
 - Typed answers that contradict the printed figures are resolved in favour of the document. Run `python -m taxhelper crosscheck` with the `--doc-*` options.
+
+Health and care insurance lines: on the electronic certificate the employee line for statutory health or care insurance usually holds
+the TOTAL contribution including the employer share (check: it is about twice the employer subsidy line). `calc vorsorge`
+therefore asks for the total and the employer subsidy separately. If your line is only about as large as the subsidy, it holds
+the employee share only; tell the tool so by entering the total (employee plus subsidy). Status: unverified reading, check with ELSTER.
+
+Put the values once into `private/documents.md` (template: `templates/documents.template.md`). `crosscheck` and `calc vorsorge --docs-file`
+read it.

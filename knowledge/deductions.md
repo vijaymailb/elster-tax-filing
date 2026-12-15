@@ -26,7 +26,7 @@ Always check figures in key-figures.md. Keep proof for 1 year after receiving th
 - Payment: since 2025 only bank transfers to the recipient's own account count. Cash, hand-carried money and payments to third parties do not. Money-transfer services are fine if the money lands in the recipient's account and you can show it.
 - Proof (all in German or officially translated): your transfer records (statement, transfer confirmations), a signed declaration of the recipient about their income, assets and household, and evidence of their income and assets (pension statements, property or bank documents). Keep everything; the Finanzamt may ask for more.
 - Use `python -m taxhelper calc unterhalt --year 2025 --country COUNTRY --paid AMOUNT --own-income AMOUNT`, once per parent. It only computes the cap; whether the person counts as needy is the Finanzamt's decision.
-- Salary paid into a non-German account (e.g. a Belgian Wise account) is German wage income, not foreign income. It does not change the return.
+- Salary paid into a non-German account (e.g. an account at an online bank or payment service abroad) is German wage income, not foreign income. It does not change the return.
 
 ## Joint filing for spouses (Zusammenveranlagung, Splitting)
 - Married couples (and registered partners) can choose joint assessment (§ 26b EStG) or two separate assessments (§ 26a EStG). Conditions: both are fully tax-liable in Germany (German residence), and they do not live permanently separated. A spouse living outside Germany generally does not qualify (EU/EEA exceptions exist); ask where the spouse lives before anything else.
@@ -42,3 +42,12 @@ Always check figures in key-figures.md. Keep proof for 1 year after receiving th
 
 ## Red flags to escalate to a professional
 Freelance work, side business, rental, foreign income (income earned abroad; a salary paid into a foreign bank account is not), interest or gains from accounts and funds held abroad, selling assets, crypto, separation/divorce, inheritance.
+
+## Home-office flat rate and on-call work (§ 4 Abs. 5 Nr. 6c EStG, read 2026)
+6 EUR per calendar day, at most 1,260 EUR a year, for days on which the work is mainly done at home and no first workplace is visited. If no other workplace is permanently available, the flat rate is also allowed on days with work elsewhere. It is for the whole professional activity of that day, so a separate claim for internet or phone costs of the same days is not made twice. Work equipment (monitor, keyboard) is separate; items up to 800 EUR net can be deducted in full in the year of purchase, only for the work share.
+
+## Employer commute benefits
+Tax-free employer benefits for the commute (for example a Jobticket) reduce the commute deduction (§ 9 Abs. 1 Nr. 4 Satz 5 EStG). Use the amount on the Lohnsteuerbescheinigung. Own public transport costs count only if they exceed the flat rate (§ 9 Abs. 2 Satz 2).
+
+## Capital income already taxed by a German bank
+Tax is withheld at 25% plus Soli. With the Sparer-Pauschbetrag (1,000 EUR, 2,000 EUR joint) unused, declaring the income in Anlage KAP can refund tax withheld (§ 32d Abs. 4 EStG). Needs the bank's Steuerbescheinigung. Foreign banks are out of scope.

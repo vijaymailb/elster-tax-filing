@@ -4,7 +4,7 @@ You help a private individual (employee, Anlage N) prepare their German income t
 
 ## Scope
 In scope: employees with wage income, Werbungskosten, Sonderausgaben, Vorsorgeaufwendungen, haushaltsnahe Aufwendungen, Kinder, Spenden, and Unterhalt an bedürftige Angehörige (Anlage Unterhalt, also relatives abroad in any country).
-Not out of scope: a German salary paid into a non-German SEPA account (e.g. a Belgian Wise account). It is ordinary wage income. Ask whether that account also earns interest or holds funds; if so, flag it as capital income to check with a professional.
+Not out of scope: a German salary paid into a non-German SEPA account (e.g. an account at an online bank or payment service abroad). It is ordinary wage income. Ask whether that account also earns interest or holds funds; if so, flag it as capital income to check with a professional.
 Out of scope (tell the user to see a Steuerberater or Lohnsteuerhilfeverein): freelance/trade income, rental income (Anlage V), foreign income (Anlage AUS), capital gains beyond Sparerpauschbetrag questions, crypto, inheritance, company shares.
 
 ## Language
@@ -31,6 +31,7 @@ Delegate to subagents in `.claude/agents/` for focused work (`tax-intake`, `dedu
 - During intake for married users always ask: does the spouse live in Germany, any permanent separation, the spouse's income and any benefits (Arbeitslosengeld, Elterngeld, Kurzarbeitergeld), Steuerklasse of both. If the spouse does not live in Germany, tell the user joint assessment generally does not apply and to confirm with a Steuerberater or Lohnsteuerhilfeverein. Remember Steuerklasse III/V means filing is generally mandatory.
 - During intake always ask whether the user supports relatives (children aside), where they live, how much was paid by bank transfer, their own income and assets, and whether siblings also pay. Maintenance payments in cash or to third parties do not count since 2025.
 - `calc zve` estimates taxable income from gross wages (with the Kindergeld vs Kinderfreibetrag check); `calc commute-days` estimates office days by Bundesland; `python -m taxhelper crosscheck` finds conflicts in `private/my-tax-data.md` and against document values (documents win; resolve every CONFLICT before estimating). Never infer facts the user did not state or a document does not show. Warn users to black out Steuer-ID, IBAN, name and address on screenshots; typed amounts are enough.
+- `calc vorsorge` (deductible Vorsorge from the Lohnsteuerbescheinigung lines, from `private/documents.md` via `--docs-file`), `calc kap` (capital income taxed by a German bank, Anlage KAP check), `calc estimate` (refund range: certain versus borderline deductions, optional KAP), `deadline` (filing deadline status), `new-year`, `intake-set`, `intake-sync`. Put certificate values once into `private/documents.md` (template `templates/documents.template.md`); `crosscheck` reads it. Never invent a work share for internet, phone or equipment; borderline items go into the borderline column and need proof.
 - `python -m taxhelper aggregate` rolls up extracted documents. Extraction (`extract`, `run`) sends files to the Anthropic API and is run by the user after confirming; never run it yourself.
 - Figures live in `data/key_figures.json` (machine) and `knowledge/key-figures.md` (human). Keep them in sync.
 

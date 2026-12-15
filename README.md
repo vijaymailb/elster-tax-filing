@@ -27,7 +27,7 @@ Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein. 
 - It does not translate documents. Foreign documents must be in German or officially translated.
 
 ## The intake: every question is asked
-The agent works through the 103 questions of `templates/my-tax-data.template.md` (sections A to L: scope check, personal basics, spouse, employment, work costs, insurance, donations, medical, household services, children, support for relatives, documents), at most 4 at a time, and records each answer in `private/my-tax-data.md`. An answer, `n/a` or `unknown` is required for every line, and the protocol with follow-up rules is in `knowledge/intake-questions.md`. Check what is still open any time:
+The agent works through the 107 questions of `templates/my-tax-data.template.md` (sections A to L: scope check, personal basics, spouse, employment, work costs, insurance, donations, medical, household services, children, support for relatives, documents), at most 4 at a time, and records each answer in `private/my-tax-data.md`. An answer, `n/a` or `unknown` is required for every line, and the protocol with follow-up rules is in `knowledge/intake-questions.md`. Check what is still open any time:
 ```bash
 python -m taxhelper intake-check      # lists unanswered and "unknown" questions, exits 1 while any are unanswered
 ```
@@ -127,3 +127,11 @@ MIT
 - `calc commute-days` office days from working days, Bundesland holidays and absences.
 - `crosscheck` finds conflicts between your typed answers and your documents (documents win).
 - Privacy: black out Steuer-ID, IBAN, name and address before sharing any screenshot; typed amounts are enough.
+
+## Scenario tools
+- `calc vorsorge` deductible pension, health and care contributions from the Lohnsteuerbescheinigung (values from `private/documents.md`).
+- `calc kap` capital income already taxed by a German bank: refund from declaring it in Anlage KAP.
+- `calc estimate` a refund range with certain versus borderline deductions, Kindergeld versus Kinderfreibetrag and optional KAP.
+- `deadline` filing deadline status for a tax year (data is reported, verify).
+- `new-year`, `intake-sync`, `intake-set` start a new year, add new template questions to an old file, and record one answer.
+- `crosscheck` also flags children's birth dates, equipment or internet claims without home days, commute-benefit conflicts and implausible certificate lines.

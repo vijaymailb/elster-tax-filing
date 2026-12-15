@@ -81,8 +81,13 @@ def check(text, docs=None):
         add("INFO", "Steuerklasse 3 or 5: filing is generally mandatory.")
     if s_klasse and klasse and s_klasse.strip().lower() not in ("n/a", "none", "unknown"):
         sk = num(s_klasse)
-        if sk and {int(klasse), int(sk)} not in ({3, 5}, {4}, {4, 4}) and int(klasse) != int(sk):
-            add("CHECK", f"Steuerklasse combination {int(klasse)} and {int(sk)} is unusual for spouses (usual: 3/5, 4/4, 4 with Faktor).")
+        if sk:
+            pair = (int(klasse), int(sk))
+            if pair in ((3, 3), (5, 5)):
+                add("CONFLICT", f"Both spouses cannot have Steuerklasse {pair[0]}: class 3 pairs with 5, and 4 with 4. "
+                                "A spouse without wages often has no class at all (answer n/a). Check the ELStAM or the certificate.")
+            elif pair not in ((3, 5), (5, 3), (4, 4)):
+                add("CHECK", f"Steuerklasse combination {pair[0]} and {pair[1]} is unusual for spouses (usual: 3/5, 4/4, 4 with Faktor).")
     if church and kist is not None:
         if _no(church) and kist > 0:
             add("CONFLICT", "Typed: no church tax, but church tax was withheld according to the Lohnsteuerbescheinigung line.")
@@ -105,6 +110,65 @@ def check(text, docs=None):
         add("CONFLICT", f"Steuerklasse: typed {int(klasse)} but the document shows {int(docs['steuerklasse'])}. The document wins.")
     if children and _no(children) and _yes(_get(items, "kindergeld received")):
         add("CONFLICT", "No children typed, but Kindergeld received is yes.")
+
+    # --- additional scenario checks ---
+    tax_year = None
+    ty = re.search(r"(20\d\d)", _get(items, "tax year"))
+    if ty:
+        tax_year = int(ty.group(1))
+    birth_text = _get(items, "each child's birth")
+    years = [int(y) for y in re.findall(r"(?<!\d)(19\d\d|20\d\d)(?!\d)", birth_text)]
+    n_children = num(children) if children else None
+    if tax_year and years:
+        for y in years:
+            if y > tax_year:
+                add("CONFLICT", f"A child is born in {y}, after the tax year {tax_year}.")
+            elif tax_year - y >= 18 and _no(_get(items, "child over 18")):
+                add("CHECK", f"A child born in {y} is 18 or older in {tax_year}, but 'child over 18 in education' is n/a or no. "
+                             "Check the conditions for Kindergeld.")
+        if n_children is not None and int(n_children) != len(years) and not _no(children):
+            add("CHECK", f"{int(n_children)} children typed but {len(years)} birth years found. Check both answers.")
+        kg_months = num(_get(items, "kindergeld received"))
+        if kg_months is not None and any(y == tax_year for y in years) and kg_months >= 12:
+            add("CHECK", "A child was born in the tax year, so Kindergeld cannot cover all 12 months for that child. Check the months.")
+    homeoffice_days = num(_get(items, "home office days"))
+    weekend_days = num(_get(items, "weekend, holiday or on-call"))
+    home_work = (homeoffice_days or 0) + (weekend_days or 0)
+    internet = _get(items, "phone and internet share")
+    equipment = _get(items, "work equipment")
+    if internet and not _no(internet) and not home_work:
+        add("CHECK", "Phone or internet is claimed for work, but there are no home-office or on-call days at home. "
+                     "Only the part you really use for work counts; keep a log. A claim for days covered by the "
+                     "Tagespauschale (home-office flat rate) should not be made twice.")
+    if equipment and not _no(equipment) and not home_work and "home" in equipment.lower():
+        add("CHECK", "Work equipment is said to be used at home, but there are no home-office or on-call days at home. Keep proof of the work use.")
+    ticket = _get(items, "jobticket or deutschlandticket")
+    own_ticket = num(_get(items, "public transport ticket costs"))
+    if own_ticket and own_ticket > 0 and ticket and not _no(ticket):
+        add("CHECK", "Own ticket costs are entered next to an employer Jobticket. Tax-free employer benefits reduce the commute "
+                     "deduction; own costs only count above the flat rate.")
+    if docs.get("commute_benefit") and docs["commute_benefit"] > 0:
+        if _no(_get(items, "company car, jobticket")):
+            add("CONFLICT", "The document shows a tax-free employer commute benefit, but the typed answer says no Jobticket or "
+                            "travel allowance. The document wins.")
+        if own_ticket and own_ticket > 0:
+            add("CHECK", "An employer commute benefit is shown and you also entered own ticket costs; the benefit reduces the deduction.")
+    rv_e, rv_a = docs.get("rv_employee"), docs.get("rv_employer")
+    if rv_e and rv_a and abs(rv_e - rv_a) > 0.02 * max(rv_e, rv_a):
+        add("CHECK", "Employee and employer pension shares differ by more than 2%; they are normally equal. Check the lines.")
+    if rv_e and docs.get("gross") and rv_e > 0.10 * docs["gross"]:
+        add("CHECK", "The employee pension share is above 10% of gross; check the lines.")
+    if docs.get("kv_total") and docs.get("kv_employer") and docs["kv_total"] < 1.5 * docs["kv_employer"]:
+        add("CHECK", "Health insurance: the employee line looks lower than 1.5 times the employer subsidy. Check whether the line holds "
+                     "total contributions or the employee share only, before using it in calc vorsorge.")
+    if docs.get("pv_total") and docs.get("pv_employer") and docs["pv_total"] < 1.5 * docs["pv_employer"]:
+        add("CHECK", "Care insurance: the employee line looks lower than 1.5 times the employer subsidy. Check the line label.")
+    ca_det = _get(items, "capital income details")
+    interest = _get(items, "interest, dividends")
+    if interest and _yes(interest) and not ca_det:
+        add("CHECK", "Capital income is given but its details (German or foreign bank, tax withheld, Freistellungsauftrag) are missing.")
+    if ca_det and any(w in ca_det.lower() for w in ("abroad", "foreign", "non-german")):
+        add("CHECK", "Capital income at a foreign bank is out of scope for this guide; see a Steuerberater or Lohnsteuerhilfeverein.")
     return out
 
 

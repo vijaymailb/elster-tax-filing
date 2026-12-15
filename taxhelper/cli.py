@@ -76,8 +76,68 @@ def main(argv=None):
     a.add_argument("--other-absent", type=int, default=0)
     a.add_argument("--weekdays", default="0,1,2,3,4", help="working weekdays, Monday=0 (default 0,1,2,3,4)")
 
+    a = cs.add_parser("vorsorge", help="deductible Vorsorge from the Lohnsteuerbescheinigung lines (estimate)")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--docs-file", help="private/documents.md with the certificate values (instead of the options below)")
+    for k, h in (("rv-employee", "employee pension share"), ("rv-employer", "employer pension share"),
+                 ("kv-total", "health contributions, total incl. employer share"), ("kv-employer", "employer health subsidy"),
+                 ("pv-total", "care contributions, total incl. employer share"), ("pv-employer", "employer care subsidy"),
+                 ("alv", "unemployment insurance"), ("other", "other premiums (liability, accident, risk life)")):
+        a.add_argument(f"--{k}", type=float, default=0, help=h + ", EUR")
+    a.add_argument("--subsidized-persons", type=int, default=1, help="persons with an employer subsidy (cap 1,900 each)")
+    a.add_argument("--other-persons", type=int, default=0, help="persons without subsidy, e.g. a spouse (cap 2,800 each)")
+    a.add_argument("--private-kv", action="store_true", help="private health insurance (no Krankengeld reduction)")
+
+    a = cs.add_parser("kap", help="capital income taxed by a German bank: refund from declaring it in Anlage KAP")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--interest", type=float, required=True)
+    a.add_argument("--withheld", type=float, help="tax, Soli and church tax withheld in total (default: estimated)")
+    a.add_argument("--joint", action="store_true", help="joint assessment (default: single)")
+    a.add_argument("--allowance-used", type=float, default=0, help="Sparer-Pauschbetrag used via a Freistellungsauftrag")
+    a.add_argument("--church-rate", type=float, default=0, choices=[0, 0.08, 0.09])
+
+    a = cs.add_parser("estimate", help="refund range: certain deductions versus certain plus borderline ones")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--gross", type=float, required=True)
+    a.add_argument("--joint", action="store_true")
+    a.add_argument("--earners", type=int, default=1)
+    a.add_argument("--certain-werbungskosten", type=float, default=0)
+    a.add_argument("--borderline-werbungskosten", type=float, default=0)
+    a.add_argument("--sonderausgaben", type=float, default=0)
+    a.add_argument("--vorsorge", type=float, default=0)
+    a.add_argument("--other-deductions", type=float, default=0)
+    a.add_argument("--tax-free-wages", type=float, default=0)
+    a.add_argument("--children", type=int, default=0)
+    a.add_argument("--kindergeld-months", type=int, default=12)
+    a.add_argument("--lohnsteuer", type=float, default=0)
+    a.add_argument("--soli", type=float, default=0)
+    a.add_argument("--kirchensteuer", type=float, default=0)
+    a.add_argument("--church-rate", type=float, default=0, choices=[0, 0.08, 0.09])
+    a.add_argument("--prepaid", type=float, default=0)
+    a.add_argument("--kap-interest", type=float, default=0)
+    a.add_argument("--kap-withheld", type=float)
+    a.add_argument("--kap-allowance-used", type=float, default=0)
+
+    dl = sub.add_parser("deadline", help="filing deadline status for a tax year (reported data)")
+    dl.add_argument("--year", type=int, required=True)
+    dl.add_argument("--mandatory", action="store_true", help="filing is mandatory (for example Steuerklasse 3 or 5)")
+    dl.add_argument("--voluntary", action="store_true")
+    dl.add_argument("--adviser", action="store_true", help="filed through a Steuerberater or Lohnsteuerhilfeverein")
+    dl.add_argument("--today", help="YYYY-MM-DD (default: today)")
+
+    ny = sub.add_parser("new-year", help="archive private/my-tax-data.md and start a new one for a tax year")
+    ny.add_argument("--year", type=int, required=True)
+    isn = sub.add_parser("intake-sync", help="add template questions that are missing from private/my-tax-data.md")
+    isn.add_argument("--file", default=str(PRIVATE / "my-tax-data.md"))
+    ist = sub.add_parser("intake-set", help="record one answer in private/my-tax-data.md")
+    ist.add_argument("--match", required=True, help="text of the question (unique part)")
+    ist.add_argument("--value", required=True)
+    ist.add_argument("--section", help="section letter or title start, to disambiguate")
+    ist.add_argument("--file", default=str(PRIVATE / "my-tax-data.md"))
+
     cc = sub.add_parser("crosscheck", help="find conflicts inside private/my-tax-data.md and against document values")
     cc.add_argument("--file", default=str(PRIVATE / "my-tax-data.md"))
+    cc.add_argument("--docs-file", default=str(PRIVATE / "documents.md"), help="values from documents (used if it exists)")
     for k in ("steuerklasse", "gross", "lohnsteuer", "soli", "kirchensteuer"):
         cc.add_argument(f"--doc-{k}", type=float, help=f"{k} as shown on the document")
 
@@ -122,6 +182,31 @@ def main(argv=None):
                 out = workdays.commute_days(args.year, args.state, vacation_days=args.vacation, sick_days=args.sick,
                                             home_office_days=args.homeoffice, other_absent_days=args.other_absent,
                                             weekdays=tuple(int(x) for x in args.weekdays.split(",")))
+            elif args.what == "vorsorge":
+                v = dict(rv_employee=args.rv_employee, rv_employer=args.rv_employer, kv_total=args.kv_total,
+                         kv_employer=args.kv_employer, pv_total=args.pv_total, pv_employer=args.pv_employer, alv=args.alv)
+                if args.docs_file:
+                    from . import docs as docmod
+                    dv = docmod.load(args.docs_file)
+                    for k in v:
+                        if k in dv:
+                            v[k] = dv[k]
+                out = calc.vorsorge(args.year, other_sonstige=args.other, employer_subsidy_persons=args.subsidized_persons,
+                                    other_persons=args.other_persons, statutory_kv=not args.private_kv, **v)
+            elif args.what == "kap":
+                out = calc.kap(args.year, args.interest, withheld_tax=args.withheld, joint=args.joint,
+                               allowance_used=args.allowance_used, church_rate=args.church_rate)
+            elif args.what == "estimate":
+                out = calc.estimate(args.year, args.gross, joint=args.joint, wage_earners=args.earners,
+                                    certain_werbungskosten=args.certain_werbungskosten,
+                                    borderline_werbungskosten=args.borderline_werbungskosten,
+                                    sonderausgaben=args.sonderausgaben, vorsorge_deductible=args.vorsorge,
+                                    other_deductions=args.other_deductions, children=args.children,
+                                    kindergeld_months=args.kindergeld_months, tax_free_wages=args.tax_free_wages,
+                                    withheld_lohnsteuer=args.lohnsteuer, withheld_soli=args.soli,
+                                    withheld_kirchensteuer=args.kirchensteuer, church_rate=args.church_rate,
+                                    other_prepaid=args.prepaid, kap_interest=args.kap_interest,
+                                    kap_withheld=args.kap_withheld, kap_allowance_used=args.kap_allowance_used)
             elif args.what == "unterhalt":
                 out = calc.unterhalt(args.year, group=args.group, country=args.country, paid=args.paid,
                                      own_income=args.own_income, kv_pv_paid=args.kv_pv,
@@ -129,14 +214,34 @@ def main(argv=None):
             else:
                 out = calc.household(args.year, args.handwerker, args.services)
             print(json.dumps(out, indent=2))
+        elif args.cmd == "deadline":
+            from . import deadlines
+            from datetime import date
+            today = date.fromisoformat(args.today) if args.today else None
+            mandatory = True if args.mandatory else (False if args.voluntary else None)
+            print(json.dumps(deadlines.status(args.year, mandatory=mandatory, adviser=args.adviser, today=today), indent=2))
+        elif args.cmd == "new-year":
+            from . import intake
+            archived = intake.new_year(args.year, PRIVATE)
+            print(f"Started private/my-tax-data.md for {args.year}." + (f" Previous file archived as {Path(archived).name}." if archived else ""))
+        elif args.cmd == "intake-sync":
+            from . import intake
+            added = intake.sync(args.file)
+            print(f"Added {len(added)} missing question(s)." + "".join(f"\n  - {a}" for a in added))
+        elif args.cmd == "intake-set":
+            from . import intake
+            label = intake.set_answer(args.file, args.match, args.value, section=args.section)
+            print(f"Recorded: {label}: {args.value}")
         elif args.cmd == "crosscheck":
-            from . import consistency
+            from . import consistency, docs as docmod
             path = Path(args.file)
             if not path.is_file():
                 raise ValueError(f"{path} not found.")
+            filedocs = docmod.load(args.docs_file) if Path(args.docs_file).is_file() else {}
             docs = {k: getattr(args, f"doc_{k}") for k in ("steuerklasse", "gross", "lohnsteuer", "soli", "kirchensteuer")
                     if getattr(args, f"doc_{k}") is not None}
-            findings = consistency.check(path.read_text(encoding="utf-8"), docs)
+            filedocs.update(docs)
+            findings = consistency.check(path.read_text(encoding="utf-8"), filedocs)
             print(consistency.format_report(findings))
             return 1 if any(l == "CONFLICT" for l, _ in findings) else 0
         elif args.cmd == "intake-check":

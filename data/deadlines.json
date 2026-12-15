@@ -1,0 +1,33 @@
+{
+  "_note": "Filing deadlines per tax year. Status reported: verify against the official sources (BMF, Finanzamt, ELSTER). null means unknown. If a deadline falls on a weekend the next working day may apply.",
+  "_sources": [
+    "https://finanzamt-bw.fv-bwl.de/9361700 (filing deadlines 2023 to 2027)",
+    "https://www.zdfheute.de/ratgeber/steuererklaerung-2025-frist-elster-tipps-100.html"
+  ],
+  "years": {
+    "2023": {
+      "regular": "2024-09-02",
+      "adviser": "2025-06-02",
+      "voluntary": "2027-12-31",
+      "status": "reported"
+    },
+    "2024": {
+      "regular": "2025-07-31",
+      "adviser": "2026-04-30",
+      "voluntary": "2028-12-31",
+      "status": "reported"
+    },
+    "2025": {
+      "regular": "2026-07-31",
+      "adviser": "2027-03-01",
+      "voluntary": "2029-12-31",
+      "status": "reported"
+    },
+    "2026": {
+      "regular": "2027-07-31",
+      "adviser": null,
+      "voluntary": "2030-12-31",
+      "status": "reported"
+    }
+  }
+}

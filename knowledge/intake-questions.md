@@ -30,13 +30,13 @@ The master list of questions is `templates/my-tax-data.template.md` (sections A 
 - Remote work abroad (for example from your home country): ask the number of days and the country; wages for those days can be treated differently, so flag it for a professional if more than a few days.
 - Tax residence start: if you or your spouse moved to Germany during the year or recently, ask the date; the first year can have special rules and joint assessment depends on both being resident.
 - Spouse with religion, income or assets abroad, or not family-insured: ask in full, since they affect church tax, joint assessment and Vorsorgeaufwendungen. Foreign income or assets of the spouse are out of scope.
-- Supported relatives: also ask age, health or care need, the account the money was sent from (for example Wise), currency and exchange-rate proof, and that the receiving account is in the supported person's own name.
+- Supported relatives: also ask age, health or care need, the account the money was sent from (for example an online bank or transfer service), currency and exchange-rate proof, and that the receiving account is in the supported person's own name.
 - Training, first degree or language courses, tax fees, alimony or school fees: ask amounts and proof; classification (Werbungskosten or Sonderausgaben) is decided in `find-deductions`.
 - Insurance refunds, bonuses or Krankengeld: they reduce deductible insurance contributions or raise the tax rate; record amounts.
 - Earlier-year advance payments, back payments or loss carry-forward: record amounts and refer to the previous Steuerbescheid.
 - A child living abroad: ask where and whether Kindergeld is received; rules differ by country.
 - Lohnsteuerbescheinigung figures: ask each amount separately and by its name, with the Zeile number only as a hint. Zeile numbers can change between tax years (the 2025 layout changed lines 9 and 10 and the social insurance lines 22 to 27), so confirm the label next to the number on the user's own form. Only Zeile 3 (Bruttoarbeitslohn) and Zeile 4 (Lohnsteuer) were confirmed in sources; treat the other numbers as unverified.
-- Wise or other transfer services used for the payments: ask for the EUR amounts as shown on the bank statement, and the dates.
+- Transfer services used for the payments: ask for the EUR amounts as shown on the bank statement, and the dates.
 
 ## Before leaving the intake
 - `intake-check` shows no unanswered lines.
@@ -55,3 +55,16 @@ The master list of questions is `templates/my-tax-data.template.md` (sections A 
 ## Helpers
 - Office days: `python -m taxhelper calc commute-days --year Y --state XX --vacation N --sick N --homeoffice N`. It estimates working days minus Bundesland holidays and absences; the user confirms the real number.
 - Taxable income: `python -m taxhelper calc zve ...`, then `calc refund`. The Vorsorge deduction is entered by the user from ELSTER or an adviser.
+
+## Further follow-ups
+- Capital income (interest, dividends): always ask German or foreign bank (foreign is out of scope), whether tax was withheld, and any Freistellungsauftrag. German bank, tax withheld: tell the user they may reclaim by declaring it in Anlage KAP (`calc kap`); ask for the bank's Steuerbescheinigung.
+- On-call, weekend or holiday work done mainly at home: ask the number of such days. The home-office flat rate may apply to them (`calc homeoffice`); it covers the costs of those days, so a separate internet or phone claim for the same days is not made twice. Ask about a mobile phone used for work.
+- Jobticket or employer commute benefit: ask who pays and compare with the Lohnsteuerbescheinigung. Tax-free employer commute benefits reduce the commute deduction (§ 9 Abs. 1 Nr. 4 Satz 5 EStG). Own ticket costs only count above the flat rate.
+- Equipment or internet claimed for home use while the user has no home days: ask for the reason and proof (on-call schedule, contract clause, call log). Never invent a work share.
+- Do not ask "X or Y?" questions that a bare "yes" or "no" answers. Ask "Which one?" or repeat the answer back and ask the user to confirm.
+- Spouses: the Steuerklasse pair must fit (3 with 5, 4 with 4); a non-working spouse may have no class.
+- After the Lohnsteuerbescheinigung values are in, put them into `private/documents.md`, then run `crosscheck` and `calc vorsorge --docs-file private/documents.md`.
+
+## New tools for these cases
+`calc vorsorge`, `calc kap`, `calc estimate` (range with certain versus borderline deductions), `deadline`, `new-year`, `intake-set`, `intake-sync`.
+When the template changes, run `python -m taxhelper intake-sync` to add the new questions to an existing file; answer them, then run `intake-check`.

@@ -12,7 +12,8 @@
     "https://www.gesetze-im-internet.de/estg/__9.html, __9a.html, __6.html, __10c.html, __33a.html, __35a.html (current text read Dec 2026: 1,230 / 36 / 800 / 20%, 4,000, 1,200 / 624 / 4,500 cap / 0.38 per km from km 1 for 2026). Values for 2023-2025 are marked verified because they have been unchanged in the statute for those years; spot-check the historical versions if in doubt.",
     "https://www.gesetze-im-internet.de/solzg_1995/__3.html and __4.html (Soli 5.5%, max 11.9% of the excess over the Freigrenze; Freigrenze 20,350 / 40,700 for 2026). 2023-2025 Freigrenzen from https://finanztip.de/solidaritaetszuschlag/ (Steuerfortentwicklungsgesetz); one source gave 19,450 for 2025, so treat as reported.",
     "Kindergeld per month and Kinderfreibetrag (both parents, incl. Betreuungs-/Erziehungs-/Ausbildungsfreibetrag 2,928) per child: § 32 Abs. 6 and § 66 EStG; values not yet checked against the statute text, so treat as reported/unverified until verified.",
-    "https://www.gesetze-im-internet.de/estg/__32.html and __66.html (read Dec 2026: Kinderfreibetrag 3,414 + 1,464 per parent, doubled for joint = 9,756; Kindergeld 259 per month). 2023 to 2025 values remain reported."
+    "https://www.gesetze-im-internet.de/estg/__32.html and __66.html (read Dec 2026: Kinderfreibetrag 3,414 + 1,464 per parent, doubled for joint = 9,756; Kindergeld 259 per month). 2023 to 2025 values remain reported.",
+    "https://www.gesetze-im-internet.de/estg/__10.html (read Dec 2026: Vorsorge Abs. 1 Nr. 2, 3, 3a; Krankengeld reduction 4%; RV 100% from 2023 less employer share, Abs. 3 Satz 5 and 6; caps 2,800 / 1,900 per person, Abs. 4); __20.html Abs. 9 (Sparer-Pauschbetrag 1,000 / 2,000); __32d.html (25% flat rate on capital income, Abs. 4 review of withholding on application); __9.html Abs. 1 Nr. 4 Satz 5 (tax-free employer commute benefits reduce the Entfernungspauschale), Abs. 2 Satz 2 (public transport costs only if above the flat rate); __4.html Abs. 5 Nr. 6c (Tagespauschale 6 EUR per day, max 1,260 EUR, work mainly at home and no first workplace visited, or no other workplace available)."
   ],
   "years": {
     "2023": {
@@ -139,6 +140,38 @@
       "kinderfreibetrag_total_per_child": {
         "value": 8952,
         "status": "reported"
+      },
+      "sparer_pauschbetrag_single": {
+        "value": 1000,
+        "status": "verified"
+      },
+      "sparer_pauschbetrag_joint": {
+        "value": 2000,
+        "status": "verified"
+      },
+      "kapitalertragsteuer_rate": {
+        "value": 0.25,
+        "status": "verified"
+      },
+      "soli_rate": {
+        "value": 0.055,
+        "status": "verified"
+      },
+      "kv_krankengeld_reduction": {
+        "value": 0.04,
+        "status": "verified"
+      },
+      "rv_deductible_share": {
+        "value": 1.0,
+        "status": "verified"
+      },
+      "vorsorge_cap_with_subsidy": {
+        "value": 1900,
+        "status": "verified"
+      },
+      "vorsorge_cap_without_subsidy": {
+        "value": 2800,
+        "status": "verified"
       }
     },
     "2024": {
@@ -265,6 +298,38 @@
       "kinderfreibetrag_total_per_child": {
         "value": 9312,
         "status": "reported"
+      },
+      "sparer_pauschbetrag_single": {
+        "value": 1000,
+        "status": "verified"
+      },
+      "sparer_pauschbetrag_joint": {
+        "value": 2000,
+        "status": "verified"
+      },
+      "kapitalertragsteuer_rate": {
+        "value": 0.25,
+        "status": "verified"
+      },
+      "soli_rate": {
+        "value": 0.055,
+        "status": "verified"
+      },
+      "kv_krankengeld_reduction": {
+        "value": 0.04,
+        "status": "verified"
+      },
+      "rv_deductible_share": {
+        "value": 1.0,
+        "status": "verified"
+      },
+      "vorsorge_cap_with_subsidy": {
+        "value": 1900,
+        "status": "verified"
+      },
+      "vorsorge_cap_without_subsidy": {
+        "value": 2800,
+        "status": "verified"
       }
     },
     "2025": {
@@ -391,6 +456,38 @@
       "kinderfreibetrag_total_per_child": {
         "value": 9600,
         "status": "reported"
+      },
+      "sparer_pauschbetrag_single": {
+        "value": 1000,
+        "status": "verified"
+      },
+      "sparer_pauschbetrag_joint": {
+        "value": 2000,
+        "status": "verified"
+      },
+      "kapitalertragsteuer_rate": {
+        "value": 0.25,
+        "status": "verified"
+      },
+      "soli_rate": {
+        "value": 0.055,
+        "status": "verified"
+      },
+      "kv_krankengeld_reduction": {
+        "value": 0.04,
+        "status": "verified"
+      },
+      "rv_deductible_share": {
+        "value": 1.0,
+        "status": "verified"
+      },
+      "vorsorge_cap_with_subsidy": {
+        "value": 1900,
+        "status": "verified"
+      },
+      "vorsorge_cap_without_subsidy": {
+        "value": 2800,
+        "status": "verified"
       }
     },
     "2026": {
@@ -408,11 +505,11 @@
       },
       "homeoffice_per_day": {
         "value": 6,
-        "status": "reported"
+        "status": "verified"
       },
       "homeoffice_max_days": {
         "value": 210,
-        "status": "reported"
+        "status": "verified"
       },
       "commute_threshold_km": {
         "value": 0,
@@ -516,6 +613,38 @@
       },
       "kinderfreibetrag_total_per_child": {
         "value": 9756,
+        "status": "verified"
+      },
+      "sparer_pauschbetrag_single": {
+        "value": 1000,
+        "status": "verified"
+      },
+      "sparer_pauschbetrag_joint": {
+        "value": 2000,
+        "status": "verified"
+      },
+      "kapitalertragsteuer_rate": {
+        "value": 0.25,
+        "status": "verified"
+      },
+      "soli_rate": {
+        "value": 0.055,
+        "status": "verified"
+      },
+      "kv_krankengeld_reduction": {
+        "value": 0.04,
+        "status": "verified"
+      },
+      "rv_deductible_share": {
+        "value": 1.0,
+        "status": "verified"
+      },
+      "vorsorge_cap_with_subsidy": {
+        "value": 1900,
+        "status": "verified"
+      },
+      "vorsorge_cap_without_subsidy": {
+        "value": 2800,
         "status": "verified"
       }
     }

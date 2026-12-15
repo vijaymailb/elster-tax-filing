@@ -12,4 +12,5 @@ Also check: for married users the spouse answers are complete and joint assessme
 
 Output a numbered list of issues ranked by risk, then a list of things that look fine. Do not rewrite the return.
 - Run or request `python -m taxhelper crosscheck`; any CONFLICT between typed answers and documents is a top-ranked issue. Documents win.
+- Check borderline claims (internet, phone, equipment at home) have proof and a plausible work share; flag any claim without home or on-call days. Run `python -m taxhelper deadline`.
 - If a refund or additional payment is quoted, it must come from `calc refund` and be labelled an estimate that ignores Progressionsvorbehalt, Kindergeld checks and § 35a reductions.

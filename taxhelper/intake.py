@@ -69,3 +69,89 @@ def format_report(r):
         lines.append("")
         lines.append("Intake is complete. Open items above (if any) still need to be resolved.")
     return "\n".join(lines)
+
+
+def _template_questions(template=TEMPLATE):
+    return [(s, l) for s, l, _ in parse(Path(template).read_text(encoding="utf-8"))]
+
+
+def set_answer(path, match, value, section=None):
+    """Set the answer of the one question whose label contains `match` (case-insensitive)."""
+    path = Path(path)
+    if not path.is_file():
+        raise ValueError(f"{path} not found.")
+    lines = path.read_text(encoding="utf-8").split("\n")
+    hits, sec = [], "(start)"
+    for i, line in enumerate(lines):
+        if line.startswith("## "):
+            sec = line[3:].strip()
+            continue
+        m = FIELD.match(line)
+        if m and match.lower() in m.group("label").lower() and (not section or sec.lower().startswith(section.lower())):
+            hits.append((i, m.group("label")))
+    if not hits:
+        raise ValueError(f"No question contains '{match}'.")
+    if len(hits) > 1:
+        raise ValueError("More than one question matches; use a longer text or --section: " +
+                         "; ".join(l for _, l in hits[:5]))
+    i, label = hits[0]
+    lines[i] = f"- {label}: {value}"
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return label
+
+
+def sync(path, template=TEMPLATE):
+    """Insert template questions missing from the file (blank answers), keeping order. Returns the labels added."""
+    path = Path(path)
+    if not path.is_file():
+        raise ValueError(f"{path} not found.")
+    lines = path.read_text(encoding="utf-8").split("\n")
+    have = {l for _, l, _ in parse("\n".join(lines))}
+    added, order = [], _template_questions(template)
+    for idx, (sec, label) in enumerate(order):
+        if label in have:
+            continue
+        # insert after the nearest previous template question already in the file, else after the section heading
+        pos = None
+        for j in range(idx - 1, -1, -1):
+            if order[j][1] in have:
+                pos = next(k for k, ln in enumerate(lines) if (FIELD.match(ln) and FIELD.match(ln).group("label").strip() == order[j][1]))
+                break
+        if pos is None or order[j][0] != sec:
+            pos = next((k for k, ln in enumerate(lines) if ln.startswith("## ") and ln[3:].strip() == sec), len(lines) - 1)
+        lines.insert(pos + 1, f"- {label}:")
+        have.add(label)
+        added.append(label)
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return added
+
+
+def new_year(year, private_dir, template=TEMPLATE, force=False):
+    """Archive private/my-tax-data.md (named by its tax year) and start a new one from the template."""
+    private_dir = Path(private_dir)
+    private_dir.mkdir(exist_ok=True)
+    target = private_dir / "my-tax-data.md"
+    archived = None
+    if target.is_file() and target.read_text(encoding="utf-8").strip():
+        old_year = next((v for _, l, v in parse(target.read_text(encoding="utf-8")) if l.lower().startswith("tax year")), "")
+        import re
+        m = re.search(r"(20\d\d)", old_year or "")
+        tag = m.group(1) if m else "previous"
+        archived = private_dir / f"my-tax-data.{tag}.md"
+        n = 1
+        while archived.exists():
+            if not force:
+                n += 1
+                archived = private_dir / f"my-tax-data.{tag}-{n}.md"
+            else:
+                break
+        target.replace(archived)
+    text = Path(template).read_text(encoding="utf-8")
+    out = []
+    for line in text.split("\n"):
+        m = FIELD.match(line)
+        if m and m.group("label").lower().startswith("tax year or years to file") and not m.group("value"):
+            line = line.rstrip() + f" {int(year)}"
+        out.append(line)
+    target.write_text("\n".join(out), encoding="utf-8")
+    return str(archived) if archived else None

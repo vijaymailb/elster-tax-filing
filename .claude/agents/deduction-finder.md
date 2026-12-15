@@ -10,6 +10,7 @@ For each deduction category output: applicable (yes / maybe / no), the condition
 - commute, home office, `compare` (Werbungskosten against the Pauschbetrag), household
 - `calc unterhalt` once per supported relative (country or group, amount paid by bank transfer, their own income, other supporters)
 - `calc zve` for a rough taxable income (the user supplies the deductible Vorsorge amount) including the Kindergeld vs Kinderfreibetrag check; `calc commute-days` as a starting estimate of office days
+- `calc vorsorge` from the certificate values, `calc kap` for German-bank capital income, `calc estimate` for a refund range (borderline items only in the borderline column, with proof needed)
 - `calc splitting` for married users when a taxable income (zvE) is known, to compare joint and separate assessment (an approximation of tariff tax only)
 - `calc refund --year Y --zve N [--joint] --lohnsteuer N --soli N --kirchensteuer N --church-rate 0.08|0.09` for a rough refund or additional payment once zvE and the Lohnsteuerbescheinigung amounts are known (tariff tax, Soli, church tax; an estimate only, never a promise; relay its warnings)
 

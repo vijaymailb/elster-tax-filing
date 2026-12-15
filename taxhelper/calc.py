@@ -242,6 +242,131 @@ def zve(year, gross_wages, werbungskosten=0.0, wage_earners=1, joint=False, sond
     return out
 
 
+def vorsorge(year, rv_employee=0.0, rv_employer=0.0, kv_total=0.0, kv_employer=0.0, pv_total=0.0, pv_employer=0.0,
+             alv=0.0, other_sonstige=0.0, employer_subsidy_persons=1, other_persons=0, statutory_kv=True):
+    """Deductible Vorsorgeaufwendungen (Sonderausgaben, par. 10 EStG) from the Lohnsteuerbescheinigung lines.
+
+    rv_employee / rv_employer: employee and employer share of statutory pension insurance.
+    kv_total / pv_total: TOTAL health and care contributions including the employer share (the electronic certificate
+    shows the employee line as total contributions; this tool warns if it looks like the employee share only).
+    kv_employer / pv_employer: tax-free employer subsidies. alv: unemployment insurance. other_sonstige: other
+    premiums (liability, accident, risk life, disability).
+    employer_subsidy_persons / other_persons: persons whose cap for Nr. 3 and 3a is 1,900 (employer subsidy) or 2,800.
+    Reading of the statute (unverified application): RV 100% of employee plus employer share minus the employer
+    share; KV total reduced by 4% (Krankengeld) minus the employer subsidy; PV total minus the employer subsidy;
+    ALV and other premiums only count if KV and PV stay below the cap. ELSTER's calculation is authoritative.
+    """
+    _non_negative(rv_employee=rv_employee, rv_employer=rv_employer, kv_total=kv_total, kv_employer=kv_employer,
+                  pv_total=pv_total, pv_employer=pv_employer, alv=alv, other_sonstige=other_sonstige,
+                  employer_subsidy_persons=employer_subsidy_persons, other_persons=other_persons)
+    f = Figures(year)
+    share = f.get("rv_deductible_share")
+    rv = max(0.0, (rv_employee + rv_employer) * share - rv_employer)
+    reduction = f.get("kv_krankengeld_reduction") if statutory_kv else 0.0
+    kv = max(0.0, kv_total * (1 - reduction) - kv_employer)
+    pv = max(0.0, pv_total - pv_employer)
+    basic = kv + pv
+    cap = f.get("vorsorge_cap_with_subsidy") * employer_subsidy_persons + f.get("vorsorge_cap_without_subsidy") * other_persons
+    extra_pool = alv + other_sonstige
+    nr3_and_3a = max(basic, min(basic + extra_pool, cap)) if cap else basic
+    total = rv + nr3_and_3a
+    warnings = f.warnings()
+    if kv_employer and kv_total and kv_total < 1.5 * kv_employer:
+        warnings.append("kv_total looks like the employee share only (less than 1.5 times the employer subsidy). "
+                        "If the certificate line holds total contributions, use that; check the line label.")
+    if pv_employer and pv_total and pv_total < 1.5 * pv_employer:
+        warnings.append("pv_total looks like the employee share only; use total contributions including the employer share.")
+    warnings.append("The pension deduction is limited by the Hoechstbetrag in par. 10 Abs. 3 EStG (not applied here; "
+                    "far above typical employee amounts). ELSTER's Anlage Vorsorgeaufwand is authoritative.")
+    return {"rv_deductible": _r(rv), "kv_deductible": _r(kv), "pv_deductible": _r(pv),
+            "basic_kv_pv": _r(basic), "cap_nr3_3a": cap, "alv_and_other_counted": _r(nr3_and_3a - basic),
+            "total_deductible": _r(total), "warnings": warnings,
+            "note": "Estimate of the Sonderausgaben deduction for Vorsorge, not a refund amount."}
+
+
+def kap(year, interest, withheld_tax=None, joint=False, allowance_used=0.0, church_rate=0.0):
+    """Capital income already taxed by a German bank (Abgeltungsteuer) versus declaring it in Anlage KAP.
+
+    interest: total gross capital income of the person or couple. withheld_tax: tax, Soli and church tax the bank
+    withheld in total; if None it is estimated as if no Freistellungsauftrag had been given.
+    allowance_used: Sparer-Pauschbetrag already used up through a Freistellungsauftrag.
+    Declaring it (par. 32d Abs. 4 EStG) can refund tax withheld above what is due after the Sparer-Pauschbetrag.
+    """
+    _non_negative(interest=interest, allowance_used=allowance_used, church_rate=church_rate)
+    if church_rate not in (0, 0.08, 0.09):
+        raise ValueError("church_rate must be 0, 0.08 or 0.09")
+    f = Figures(year)
+    allowance = f.get("sparer_pauschbetrag_joint" if joint else "sparer_pauschbetrag_single")
+    remaining = max(0.0, allowance - allowance_used)
+    taxable = max(0.0, interest - remaining)
+    rate = f.get("kapitalertragsteuer_rate")
+    soli = f.get("soli_rate")
+    # With church tax the flat tax reduces to 25 / (4 + k) * 4 ... the statute formula: e - 4q / (4 + k).
+    if church_rate:
+        tax = taxable * 0.25 / (1 + 0.25 * church_rate)
+    else:
+        tax = taxable * rate
+    due = tax + tax * soli + tax * church_rate
+    if withheld_tax is None:
+        w_tax = interest * rate if not church_rate else interest * 0.25 / (1 + 0.25 * church_rate)
+        withheld = w_tax * (1 + soli + church_rate)
+        assumed = True
+    else:
+        _non_negative(withheld_tax=withheld_tax)
+        withheld, assumed = withheld_tax, False
+    refund = withheld - due
+    warnings = f.warnings()
+    if assumed:
+        warnings.append("Withheld tax is assumed (no Freistellungsauftrag, no church tax unless given). Use the figure "
+                        "from the bank's Steuerbescheinigung.")
+    warnings.append("The Guenstigerpruefung (par. 32d Abs. 6 EStG) only helps if your personal tax rate is below 25%; "
+                    "it is not computed here. Foreign tax and losses are not handled.")
+    return {"interest": _r(interest), "sparer_pauschbetrag": allowance, "allowance_remaining": _r(remaining),
+            "taxable_capital_income": _r(taxable), "tax_due_incl_soli": _r(due), "tax_withheld": _r(withheld),
+            "refund_from_declaring": _r(refund), "result": "refund" if refund >= 0 else "additional payment",
+            "warnings": warnings,
+            "note": "Estimate for the Anlage KAP check (par. 32d Abs. 4 EStG). The bank's certificate decides."}
+
+
+def estimate(year, gross_wages, joint=False, wage_earners=1, certain_werbungskosten=0.0, borderline_werbungskosten=0.0,
+             sonderausgaben=0.0, vorsorge_deductible=0.0, other_deductions=0.0, children=0, kindergeld_months=12,
+             tax_free_wages=0.0, withheld_lohnsteuer=0.0, withheld_soli=0.0, withheld_kirchensteuer=0.0,
+             church_rate=0.0, other_prepaid=0.0, kap_interest=0.0, kap_withheld=None, kap_allowance_used=0.0):
+    """Two scenarios in one call: only certain deductions versus certain plus borderline ones.
+
+    Runs zve, the Kindergeld versus Kinderfreibetrag check and the refund for each scenario and adds the optional
+    Anlage KAP refund. The result is a range, not a promise.
+    """
+    out = {}
+    for name, wk in (("certain_only", certain_werbungskosten),
+                     ("with_borderline", certain_werbungskosten + borderline_werbungskosten)):
+        z = zve(year, gross_wages, werbungskosten=wk, wage_earners=wage_earners, joint=joint,
+                sonderausgaben=sonderausgaben, vorsorge_deductible=vorsorge_deductible, other_deductions=other_deductions,
+                children=children, kindergeld_months=kindergeld_months, tax_free_wages=tax_free_wages)
+        r = refund(year, z["zve"], joint=joint, withheld_lohnsteuer=withheld_lohnsteuer, withheld_soli=withheld_soli,
+                   withheld_kirchensteuer=withheld_kirchensteuer, church_rate=church_rate, other_prepaid=other_prepaid,
+                   kindergeld_addback=z.get("kindergeld_addback", 0))
+        out[name] = {"werbungskosten_used": z["werbungskosten_used"], "zve": z["zve"], "income_tax": r["income_tax"],
+                     "soli": r["soli"], "refund": r["refund"], "guenstigerpruefung": z.get("guenstigerpruefung")}
+        warnings = out.setdefault("warnings", [])
+        for w in z["warnings"] + r["warnings"]:
+            if w not in warnings:
+                warnings.append(w)
+    if kap_interest:
+        k = kap(year, kap_interest, withheld_tax=kap_withheld, joint=joint, allowance_used=kap_allowance_used,
+                church_rate=church_rate)
+        out["kap"] = {k_: k[k_] for k_ in ("interest", "tax_withheld", "tax_due_incl_soli", "refund_from_declaring")}
+        for w in k["warnings"]:
+            if w not in out["warnings"]:
+                out["warnings"].append(w)
+    lo = min(out["certain_only"]["refund"], out["with_borderline"]["refund"])
+    hi = max(out["certain_only"]["refund"], out["with_borderline"]["refund"])
+    out["refund_range"] = [lo, hi]
+    out["note"] = ("Rough range of refund (positive) or additional payment (negative) for the wage tax return only; "
+                   "KAP refund is separate. Not a promise; ELSTER's calculation decides.")
+    return out
+
+
 def household(year, handwerker_labour=0.0, services_labour=0.0):
     _non_negative(handwerker=handwerker_labour, services=services_labour)
     f = Figures(year)

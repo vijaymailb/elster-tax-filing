@@ -11,7 +11,7 @@ The master list of questions is `templates/my-tax-data.template.md` (sections A 
 6. Privacy: never ask for Steuer-ID, Steuernummer, IBAN, full address or date of birth in chat. Those are entered in ELSTER only.
 
 ## Scope check comes first (section A)
-- Any yes to freelance or side business, rental, income or assets abroad (for example interest, rent, dividends or a pension in another country), shares, options, RSUs, crypto, asset sales, severance, inheritance, part-year residence abroad or pension income: stop the detailed work for that item and tell the user it is out of scope or needs a professional, before asking more. A German salary paid into a non-German SEPA account such as Wise Belgium is not foreign income; interest or funds on that account are asked in the capital-income line.
+- Any yes to freelance or side business, rental, income or assets abroad (for example interest, rent, dividends or a pension in another country), shares, options, RSUs, crypto, asset sales, severance, inheritance, part-year residence abroad or pension income: stop the detailed work for that item and tell the user it is out of scope or needs a professional, before asking more. A German salary paid into a non-German SEPA account (for example at an online bank or payment service abroad) is not foreign income; interest or funds on that account are asked in the capital-income line.
 - Already filed for the year: ask whether a Steuerbescheid arrived and whether this is a correction (Einspruch or amended return) before anything else.
 
 ## Follow-up triggers

@@ -9,7 +9,7 @@ import os
 import re
 from pathlib import Path
 
-MODEL = os.environ.get("TAXHELPER_MODEL", "claude-sonnet-5-5")
+MODEL = os.environ.get("TAXHELPER_MODEL", "claude-sonnet-5-6")
 DOC_TYPES = ["lohnsteuerbescheinigung", "invoice", "donation_receipt", "insurance_statement",
              "unterhalt_payment", "other"]
 MEDIA = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",

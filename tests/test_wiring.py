@@ -64,6 +64,36 @@ class WiringTests(unittest.TestCase):
             name = cmd.split()[-1] if cmd.startswith("calc ") else cmd.split()[0]
             self.assertIn(f'"{name}"', cli_src, f"documented command '{cmd}' is not in the CLI")
 
+    def test_agent_files_reference_real_commands(self):
+        """Every `python -m taxhelper X` in skills, agents, knowledge and the pipeline prompt exists in the CLI."""
+        cli_src = text("taxhelper/cli.py")
+        files = list((ROOT / ".claude").rglob("*.md")) + list((ROOT / "knowledge").glob("*.md")) + [ROOT / "taxhelper" / "pipeline.py"]
+        for f in files:
+            src = f.read_text(encoding="utf-8")
+            for cmd in set(re.findall(r"python3? -m taxhelper ([a-z][\w-]*(?: [a-z][\w-]*)?)", src)):
+                parts = cmd.split()
+                name = parts[1] if parts[0] == "calc" and len(parts) > 1 else parts[0]
+                self.assertIn(f'"{name}"', cli_src, f"{f.relative_to(ROOT)} mentions unknown command '{cmd}'")
+
+    def test_every_cli_command_is_allowed_or_denied(self):
+        """Each top-level subcommand has an explicit permission rule, so agents never hit a surprise prompt."""
+        perms = json.loads(text(".claude/settings.json"))["permissions"]
+        rules = perms["allow"] + perms["deny"]
+        for name in re.findall(r'sub\.add_parser\("([\w-]+)"', text("taxhelper/cli.py")):
+            for py in ("python", "python3"):
+                self.assertIn(f"Bash({py} -m taxhelper {name}:*)", rules, f"no permission rule for '{py} -m taxhelper {name}'")
+
+    def test_subagents_with_bash_say_what_they_may_run(self):
+        for f in (ROOT / ".claude" / "agents").glob("*.md"):
+            src = f.read_text(encoding="utf-8")
+            tools = re.search(r"^tools:(.*)$", src, re.M).group(1)
+            if "Bash" in tools:
+                self.assertIn("Bash only for", src, f"{f.name} has Bash but no usage limit")
+
+    def test_version_matches_pyproject(self):
+        import taxhelper
+        self.assertIn(f'version = "{taxhelper.__version__}"', text("pyproject.toml"))
+
     def test_readme_question_count_matches_template(self):
         n = len(intake.parse(text("templates/my-tax-data.template.md")))
         self.assertIn(f"{n} questions", text("README.md"))

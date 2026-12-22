@@ -7,7 +7,7 @@ Open a private security advisory on GitHub (Security tab, "Report a vulnerabilit
 
 ## What the project does to protect users
 - Personal data lives only in `private/`, which is git-ignored.
-- `.claude/hooks/guard.py` blocks writing a Steuer-ID or IBAN outside `private/` and blocks staging files from `private/`.
+- `.claude/hooks/guard.py` blocks writing a Steuer-ID or IBAN outside `private/`, blocks staging files from `private/`, and blocks sending `private/` data over the network.
 - Extraction output is redacted before it is saved. The original file you upload is sent to Anthropic in full, so black out personal identifiers first.
 - The tool never logs in to ELSTER and never submits anything.
 

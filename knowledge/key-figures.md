@@ -4,7 +4,7 @@ Status: partly read from statute texts (marked verified in `data/key_figures.jso
 
 | Item | 2023 | 2024 | 2025 | 2026 | Note |
 |---|---|---|---|---|---|
-| Regular filing deadline (mandatory filers), no advisor | 2 Sep 2024 | 31 Jul 2025 | 31 Jul 2026 | 31 Jul 2027 | Reported. With Steuerberater or Lohnsteuerhilfeverein: 2 Jun 2025 / 30 Apr 2026 / 1 Mar 2027 for 2023 / 2024 / 2025 |
+| Regular filing deadline (mandatory filers), no advisor | 2 Sep 2024 | 31 Jul 2025 | 31 Jul 2026 | 31 Jul 2027 (Saturday, so 2 Aug 2027 under § 108 Abs. 3 AO) | Reported. With Steuerberater or Lohnsteuerhilfeverein: 2 Jun 2025 / 30 Apr 2026 / 1 Mar 2027 / 29 Feb 2028 for 2023 / 2024 / 2025 / 2026. `python -m taxhelper deadline` applies the weekend and holiday shift |
 | Voluntary filing deadline (4 calendar years) | 31 Dec 2027 | 31 Dec 2028 | 31 Dec 2029 | 31 Dec 2030 | Tax year 2022 ends 31 Dec 2026. One source gives 2 Jan 2029 for 2024 because 31 Dec 2028 is a Sunday; verify |
 | Late filing penalty (Verspätungszuschlag) | at least 25 EUR per month | same | same | same | Per sources |
 | Grundfreibetrag | 10,908 EUR | 11,784 EUR | 12,096 EUR | 12,348 EUR | Verified (§ 32a). 2024 was raised retroactively from 11,604 to 11,784. Double for joint filing |

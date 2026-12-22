@@ -13,12 +13,13 @@ ROOT = Path(__file__).resolve().parents[1]
 PRIVATE = ROOT / "private"
 
 AGENT_PROMPT = """Tax year {year}. Work only with files in private/.
-1. Read private/my-tax-data.md (if present) and private/summary.json.
-2. Use the deduction-finder subagent to list plausible deductions. It may call
-   `python -m taxhelper calc ...` for commute, home office, comparison and household amounts.
-3. Use the return-reviewer subagent for an independent check.
-4. Write private/report.md with: summary of figures, deductions by ELSTER Anlage, calculator outputs,
-   issues ranked by risk, open items for the user. Do not invent numbers. Do not claim to file anything."""
+1. Read private/my-tax-data.md (if present), private/documents.md (if present) and private/summary.json.
+2. Run `python -m taxhelper intake-check` and note every unanswered or unknown question as an open item.
+3. Use the deduction-finder subagent to list plausible deductions. It calls `python -m taxhelper calc ...`
+   (commute, homeoffice, compare, household, unterhalt, vorsorge, zve, kap, estimate, refund, splitting).
+4. Use the return-reviewer subagent for an independent check (it runs crosscheck and deadline).
+5. Write private/report.md with: summary of figures, deductions by ELSTER Anlage, calculator outputs and
+   their warnings, issues ranked by risk, open items for the user. Do not invent numbers. Do not claim to file anything."""
 
 
 async def _run_agent(year):
@@ -27,10 +28,11 @@ async def _run_agent(year):
         cwd=str(ROOT),
         setting_sources=["project"],           # loads CLAUDE.md, .claude/agents, skills, settings.json, hooks
         # "Task" and "Agent" are both listed because the subagent tool name differs between versions.
-        allowed_tools=["Read", "Write(./private/**)", "Glob", "Grep", "Task", "Agent",
-                       "Bash(python -m taxhelper calc:*)", "Bash(python3 -m taxhelper calc:*)"],
+        allowed_tools=["Read", "Write(./private/**)", "Glob", "Grep", "Task", "Agent"]
+                      + [f"Bash({py} -m taxhelper {c}:*)" for py in ("python", "python3")
+                         for c in ("calc", "intake-check", "crosscheck", "deadline")],
         permission_mode="default",
-        max_turns=40,
+        max_turns=60,
     )
     async for msg in query(prompt=AGENT_PROMPT.format(year=year), options=opts):
         for block in getattr(msg, "content", []) or []:

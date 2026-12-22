@@ -54,7 +54,7 @@ The master list of questions is `templates/my-tax-data.template.md` (sections A 
 
 ## Helpers
 - Office days: `python -m taxhelper calc commute-days --year Y --state XX --vacation N --sick N --homeoffice N`. It estimates working days minus Bundesland holidays and absences; the user confirms the real number.
-- Taxable income: `python -m taxhelper calc zve ...`, then `calc refund`. The Vorsorge deduction is entered by the user from ELSTER or an adviser.
+- Taxable income: `python -m taxhelper calc vorsorge --docs-file private/documents.md` for the deductible Vorsorge, then `calc zve --vorsorge N ...`, then `calc refund`.
 
 ## Further follow-ups
 - Capital income (interest, dividends): always ask German or foreign bank (foreign is out of scope), whether tax was withheld, and any Freistellungsauftrag. German bank, tax withheld: tell the user they may reclaim by declaring it in Anlage KAP (`calc kap`); ask for the bank's Steuerbescheinigung.

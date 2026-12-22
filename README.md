@@ -79,8 +79,8 @@ Supported documents: PDF (up to ~30 MB), JPG/PNG/WEBP/GIF (up to ~5 MB). Convert
 ### Chat flow (Claude Code or similar)
 - Share screenshots in batches of 3-5, sharp and full-page. Ask the agent to show what it read and correct wrong numbers before they are saved to `private/my-tax-data.md`.
 - Agent rules (`CLAUDE.md`): it never asks for Steuer-ID, Steuernummer, IBAN or address; never writes personal data outside `private/`; never claims to file or submit anything; never invents figures; flags out-of-scope income early; ends every answer with open items for you.
-- Permissions (`.claude/settings.json`): the agent may write only under `private/`; `curl`, `wget`, `git push` and `git add -f` are denied; it may not run `extract` or `run` itself (you run them and confirm); web access is limited to elster.de, bundesfinanzministerium.de, gesetze-im-internet.de and bzst.de.
-- Hook (`.claude/hooks/guard.py`): blocks writing a Steuer-ID or IBAN of any country (checksum validated) outside `private/`, staging or committing files from `private/`, network commands that mention `private/`, and shell commands containing a Steuer-ID or IBAN.
+- Permissions (`.claude/settings.json`): the agent may write only under `private/`; it may run the `taxhelper` calculators and checks (`calc`, `crosscheck`, `deadline`, `intake-*`, `new-year`, `aggregate`) without asking; the subagents are told exactly which of these they may run; `curl`, `wget`, `git push` and `git add -f` are denied; it may not run `extract` or `run` itself (you run them and confirm); web access is limited to elster.de, bundesfinanzministerium.de, gesetze-im-internet.de and bzst.de.
+- Hook (`.claude/hooks/guard.py`): blocks writing a Steuer-ID or IBAN of any country (checksum validated) outside `private/`, staging or committing `private/` in any spelling (`private`, `./private`, `private/x`), network commands or Python network libraries used together with `private/`, and shell commands containing a Steuer-ID or IBAN unless they only write into `private/`.
 - Limits: the hook and permissions are enforced by Claude Code and the Agent SDK. Other apps may not apply them, so rely on your own care. The hook is pattern-based (it does not stop you pasting something into chat) and does not check files the agent reads.
 
 ### Python commands
@@ -132,6 +132,6 @@ MIT
 - `calc vorsorge` deductible pension, health and care contributions from the Lohnsteuerbescheinigung (values from `private/documents.md`).
 - `calc kap` capital income already taxed by a German bank: refund from declaring it in Anlage KAP.
 - `calc estimate` a refund range with certain versus borderline deductions, Kindergeld versus Kinderfreibetrag and optional KAP.
-- `deadline` filing deadline status for a tax year (data is reported, verify).
+- `deadline` filing deadline status for a tax year (data is reported, verify). A deadline on a weekend or public holiday moves to the next working day (§ 108 Abs. 3 AO); add `--state XX` for your Finanzamt's Bundesland holidays.
 - `new-year`, `intake-sync`, `intake-set` start a new year, add new template questions to an old file, and record one answer.
 - `crosscheck` also flags children's birth dates, equipment or internet claims without home days, commute-benefit conflicts and implausible certificate lines.

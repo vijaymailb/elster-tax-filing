@@ -79,6 +79,20 @@ class DeadlineTests(unittest.TestCase):
         with self.assertRaises(KeyError):
             deadlines.status(1999)
 
+    def test_weekend_deadline_moves_to_monday(self):
+        s = deadlines.status(2026, mandatory=True, today=date(2027, 8, 1))
+        self.assertEqual(s["regular"]["effective"], "2027-08-02")  # 31 Jul 2027 is a Saturday
+        self.assertFalse(s["applicable"]["passed"])
+        self.assertTrue(any("108" in w for w in s["warnings"]))
+
+    def test_holiday_after_weekend_is_skipped(self):
+        self.assertEqual(deadlines.next_working_day(date(2028, 12, 31)), date(2029, 1, 2))  # Sunday, then Neujahr
+
+    def test_state_holiday_shift(self):
+        # 1 Nov 2027 (Monday) is Allerheiligen in Bayern but not in Berlin
+        self.assertEqual(deadlines.next_working_day(date(2027, 10, 31), "BY"), date(2027, 11, 2))
+        self.assertEqual(deadlines.next_working_day(date(2027, 10, 31), "BE"), date(2027, 11, 1))
+
 
 class IntakeToolsTests(unittest.TestCase):
     def test_new_year_archives_and_prefills(self):

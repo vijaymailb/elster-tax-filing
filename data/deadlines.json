@@ -1,8 +1,9 @@
 {
-  "_note": "Filing deadlines per tax year. Status reported: verify against the official sources (BMF, Finanzamt, ELSTER). null means unknown. If a deadline falls on a weekend the next working day may apply.",
+  "_note": "Statutory filing deadlines per tax year. Status reported: verify against the official sources (BMF, Finanzamt, ELSTER). null means unknown. taxhelper/deadlines.py shifts dates on a weekend or public holiday to the next working day (§ 108 Abs. 3 AO).",
   "_sources": [
     "https://finanzamt-bw.fv-bwl.de/9361700 (filing deadlines 2023 to 2027)",
-    "https://www.zdfheute.de/ratgeber/steuererklaerung-2025-frist-elster-tipps-100.html"
+    "https://www.zdfheute.de/ratgeber/steuererklaerung-2025-frist-elster-tipps-100.html",
+    "https://www.buhl.de/steuer/ratgeber/steuererklaerung-strafe (2026 adviser deadline 2028-02-29, § 149 Abs. 3 AO)"
   ],
   "years": {
     "2023": {
@@ -25,7 +26,7 @@
     },
     "2026": {
       "regular": "2027-07-31",
-      "adviser": null,
+      "adviser": "2028-02-29",
       "voluntary": "2030-12-31",
       "status": "reported"
     }

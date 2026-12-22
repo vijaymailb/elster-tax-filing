@@ -124,6 +124,7 @@ def main(argv=None):
     dl.add_argument("--voluntary", action="store_true")
     dl.add_argument("--adviser", action="store_true", help="filed through a Steuerberater or Lohnsteuerhilfeverein")
     dl.add_argument("--today", help="YYYY-MM-DD (default: today)")
+    dl.add_argument("--state", help="Bundesland of your Finanzamt (for public holidays), e.g. BY")
 
     ny = sub.add_parser("new-year", help="archive private/my-tax-data.md and start a new one for a tax year")
     ny.add_argument("--year", type=int, required=True)
@@ -219,7 +220,8 @@ def main(argv=None):
             from datetime import date
             today = date.fromisoformat(args.today) if args.today else None
             mandatory = True if args.mandatory else (False if args.voluntary else None)
-            print(json.dumps(deadlines.status(args.year, mandatory=mandatory, adviser=args.adviser, today=today), indent=2))
+            print(json.dumps(deadlines.status(args.year, mandatory=mandatory, adviser=args.adviser, today=today,
+                                              state=args.state), indent=2))
         elif args.cmd == "new-year":
             from . import intake
             archived = intake.new_year(args.year, PRIVATE)

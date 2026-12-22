@@ -8,7 +8,13 @@ import sys
 
 STEUER_ID = re.compile(r"(?<!\d)[1-9]\d{10}(?!\d)")  # a Steuer-ID never starts with 0
 IBAN_CANDIDATE = re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]){11,30}\b", re.I)
-NETWORK = re.compile(r"\b(curl|wget|scp|sftp|rsync|nc|ncat|ftp)\b")
+NETWORK = re.compile(r"\b(curl|wget|scp|sftp|rsync|nc|ncat|ftp|ssh|telnet|requests|urllib|httpx|aiohttp|"
+                     r"http\.client|socket|fetch|Invoke-WebRequest)\b")
+# "private" as a path argument: private, ./private, private/x, "private/x" (not "myprivate/" or "private_notes")
+PRIVATE_PATH = re.compile(r"""(?:^|[\s'"=])(?:\./)?private(?:/|(?=[\s'";|&)]|$))""")
+GIT_STAGE = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?(add|commit|stash|mv)\b")
+COMMIT_MSG = re.compile(r"""(?:-m|--message)(?:\s+|=)(?:"[^"]*"|'[^']*'|\S+)""")
+REDIRECT = re.compile(r"(?:>>?|\btee(?:\s+-a)?)\s*(['\"]?)([^\s'\";|&]+)\1")
 
 
 def _iban_ok(candidate):
@@ -32,6 +38,15 @@ def has_pii(text):
     return bool(text) and bool(STEUER_ID.search(text) or has_iban(text))
 
 
+def writes_only_to_private(cmd, proj):
+    """True when every redirect target of the command is under private/ and nothing goes to the network."""
+    targets = [m.group(2) for m in REDIRECT.finditer(cmd)]
+    if not targets or NETWORK.search(cmd):
+        return False
+    private = os.path.join(proj, "private") + os.sep
+    return all(os.path.abspath(os.path.join(proj, t)).startswith(private) for t in targets)
+
+
 def main():
     try:
         data = json.load(sys.stdin)
@@ -51,12 +66,14 @@ def main():
 
     if tool == "Bash":
         cmd = inp.get("command", "")
-        if re.search(r"\bgit\s+(add|commit|stash)\b", cmd) and "private/" in cmd:
+        touches_private = bool(PRIVATE_PATH.search(cmd))
+        if GIT_STAGE.search(cmd) and PRIVATE_PATH.search(COMMIT_MSG.sub(" ", cmd)):
             block("Blocked: never stage files from private/.")
-        if "private/" in cmd and NETWORK.search(cmd):
+        if touches_private and NETWORK.search(cmd):
             block("Blocked: private/ data must not be sent over the network.")
-        if has_pii(cmd) and "private/" not in cmd:
-            block("Blocked: command contains something that looks like a Steuer-ID or IBAN.")
+        if has_pii(cmd) and not writes_only_to_private(cmd, proj):
+            block("Blocked: command contains something that looks like a Steuer-ID or IBAN. "
+                  "It may only be written into a file under private/, with no network use.")
     sys.exit(0)
 
 

@@ -12,7 +12,8 @@ No Steuer-ID, Steuernummer, IBAN, names, addresses, real amounts or scans in cod
 
 ## Code
 - Calculations are deterministic and unit-tested. Add a test for every new calculator or figure.
-- Run `python -m unittest discover -s tests -t .` before opening a pull request. CI runs the same command.
+- Run `python -m unittest discover -s tests -t .` before opening a pull request. CI runs the same command plus `python -m taxhelper pii-scan`.
+- Enable the pre-commit hook: `git config core.hooksPath .githooks`.
 - Changes to `CLAUDE.md`, `.claude/settings.json` or `.claude/hooks/` are privacy guardrails: explain them in the pull request.
 
 ## Scope

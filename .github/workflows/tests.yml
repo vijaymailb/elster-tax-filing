@@ -13,3 +13,5 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Run tests
         run: python -m unittest discover -s tests -t .
+      - name: Personal-data scan of tracked files
+        run: python -m taxhelper pii-scan

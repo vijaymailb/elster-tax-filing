@@ -39,6 +39,7 @@ Needs Python 3.10+ (calculators alone run on 3.9). On Windows use `python` inste
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+git config core.hooksPath .githooks    # once: blocks committing private/ files, PDFs, Steuer-ID or IBAN
 export ANTHROPIC_API_KEY=...            # your own key
 # If the agent step says the Claude Code CLI is missing: npm install -g @anthropic-ai/claude-code
 
@@ -94,6 +95,7 @@ Supported documents: PDF (up to ~30 MB), JPG/PNG/WEBP/GIF (up to ~5 MB). Convert
 - Everything personal lives in `private/` (git-ignored: `private/*`, plus `*.pdf`, `*.xlsx`, `*.csv`, `.env`). Keep documents inside `private/`; image files outside it are not ignored.
 - Before your first commit, set your identity to your GitHub noreply address with your real numeric ID (GitHub settings, Emails): `git config user.email "<ID>+<username>@users.noreply.github.com"`. A wrong ID can credit commits to another account.
 - Run `git status` before every commit and make sure nothing from `private/` appears. Never include personal data in pull requests.
+- Enable the pre-commit hook once per clone: `git config core.hooksPath .githooks`. It runs `python -m taxhelper pii-scan --staged` and blocks files under `private/`, PDFs and spreadsheets, and any valid Steuer-ID or IBAN (public example IBANs are allowed). CI runs the same scan on every push.
 
 ### Limits
 - Not tax advice. You file yourself in ELSTER; the tool never submits anything.
@@ -127,6 +129,12 @@ MIT
 - `calc commute-days` office days from working days, Bundesland holidays and absences.
 - `crosscheck` finds conflicts between your typed answers and your documents (documents win).
 - Privacy: black out Steuer-ID, IBAN, name and address before sharing any screenshot; typed amounts are enough.
+
+## One-step estimate and ELSTER sheet
+- `python -m taxhelper read-pdf --year Y [--write-documents]` reads the Lohnsteuerbescheinigung printout and shop invoices on your computer (needs `pdfplumber`); nothing is uploaded. Scans without text still need `extract`.
+- Fill `private/inputs.md` (template `templates/inputs.template.md`) with your days, km, equipment and filing costs, then `python -m taxhelper summary --year Y` writes `private/Y-summary.md`: all calculators, refund range, sensitivity and open items.
+- `python -m taxhelper elster-sheet --year Y` writes `private/Y-elster-sheet.md`, a checklist of what to type into which ELSTER form.
+- `python -m taxhelper figures-check` reports missing figures for this or last year; a scheduled GitHub workflow runs it every January.
 
 ## Scenario tools
 - `calc vorsorge` deductible pension, health and care contributions from the Lohnsteuerbescheinigung (values from `private/documents.md`).

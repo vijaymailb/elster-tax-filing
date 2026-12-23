@@ -1,0 +1,4 @@
+#!/bin/sh
+# Blocks commits of private/ files, PDFs/spreadsheets and anything that looks like a real Steuer-ID or IBAN.
+# Enable once per clone:  git config core.hooksPath .githooks
+exec python3 -m taxhelper pii-scan --staged

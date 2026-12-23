@@ -52,6 +52,9 @@ The master list of questions is `templates/my-tax-data.template.md` (sections A 
 ## Screenshots and photos
 - Before sharing an image or screenshot in chat, black out the Steuer-ID, Steuernummer, IBAN, full name and address. Type only the amounts. Files with personal data belong in `private/`.
 
+## Whole sections
+- When the user says a whole section does not apply (no medical costs, no household services, no relatives supported), record it with `python -m taxhelper intake-set --section H --all --value "none (user: whole section)"`. Only unanswered lines are filled. Section A (scope) is always asked one question at a time.
+
 ## Helpers
 - Office days: `python -m taxhelper calc commute-days --year Y --state XX --vacation N --sick N --homeoffice N`. For people mostly at home who know their office days, use `--office N` instead; it returns home-office days and the flat rate. The user confirms the real numbers.
 - Commute: `calc commute --docs-file private/documents.md` subtracts the tax-free Jobticket shown on the certificate.

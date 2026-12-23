@@ -410,7 +410,8 @@ def estimate(year, gross_wages, joint=False, wage_earners=1, certain_werbungskos
     """
     out = {}
     for name, wk in (("certain_only", certain_werbungskosten),
-                     ("with_borderline", certain_werbungskosten + borderline_werbungskosten)):
+                     ("with_borderline", certain_werbungskosten + borderline_werbungskosten),
+                     ("_plus_100", certain_werbungskosten + borderline_werbungskosten + 100)):
         z = zve(year, gross_wages, werbungskosten=wk, wage_earners=wage_earners, joint=joint,
                 sonderausgaben=sonderausgaben, vorsorge_deductible=vorsorge_deductible, other_deductions=other_deductions,
                 children=children, kindergeld_months=kindergeld_months, tax_free_wages=tax_free_wages)
@@ -423,6 +424,9 @@ def estimate(year, gross_wages, joint=False, wage_earners=1, certain_werbungskos
         for w in z["warnings"] + r["warnings"]:
             if w not in warnings:
                 warnings.append(w)
+    plus = out.pop("_plus_100")
+    # marginal effect of 100 EUR more deductions (only where itemised costs exceed the Pauschbetrag)
+    out["refund_per_100_eur"] = _r(plus["refund"] - out["with_borderline"]["refund"])
     if kap_interest:
         k = kap(year, kap_interest, withheld_tax=kap_withheld, joint=joint, allowance_used=kap_allowance_used,
                 church_rate=church_rate)

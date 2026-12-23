@@ -1,0 +1,17 @@
+name: figures-reminder
+# Fails (and GitHub emails the repo owner) when key figures or deadlines for this or last year are missing.
+on:
+  schedule:
+    - cron: "17 6 10 1 *"   # 10 January, 06:17 UTC
+    - cron: "17 6 1 3 *"    # 1 March, second reminder
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check figure coverage
+        run: python -m taxhelper figures-check

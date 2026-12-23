@@ -111,6 +111,41 @@ def set_answer(path, match, value, section=None):
     return label
 
 
+BULK_REFUSED = ("A.",)  # scope questions are always answered one by one
+
+
+def set_section(path, section, value):
+    """Answer every UNANSWERED question of one section with `value` (for example 'none' when the user said the whole
+    section does not apply). Answered lines are kept. Section A (scope) is refused. Returns the labels set."""
+    path = Path(path)
+    if not path.is_file():
+        raise ValueError(f"{path} not found.")
+    if not value.strip():
+        raise ValueError("A value is needed, for example 'none (user: whole section does not apply)'.")
+    lines = path.read_text(encoding="utf-8").split("\n")
+    sec, hits, sections = "(start)", [], set()
+    for i, line in enumerate(lines):
+        if line.startswith("## "):
+            sec = line[3:].strip()
+            continue
+        if not sec.lower().startswith(section.lower()):
+            continue
+        sections.add(sec)
+        m = FIELD.match(line)
+        if m and not m.group("value").strip():
+            hits.append((i, m.group("label").strip()))
+    if not sections:
+        raise ValueError(f"No section starts with '{section}'.")
+    if len(sections) > 1:
+        raise ValueError("More than one section matches: " + "; ".join(sorted(sections)))
+    if next(iter(sections)).startswith(BULK_REFUSED):
+        raise ValueError("Scope questions (section A) must be answered one by one.")
+    for i, label in hits:
+        lines[i] = f"- {label}: {value}"
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return [l for _, l in hits]
+
+
 def sync(path, template=TEMPLATE):
     """Insert template questions missing from the file (blank answers), keeping order. Returns the labels added."""
     path = Path(path)

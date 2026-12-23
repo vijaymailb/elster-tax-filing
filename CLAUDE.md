@@ -20,7 +20,7 @@ English explanations. Keep German form and field terms (e.g. "Anlage N", "Werbun
 7. End every substantive answer with the open items the user must verify or provide.
 
 ## Intake rule (overrides any shorter question list in subagents or skills)
-Run the intake from `knowledge/intake-questions.md` using every question of `templates/my-tax-data.template.md` (sections A to L), in order, at most 4 questions per message, recording each answer in `private/my-tax-data.md`. Never skip a question: record `n/a`, `none` or `unknown`. The follow-up triggers there (spouse, benefits, supported relatives, foreign income) are mandatory. Do not leave the intake until `python -m taxhelper intake-check` reports nothing unanswered, and read back a summary for confirmation first.
+Run the intake from `knowledge/intake-questions.md` using every question of `templates/my-tax-data.template.md` (sections A to L), in order, at most 4 questions per message, recording each answer in `private/my-tax-data.md`. Never skip a question: record `n/a`, `none` or `unknown`. When the user explicitly says a whole section does not apply (for example "no medical costs at all"), record it in one step with `python -m taxhelper intake-set --section X --all --value "none (user: whole section)"`; this is never allowed for section A (scope). The follow-up triggers there (spouse, benefits, supported relatives, foreign income) are mandatory. Do not leave the intake until `python -m taxhelper intake-check` reports nothing unanswered, and read back a summary for confirmation first.
 
 ## Workflow
 Skills in `.claude/skills/`, in order: `start-tax-year` -> `extract-documents` (optional) -> `check-documents` -> `find-deductions` (+ `calculate`) -> `elster-walkthrough` -> `final-review`. `run-pipeline` automates the middle steps; `update-figures` refreshes the data yearly.
@@ -29,12 +29,13 @@ Subagents in `.claude/agents/`: `tax-intake`, `deduction-finder`, `return-review
 ## Tools (deterministic, preferred over your own arithmetic)
 - The full list of calculators and their arguments is in `.claude/skills/calculate/SKILL.md` (`python -m taxhelper calc -h`). Always relay their `warnings`.
 - `calc tax` and `calc splitting` approximate tariff income tax only (no Soli or Kirchensteuer). `calc refund` and `calc estimate` add Soli and church tax and give a refund or additional payment; present them as estimates or ranges, never as the amount the Finanzamt will pay.
-- `python -m taxhelper crosscheck` (conflicts in `private/my-tax-data.md` and against `private/documents.md`), `deadline`, `intake-check`, `intake-set`, `intake-sync`, `new-year`, `aggregate`.
+- `python -m taxhelper summary --year Y` runs every calculator from `private/inputs.md`, `private/documents.md` and `private/my-tax-data.md` and writes `private/Y-summary.md`; prefer it over chaining calculators by hand. `elster-sheet` writes the ELSTER checklist. `read-pdf` reads text PDFs locally (nothing is uploaded) and can fill empty lines of `documents.md`.
+- `python -m taxhelper crosscheck` (conflicts in `private/my-tax-data.md` and against `private/documents.md`), `deadline`, `intake-check`, `intake-set`, `intake-sync`, `new-year`, `aggregate`, `pii-scan`, `figures-check`.
 - Extraction (`extract`, `run`) sends files to the Anthropic API and is run by the user after confirming; never run it yourself.
 - Figures live in `data/key_figures.json` (machine) and `knowledge/key-figures.md` (human); deadlines in `data/deadlines.json`. Keep them in sync.
 
 ## Data
-- Templates: `templates/my-tax-data.template.md` (to `private/my-tax-data.md`), `templates/documents.template.md` (to `private/documents.md`, certificate values entered once)
+- Templates: `templates/my-tax-data.template.md` (to `private/my-tax-data.md`), `templates/documents.template.md` (to `private/documents.md`, certificate values entered once), `templates/inputs.template.md` (to `private/inputs.md`, stated facts for `summary`)
 - Knowledge: `knowledge/` (intake protocol, checklists, deductions, ELSTER form map, figures)
 
 ## Disclaimer to show once per session

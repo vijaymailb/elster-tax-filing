@@ -10,6 +10,13 @@ from .extract import extract_inbox, format_report
 from .pipeline import _require_api_key
 
 
+def _rel(path):
+    try:
+        return str(Path(path).resolve().relative_to(Path.cwd().resolve()))
+    except ValueError:
+        return str(path)
+
+
 def _parse_item(spec):
     """name=SSD,gross=150,date=2026-04-01,share=1[,digital][,life=13][,vat=0.07]"""
     item = {}
@@ -161,7 +168,9 @@ def main(argv=None):
     isn = sub.add_parser("intake-sync", help="add template questions that are missing from private/my-tax-data.md")
     isn.add_argument("--file", default=str(PRIVATE / "my-tax-data.md"))
     ist = sub.add_parser("intake-set", help="record one answer in private/my-tax-data.md")
-    ist.add_argument("--match", required=True, help="text of the question (unique part)")
+    ist.add_argument("--match", help="text of the question (unique part)")
+    ist.add_argument("--all", action="store_true",
+                     help="answer every unanswered question of --section with --value (not for section A)")
     ist.add_argument("--value", required=True)
     ist.add_argument("--section", help="section letter or title start, to disambiguate")
     ist.add_argument("--file", default=str(PRIVATE / "my-tax-data.md"))
@@ -171,6 +180,26 @@ def main(argv=None):
     cc.add_argument("--docs-file", default=str(PRIVATE / "documents.md"), help="values from documents (used if it exists)")
     for k in ("steuerklasse", "gross", "lohnsteuer", "soli", "kirchensteuer"):
         cc.add_argument(f"--doc-{k}", type=float, help=f"{k} as shown on the document")
+
+    sm = sub.add_parser("summary", help="run every calculator from private/inputs.md, documents.md and my-tax-data.md; "
+                                         "writes private/YEAR-summary.md")
+    sm.add_argument("--year", type=int, required=True)
+    sm.add_argument("--private-dir", default=str(PRIVATE))
+    sm.add_argument("--json", action="store_true", help="print the full result as JSON")
+    es = sub.add_parser("elster-sheet", help="write private/YEAR-elster-sheet.md: what to enter in which ELSTER form")
+    es.add_argument("--year", type=int, required=True)
+    es.add_argument("--private-dir", default=str(PRIVATE))
+
+    rp = sub.add_parser("read-pdf", help="read text PDFs (certificate, invoices) locally; nothing is uploaded")
+    rp.add_argument("--year", type=int, required=True)
+    rp.add_argument("--dir", action="append", help="folder with PDFs (default: private/ and private/inbox/)")
+    rp.add_argument("--write-documents", action="store_true",
+                    help="fill EMPTY lines of private/documents.md from the certificate (never overwrites)")
+
+    ps = sub.add_parser("pii-scan", help="check files git would publish for personal data (used by the pre-commit hook and CI)")
+    ps.add_argument("--staged", action="store_true", help="scan staged files only (pre-commit)")
+    fc = sub.add_parser("figures-check", help="warn when key figures for the current or last tax year are missing")
+    fc.add_argument("--today", help="YYYY-MM-DD (default: today)")
 
     ic = sub.add_parser("intake-check", help="list unanswered questions in private/my-tax-data.md")
     ic.add_argument("--file", default=str(PRIVATE / "my-tax-data.md"))
@@ -274,6 +303,11 @@ def main(argv=None):
         elif args.cmd == "new-year":
             from . import intake
             archived = intake.new_year(args.year, PRIVATE, carry=args.carry)
+            from . import figures
+            known = figures.coverage(__import__("datetime").date(args.year, 6, 1))["figure_years"]
+            if args.year not in known:
+                print(f"Warning: no key figures for {args.year} yet (known: {', '.join(map(str, known))}). "
+                      "Run the update-figures skill before estimating.")
             print(f"Started private/my-tax-data.md for {args.year}." + (f" Previous file archived as {Path(archived).name}." if archived else ""))
         elif args.cmd == "intake-sync":
             from . import intake
@@ -281,8 +315,17 @@ def main(argv=None):
             print(f"Added {len(added)} missing question(s)." + "".join(f"\n  - {a}" for a in added))
         elif args.cmd == "intake-set":
             from . import intake
-            label = intake.set_answer(args.file, args.match, args.value, section=args.section)
-            print(f"Recorded: {label}: {args.value}")
+            if args.all:
+                if not args.section or args.match:
+                    raise ValueError("--all needs --section and no --match.")
+                labels = intake.set_section(args.file, args.section, args.value)
+                print(f"Recorded '{args.value}' for {len(labels)} question(s) in section {args.section}:"
+                      + "".join(f"\n  - {l}" for l in labels))
+            else:
+                if not args.match:
+                    raise ValueError("--match is required (or use --section X --all).")
+                label = intake.set_answer(args.file, args.match, args.value, section=args.section)
+                print(f"Recorded: {label}: {args.value}")
         elif args.cmd == "crosscheck":
             from . import consistency, docs as docmod
             path = Path(args.file)
@@ -295,6 +338,55 @@ def main(argv=None):
             findings = consistency.check(path.read_text(encoding="utf-8"), filedocs)
             print(consistency.format_report(findings))
             return 1 if any(l == "CONFLICT" for l, _ in findings) else 0
+        elif args.cmd == "summary":
+            from . import summary
+            s, path = summary.write(args.year, args.private_dir)
+            if args.json:
+                print(json.dumps(s, indent=2, default=str))
+            else:
+                print(f"Wrote {_rel(path)}. Total estimate: {s['total_range'][0]:,.2f} to {s['total_range'][1]:,.2f} EUR "
+                      f"(positive = refund). Open items: {len(s['open_items'])}.")
+        elif args.cmd == "elster-sheet":
+            from . import elster_sheet
+            path = elster_sheet.write(args.year, args.private_dir)
+            print(f"Wrote {_rel(path)}. Tick each line off in ELSTER; trust ELSTER's own labels if they differ.")
+        elif args.cmd == "read-pdf":
+            from . import local_extract
+            dirs = [Path(d) for d in (args.dir or [PRIVATE, PRIVATE / "inbox"])]
+            pdfs = sorted({p for d in dirs if d.is_dir() for p in d.glob("*.pdf")})
+            r = local_extract.scan(pdfs)
+            out_path = PRIVATE / "local-extracted.md"
+            out_path.write_text(local_extract.to_markdown(r, args.year), encoding="utf-8")
+            print(f"Read {len(pdfs)} PDF(s) locally: {len(r['certificates'])} certificate(s), {len(r['invoices'])} "
+                  f"invoice(s), {len(r['skipped'])} skipped. Wrote {_rel(out_path)}.")
+            if args.write_documents:
+                certs = [c for c in r["certificates"] if c.get("tax_year") in (None, args.year)]
+                if len(certs) != 1:
+                    raise ValueError(f"Found {len(certs)} certificate(s) for {args.year}; --write-documents needs "
+                                     "exactly one (fill documents.md by hand for several employers).")
+                filled, conflicts = local_extract.fill_documents(PRIVATE / "documents.md", certs[0], args.year)
+                print("Filled in documents.md: " + (", ".join(filled) or "nothing (all lines already set)"))
+                for c in conflicts:
+                    print(f"CONFLICT (not changed): {c}")
+                if conflicts:
+                    return 1
+        elif args.cmd == "pii-scan":
+            from . import pii
+            findings = pii.scan(staged=args.staged)
+            for name, f in findings:
+                print(f"BLOCKED {name}: {f}")
+            if findings:
+                print("Personal data must not be committed. Unstage the file (git restore --staged FILE) or remove "
+                      "the value. Example IBANs DE89370400440532013000 and GB82WEST12345698765432 are allowed.")
+                return 1
+            print("pii-scan: no personal data found in " + ("staged" if args.staged else "tracked") + " files.")
+        elif args.cmd == "figures-check":
+            from . import figures
+            from datetime import date
+            today = date.fromisoformat(args.today) if args.today else date.today()
+            r = figures.coverage(today)
+            print(r["message"])
+            return r["exit_code"]
         elif args.cmd == "intake-check":
             from . import intake
             report = intake.check(args.file)

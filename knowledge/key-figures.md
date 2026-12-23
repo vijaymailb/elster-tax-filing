@@ -12,6 +12,7 @@ Status: partly read from statute texts (marked verified in `data/key_figures.jso
 | Sonderausgaben-Pauschbetrag | 36 EUR | 36 EUR | 36 EUR | 36 EUR | 72 EUR joint. Verified (§ 10c EStG) |
 | Home office flat rate | 6 EUR/day, max 1,260 EUR (210 days) | same | same | same | Reported. Conditions apply. (Before 2023: 5 EUR, 120 days) |
 | Commuting allowance (Entfernungspauschale) | 0.30 EUR/km first 20 km, 0.38 from km 21 | same | same | 0.38 EUR/km from km 1 | 0.30 for the first 20 km is reported. 0.38 from km 21 for 2023/2024 is from memory (not found in the sources checked); 2026 rule (0.38 EUR from km 1) verified in the current § 9 EStG text. Verify 2023 to 2025 |
+| Tax filing costs fully as Werbungskosten (simplification) | up to 100 EUR per year | same | same | same | Reported (BMF letter of 21.12.2007 on Steuerberatungskosten); above that only the work-related part counts. Counted in the year paid |
 | Work equipment immediate write-off | up to 800 EUR net per item | same | same | same | Verified (§ 6 Abs. 2 EStG, applies via § 9) |
 | Commute cap without own car | 4,500 EUR per year | same | same | same | Verified (§ 9 Abs. 1 Nr. 4 EStG; higher if own car is used) |
 | Household services / craftsman tax reduction | 20% of labour cost; max 4,000 EUR (services), 1,200 EUR (craftsman) | same | same | same | Verified (§ 35a EStG). Labour cost only, bank transfer required |

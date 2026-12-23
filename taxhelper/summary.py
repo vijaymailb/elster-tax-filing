@@ -6,15 +6,15 @@ import re
 from pathlib import Path
 
 from . import calc, consistency, deadlines, docs as docmod, intake, workdays
+from .figures import Figures
 
 LINE = re.compile(r"^\s*[-*]\s*(?P<k>[a-z_]+)\s*:\s*(?P<v>.*)$")
 NUMERIC = ("tax_year", "earners", "spouse_gross", "spouse_lohnsteuer", "children", "kindergeld_months", "church_rate",
            "office_days", "vacation_days", "sick_days", "home_office_days", "km_one_way", "filing_costs",
            "account_fees", "other_werbungskosten", "borderline_werbungskosten", "sonderausgaben", "kap_interest",
            "kap_withheld", "kap_allowance_used")
-FLAGS = ("joint", "uses_car")
+FLAGS = ("joint", "uses_car", "private_kv")
 TEXT = ("bundesland",)
-FILING_COSTS_SIMPLIFIED = 100  # BMF 21.12.2007: up to 100 EUR may be put fully under Werbungskosten (reported)
 
 
 def _value(raw):
@@ -114,10 +114,14 @@ def compute(year, private_dir):
         wk["homeoffice"] = h
         warn(h["warnings"])
     filing = inp.get("filing_costs", 0.0)
-    filing_counted = min(filing, FILING_COSTS_SIMPLIFIED)
-    if filing > FILING_COSTS_SIMPLIFIED:
-        warn([f"Filing costs above {FILING_COSTS_SIMPLIFIED} EUR: only the part for the work-related forms counts; "
-              f"{FILING_COSTS_SIMPLIFIED} EUR counted, the rest needs a split by the adviser's invoice."])
+    fig = Figures(year)
+    limit = fig.get("steuerberatung_simplified_limit")
+    filing_counted = min(filing, limit)
+    if filing:
+        warn(fig.warnings())
+    if filing > limit:
+        warn([f"Filing costs above {limit} EUR: only the part for the work-related forms counts; "
+              f"{limit} EUR counted, the rest needs a split by the adviser's invoice."])
     eq = calc.equipment(year, [_parse_item(s) for s in inp["items"]]) if inp["items"] else None
     if eq:
         warn(eq["warnings"])
@@ -131,7 +135,7 @@ def compute(year, private_dir):
 
     # --- Vorsorge ---
     vkeys = ("rv_employee", "rv_employer", "kv_total", "kv_employer", "pv_total", "pv_employer", "alv")
-    v = calc.vorsorge(year, employer_subsidy_persons=2 if joint else 1,
+    v = calc.vorsorge(year, employer_subsidy_persons=2 if joint else 1, statutory_kv=not inp.get("private_kv", False),
                       **{k: dv.get(k, 0.0) for k in vkeys})
     warn(v["warnings"])
     if joint and inp.get("spouse_gross"):

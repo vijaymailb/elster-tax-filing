@@ -13,6 +13,7 @@ apply. Never guess a value: an empty line is better than an invented one. No Ste
 - children: (number of children with Kindergeld or Kinderfreibetrag)
 - kindergeld_months: (months per child, 0 to 12)
 - church_rate: (0, 0.08 in Bayern and Baden-Wuerttemberg, 0.09 elsewhere)
+- private_kv: (yes if you have private health insurance; empty or no for statutory)
 
 ## Days and commute
 - bundesland: (state for public holidays, e.g. BY)

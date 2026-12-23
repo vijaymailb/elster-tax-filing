@@ -17,8 +17,10 @@ AGENT_PROMPT = """Tax year {year}. Work only with files in private/.
 2. Run `python -m taxhelper intake-check` and note every unanswered or unknown question as an open item.
 3. Use the deduction-finder subagent to list plausible deductions. It calls `python -m taxhelper calc ...`
    (commute, homeoffice, compare, household, unterhalt, vorsorge, zve, kap, estimate, refund, splitting).
-4. Use the return-reviewer subagent for an independent check (it runs crosscheck and deadline).
-5. Write private/report.md with: summary of figures, deductions by ELSTER Anlage, calculator outputs and
+4. If private/inputs.md exists, run `python -m taxhelper summary --year {year}` and use private/{year}-summary.md
+   as the estimate (never your own arithmetic).
+5. Use the return-reviewer subagent for an independent check (it runs crosscheck and deadline).
+6. Write private/report.md with: summary of figures, deductions by ELSTER Anlage, calculator outputs and
    their warnings, issues ranked by risk, open items for the user. Do not invent numbers. Do not claim to file anything."""
 
 
@@ -30,7 +32,7 @@ async def _run_agent(year):
         # "Task" and "Agent" are both listed because the subagent tool name differs between versions.
         allowed_tools=["Read", "Write(./private/**)", "Glob", "Grep", "Task", "Agent"]
                       + [f"Bash({py} -m taxhelper {c}:*)" for py in ("python", "python3")
-                         for c in ("calc", "intake-check", "crosscheck", "deadline")],
+                         for c in ("calc", "intake-check", "crosscheck", "deadline", "summary")],
         permission_mode="default",
         max_turns=60,
     )

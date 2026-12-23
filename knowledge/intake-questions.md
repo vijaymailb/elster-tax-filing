@@ -71,6 +71,7 @@ The master list of questions is `templates/my-tax-data.template.md` (sections A 
 - Spouses: the Steuerklasse pair must fit (3 with 5, 4 with 4); a non-working spouse may have no class.
 - After the Lohnsteuerbescheinigung values are in, put them into `private/documents.md`, then run `crosscheck` and `calc vorsorge --docs-file private/documents.md`.
 
-## New tools for these cases
-`calc vorsorge`, `calc kap`, `calc estimate` (range with certain versus borderline deductions), `deadline`, `new-year`, `intake-set`, `intake-sync`.
+## Tools for these cases
+`calc vorsorge`, `calc kap`, `calc equipment`, `calc estimate` (range with certain versus borderline deductions), `deadline`, `new-year`, `intake-set` (one answer, or `--section X --all` for a whole section the user excluded), `intake-sync`, `read-pdf`, `summary`, `elster-sheet`.
 When the template changes, run `python -m taxhelper intake-sync` to add the new questions to an existing file; answer them, then run `intake-check`.
+Facts for the estimate (office, vacation and sick days, km, equipment with work share, filing costs, interest) go into `private/inputs.md` (template `templates/inputs.template.md`) exactly as the user stated them; `summary` turns them into the estimate.

@@ -1,6 +1,7 @@
 {
   "_note": "status: 'verified' = official publication read directly, 'reported' = found in consumer guides on 2026-12-09, 'unverified' = from memory or assumed, check before use. Confirm everything against ELSTER/BMF/EStG. Tariff values and Grundfreibetrag for 2023-2026 were read from the statute text on 2026-12-13. The 2024 Grundfreibetrag is 11,784 EUR (raised retroactively by the Gesetz zur steuerlichen Freistellung des Existenzminimums 2024), not 11,604.",
   "_sources": [
+    "BMF letter of 21.12.2007 on Steuerberatungskosten: tax filing costs up to 100 EUR a year may be put fully under Werbungskosten (reported)",
     "https://www.zdfheute.de/ratgeber/steuererklaerung-2025-frist-elster-tipps-100.html",
     "https://www.steuertipps.de/finanzamt-formalitaeten/pauschbetraege-freibetraege-und-hoechstbetraege-fuer-die-steuererklaerung",
     "https://wundertax.de/ratgeber-steuern/steueraenderungen-2026/",
@@ -56,6 +57,10 @@
       "gwg_limit_net": {
         "value": 800,
         "status": "verified"
+      },
+      "steuerberatung_simplified_limit": {
+        "value": 100,
+        "status": "reported"
       },
       "household_rate": {
         "value": 0.2,
@@ -215,6 +220,10 @@
         "value": 800,
         "status": "verified"
       },
+      "steuerberatung_simplified_limit": {
+        "value": 100,
+        "status": "reported"
+      },
       "household_rate": {
         "value": 0.2,
         "status": "verified"
@@ -373,6 +382,10 @@
         "value": 800,
         "status": "verified"
       },
+      "steuerberatung_simplified_limit": {
+        "value": 100,
+        "status": "reported"
+      },
       "household_rate": {
         "value": 0.2,
         "status": "verified"
@@ -530,6 +543,10 @@
       "gwg_limit_net": {
         "value": 800,
         "status": "verified"
+      },
+      "steuerberatung_simplified_limit": {
+        "value": 100,
+        "status": "reported"
       },
       "household_rate": {
         "value": 0.2,

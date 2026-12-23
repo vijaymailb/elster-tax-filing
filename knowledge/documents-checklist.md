@@ -9,7 +9,10 @@ If applicable
 - Riester / Rürup / bAV statements
 - Donation receipts (Zuwendungsbestätigung)
 - Church tax payments (on the Lohnsteuerbescheinigung)
-- Invoices for work equipment, training, job application costs, union fees
+- Invoices for work equipment, training, job application costs, union fees (with a note on the work use of each item)
+- Invoice for tax software, a Lohnsteuerhilfeverein or a Steuerberater paid in the tax year
+- Bank's Steuerbescheinigung for interest or dividends (Anlage KAP), including the Freistellungsauftrag used
+- Proof of office days (calendar, badge log) and home-office days
 - Commute facts: working days, distance, public transport tickets if costs exceed the flat rate
 - Craftsman and household service invoices plus proof of bank transfer
 - Joint filing: marriage date, spouse's residence history, spouse's income documents if any (Arbeitslosengeld, Elterngeld, Kurzarbeitergeld, mini-job, interest), Steuerklasse of both
@@ -17,3 +20,5 @@ If applicable
 - Childcare invoices, school fees, Kindergeld notices
 - Unemployment, parental or sickness benefit notices (Progressionsvorbehalt)
 - Previous tax assessment (Steuerbescheid) for reference
+
+Text PDFs (the certificate printout, online-shop invoices) can be read locally with `python -m taxhelper read-pdf --year Y`; nothing is uploaded.

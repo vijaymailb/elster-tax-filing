@@ -3,9 +3,9 @@
 Always check figures in key-figures.md. Keep proof for 1 year after receiving the Steuerbescheid at minimum; the Finanzamt can ask for it.
 
 ## Werbungskosten (Anlage N)
-- Entfernungspauschale: only for actual working days at the first workplace; distance is the shortest road connection, one way.
+- Entfernungspauschale: only for actual working days at the first workplace; distance is the shortest road connection, one way. Tax-free employer benefits (Jobticket, travel allowance on the certificate) reduce it; `calc commute --docs-file` subtracts them.
 - Home office flat rate: per day worked from home; conditions around having another workplace apply. Verify current rules.
-- Arbeitsmittel: laptop, desk, tools used for work. Mixed private/work use needs a reasonable work share. Items up to the net limit in key-figures.md are expensed immediately.
+- Arbeitsmittel: laptop, desk, tools used for work. Mixed private/work use needs a work share the user states (never guessed); 10% or less work use is not deductible. Items up to the net limit in key-figures.md are expensed immediately, computer hardware and software as digital assets in the purchase year (BMF letter of 22.02.2022, reported), others over their useful life. Household goods (laundry, kitchen, heaters) are not work equipment. Use `calc equipment`.
 - Fortbildung, Bewerbungskosten, Gewerkschaftsbeiträge, doppelte Haushaltsführung (complex, flag).
 - The Arbeitnehmer-Pauschbetrag is applied automatically; only itemise if total exceeds it.
 - Tax filing costs (tax software, Lohnsteuerhilfeverein fee, Steuerberater, tax books): only the part for the work-related forms counts as Werbungskosten; the part for the private forms is not deductible. Simplification (BMF letter of 21.12.2007, status reported): up to 100 EUR a year in total may be put fully under Werbungskosten. They count in the year they are paid, so software bought in 2027 for the 2026 return goes into the 2027 return. ELSTER itself is free. Proof: invoice and payment.

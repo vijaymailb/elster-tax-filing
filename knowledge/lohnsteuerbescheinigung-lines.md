@@ -21,10 +21,13 @@ Rules for the agent
 - If a letter code or label is not on this list, say it is unknown and list it as an open item for the employer or adviser.
 - Typed answers that contradict the printed figures are resolved in favour of the document. Run `python -m taxhelper crosscheck` with the `--doc-*` options.
 
-Health and care insurance lines: on the electronic certificate the employee line for statutory health or care insurance usually holds
-the TOTAL contribution including the employer share (check: it is about twice the employer subsidy line). `calc vorsorge`
-therefore asks for the total and the employer subsidy separately. If your line is only about as large as the subsidy, it holds
-the employee share only; tell the tool so by entering the total (employee plus subsidy). Status: unverified reading, check with ELSTER.
+Health and care insurance lines: read the "Arbeitnehmerbeiträge zur gesetzlichen Kranken- / sozialen Pflegeversicherung"
+line into `kv_total` / `pv_total`. If you are voluntarily insured, the certificate also shows tax-free employer subsidies
+("Steuerfreie Arbeitgeberzuschüsse") and the employee line already holds the total contribution: enter the subsidies as
+`kv_employer` / `pv_employer`. If you are compulsorily insured, there is no subsidy line and the employee line is your own
+share: leave `kv_employer` / `pv_employer` empty. `calc vorsorge` gives the right result in both cases. Never infer the
+insurance type; read which lines are filled. Status: unverified reading, ELSTER decides.
 
-Put the values once into `private/documents.md` (template: `templates/documents.template.md`). `crosscheck` and `calc vorsorge --docs-file`
-read it.
+Put the values once into `private/documents.md` (template: `templates/documents.template.md`), starting with `tax_year`, or let
+`python -m taxhelper read-pdf --year Y --write-documents` fill the empty lines from the certificate printout (matched by label,
+never overwriting). `crosscheck`, `calc vorsorge --docs-file`, `calc commute --docs-file` and `summary` read it.

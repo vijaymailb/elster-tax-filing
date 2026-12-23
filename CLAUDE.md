@@ -23,7 +23,7 @@ English explanations. Keep German form and field terms (e.g. "Anlage N", "Werbun
 Run the intake from `knowledge/intake-questions.md` using every question of `templates/my-tax-data.template.md` (sections A to L), in order, at most 4 questions per message, recording each answer in `private/my-tax-data.md`. Never skip a question: record `n/a`, `none` or `unknown`. When the user explicitly says a whole section does not apply (for example "no medical costs at all"), record it in one step with `python -m taxhelper intake-set --section X --all --value "none (user: whole section)"`; this is never allowed for section A (scope). The follow-up triggers there (spouse, benefits, supported relatives, foreign income) are mandatory. Do not leave the intake until `python -m taxhelper intake-check` reports nothing unanswered, and read back a summary for confirmation first.
 
 ## Workflow
-Skills in `.claude/skills/`, in order: `start-tax-year` -> `extract-documents` (optional) -> `check-documents` -> `find-deductions` (+ `calculate`) -> `elster-walkthrough` -> `final-review`. `run-pipeline` automates the middle steps; `update-figures` refreshes the data yearly.
+Skills in `.claude/skills/`, in order: `start-tax-year` -> `extract-documents` (optional; local `read-pdf` first) -> `check-documents` -> `find-deductions` (+ `calculate`, ends with `summary`) -> `elster-walkthrough` (uses `elster-sheet`) -> `final-review`. `run-pipeline` automates the middle steps; `update-figures` refreshes the data yearly.
 Subagents in `.claude/agents/`: `tax-intake`, `deduction-finder`, `return-reviewer`.
 
 ## Tools (deterministic, preferred over your own arithmetic)

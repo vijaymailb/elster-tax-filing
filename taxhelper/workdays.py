@@ -74,7 +74,7 @@ def holidays(year, state):
 
 
 def commute_days(year, state, vacation_days=0, sick_days=0, home_office_days=0, other_absent_days=0,
-                 weekdays=(0, 1, 2, 3, 4)):
+                 weekdays=(0, 1, 2, 3, 4), office_days=None):
     """Estimate office days. weekdays: Monday=0 ... Sunday=6 that you normally work (default Monday to Friday).
 
     vacation_days, sick_days, other_absent_days: counted in working days that are NOT public holidays.
@@ -101,8 +101,22 @@ def commute_days(year, state, vacation_days=0, sick_days=0, home_office_days=0, 
                 "(trips with a separate Reisekosten claim)."]
     if result < 0:
         warnings.append("Absences exceed working days; check vacation_days and sick_days.")
-    return {"year": year, "state": state_code(state), "scheduled_weekdays": total,
-            "public_holidays_on_workdays": len(on_work),
-            "holidays": {k.isoformat(): v for k, v in sorted(on_work.items())},
-            "working_days_after_holidays": base, "commute_days_estimate": max(result, 0),
-            "warnings": warnings}
+    out = {"year": year, "state": state_code(state), "scheduled_weekdays": total,
+           "public_holidays_on_workdays": len(on_work),
+           "holidays": {k.isoformat(): v for k, v in sorted(on_work.items())},
+           "working_days_after_holidays": base, "commute_days_estimate": max(result, 0),
+           "warnings": warnings}
+    if office_days is not None:
+        if office_days < 0:
+            raise ValueError("office_days must be >= 0")
+        if home_office_days:
+            raise ValueError("Give either office_days or home_office_days, not both.")
+        home = base - vacation_days - sick_days - other_absent_days - office_days
+        out.pop("commute_days_estimate")
+        out["office_days"] = office_days
+        out["home_office_days_estimate"] = max(home, 0)
+        if home < 0:
+            warnings.append("Office days plus absences exceed working days; check the numbers.")
+        warnings.append("Home-office days count only for days you worked mainly at home and did not go to the office "
+                        "(unless no other workplace was available that day).")
+    return out

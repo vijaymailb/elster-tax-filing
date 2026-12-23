@@ -8,6 +8,8 @@ Always check figures in key-figures.md. Keep proof for 1 year after receiving th
 - Arbeitsmittel: laptop, desk, tools used for work. Mixed private/work use needs a reasonable work share. Items up to the net limit in key-figures.md are expensed immediately.
 - Fortbildung, Bewerbungskosten, Gewerkschaftsbeiträge, doppelte Haushaltsführung (complex, flag).
 - The Arbeitnehmer-Pauschbetrag is applied automatically; only itemise if total exceeds it.
+- Tax filing costs (tax software, Lohnsteuerhilfeverein fee, Steuerberater, tax books): only the part for the work-related forms counts as Werbungskosten; the part for the private forms is not deductible. Simplification (BMF letter of 21.12.2007, status reported): up to 100 EUR a year in total may be put fully under Werbungskosten. They count in the year they are paid, so software bought in 2027 for the 2026 return goes into the 2027 return. ELSTER itself is free. Proof: invoice and payment.
+- Account fees (Kontoführungsgebühren): tax offices commonly accept 16 EUR a year without proof as work-related (administrative practice, not law; status reported); higher amounts need proof of the work share. A borderline item.
 
 ## Sonderausgaben
 - Kirchensteuer paid, Spenden (receipt; small amounts may be proven by bank statement per current rules), Kinderbetreuungskosten (see sources), Schulgeld (conditions).

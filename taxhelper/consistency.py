@@ -169,6 +169,60 @@ def check(text, docs=None):
         add("CHECK", "Capital income is given but its details (German or foreign bank, tax withheld, Freistellungsauftrag) are missing.")
     if ca_det and any(w in ca_det.lower() for w in ("abroad", "foreign", "non-german")):
         add("CHECK", "Capital income at a foreign bank is out of scope for this guide; see a Steuerberater or Lohnsteuerhilfeverein.")
+
+    # --- documents file belongs to the tax year ---
+    doc_year = docs.get("tax_year")
+    if docs and tax_year:
+        if doc_year and int(doc_year) != tax_year:
+            add("CONFLICT", f"private/documents.md holds values for tax year {int(doc_year)}, but my-tax-data.md is for "
+                            f"{tax_year}. Archive the old file (`new-year` does this) and enter this year's certificate.")
+        elif not doc_year and any(k in docs for k in ("gross", "lohnsteuer", "kv_total")):
+            add("CHECK", f"private/documents.md has no tax_year line; confirm its values are from the {tax_year} "
+                         f"certificate and add '- tax_year: {tax_year}'.")
+
+    # --- children: allowance count on the certificate and Kindergeld amount ---
+    kfb = docs.get("kinderfreibetraege")
+    if kfb is not None and n_children is not None and klasse is not None:
+        per_child = {3: 1.0, 1: 0.5, 2: 0.5, 4: 0.5}.get(int(klasse))
+        if per_child is not None:
+            expected = per_child * int(n_children)
+            if abs(kfb - expected) > 0.01:
+                add("CHECK", f"The certificate shows {kfb:g} Kinderfreibetraege; with {int(n_children)} child(ren) and "
+                             f"Steuerklasse {int(klasse)} it is normally {expected:g} (children over 18 are only included "
+                             "on request). Check the children in your ELStAM. It only changes Soli and church tax "
+                             "withheld during the year; the return itself uses Anlage Kind.")
+    kg_text = _get(items, "kindergeld received")
+    kg_amount = re.search(r"(\d[\d.,]*)\s*(?:eur|€|euro)", kg_text, re.I)
+    if kg_amount and n_children and tax_year:
+        try:
+            from .figures import Figures
+            rate = Figures(tax_year).get("kindergeld_monthly_per_child")
+        except (KeyError, ValueError):
+            rate = None
+        amount = num(kg_amount.group(1))
+        if rate and amount:
+            ok = {rate * k * m for k in range(1, int(n_children) + 1) for m in (1, 12)}
+            if not any(abs(amount - v) < 1 for v in ok):
+                add("CHECK", f"Kindergeld typed as {amount:,.2f} EUR, but {tax_year} Kindergeld is {rate} EUR per child "
+                             f"and month ({rate * int(n_children)} EUR a month for {int(n_children)}). Check the amount "
+                             "and the months.")
+
+    # --- Bundesland (public holidays, commute-days) ---
+    if docs.get("bundesland"):
+        from . import workdays
+        try:
+            doc_state = workdays.state_code(docs["bundesland"])
+        except ValueError:
+            doc_state = None
+            add("CHECK", f"bundesland '{docs['bundesland']}' in private/documents.md is not a known state.")
+        typed_raw = _get(items, "own or rent your home")
+        typed = typed_raw.lower()
+        # codes only in capitals (BY, BE, ...), so English words like "by" or "be" do not count
+        typed_states = {code for code in workdays.STATES if re.search(rf"\b{code}\b", typed_raw)}
+        typed_states |= {code for alias, code in workdays._ALIASES.items() if re.search(rf"\b{re.escape(alias)}\b", typed)}
+        if doc_state and typed_states and doc_state not in typed_states:
+            add("CHECK", f"Bundesland: typed {', '.join(sorted(typed_states))}, documents say {doc_state}. Did you move "
+                         "during the year? The state decides public holidays (commute-days) and a move can add costs.")
     return out
 
 

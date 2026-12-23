@@ -10,6 +10,24 @@ from .extract import extract_inbox, format_report
 from .pipeline import _require_api_key
 
 
+def _parse_item(spec):
+    """name=SSD,gross=150,date=2026-04-01,share=1[,digital][,life=13][,vat=0.07]"""
+    item = {}
+    for part in (p.strip() for p in spec.split(",") if p.strip()):
+        if "=" in part:
+            k, v = (x.strip() for x in part.split("=", 1))
+            item[k] = v if k in ("name", "date") else float(v)
+        elif part == "digital":
+            item["digital"] = True
+        else:
+            raise ValueError(f"Cannot read '{part}' in --item '{spec}'. Use key=value pairs separated by commas.")
+    if "life" in item:
+        item["life_years"] = item.pop("life")
+    if "gross" not in item:
+        raise ValueError(f"--item '{spec}' needs gross=EUR.")
+    return item
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="taxhelper", description="German tax helper (employees). Not tax advice.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -19,6 +37,13 @@ def main(argv=None):
     a = cs.add_parser("commute"); a.add_argument("--year", type=int, required=True)
     a.add_argument("--km", type=float, required=True); a.add_argument("--days", type=int, required=True)
     a.add_argument("--no-car", action="store_true")
+    a.add_argument("--employer-benefit", type=float, help="tax-free employer commute benefit (Jobticket), EUR; "
+                   "default: commute_benefit from --docs-file")
+    a.add_argument("--docs-file", help="private/documents.md (reads commute_benefit and checks the tax year)")
+    a = cs.add_parser("equipment", help="work equipment (Arbeitsmittel): GWG, digital assets, AfA, work share")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--item", action="append", required=True,
+                   help="name=SSD,gross=150,date=2026-04-01,share=1[,digital][,life=13][,vat=0.07]; repeat per item")
     a = cs.add_parser("homeoffice"); a.add_argument("--year", type=int, required=True); a.add_argument("--days", type=int, required=True)
     a = cs.add_parser("compare"); a.add_argument("--year", type=int, required=True)
     a.add_argument("--commute", type=float, default=0); a.add_argument("--homeoffice", type=float, default=0)
@@ -72,7 +97,8 @@ def main(argv=None):
     a.add_argument("--state", required=True, help="Bundesland: code (BW, BY, ...) or name")
     a.add_argument("--vacation", type=int, default=0, help="vacation working days")
     a.add_argument("--sick", type=int, default=0, help="sick working days")
-    a.add_argument("--homeoffice", type=int, default=0)
+    a.add_argument("--homeoffice", type=int, default=0, help="home-office days (to estimate office days)")
+    a.add_argument("--office", type=int, help="office days you know (to estimate home-office days and the flat rate)")
     a.add_argument("--other-absent", type=int, default=0)
     a.add_argument("--weekdays", default="0,1,2,3,4", help="working weekdays, Monday=0 (default 0,1,2,3,4)")
 
@@ -80,8 +106,10 @@ def main(argv=None):
     a.add_argument("--year", type=int, required=True)
     a.add_argument("--docs-file", help="private/documents.md with the certificate values (instead of the options below)")
     for k, h in (("rv-employee", "employee pension share"), ("rv-employer", "employer pension share"),
-                 ("kv-total", "health contributions, total incl. employer share"), ("kv-employer", "employer health subsidy"),
-                 ("pv-total", "care contributions, total incl. employer share"), ("pv-employer", "employer care subsidy"),
+                 ("kv-total", "health 'Arbeitnehmerbeitraege' line (total if voluntarily insured)"),
+                 ("kv-employer", "tax-free employer health subsidy (voluntarily insured only)"),
+                 ("pv-total", "care 'Arbeitnehmerbeitraege' line (total if voluntarily insured)"),
+                 ("pv-employer", "tax-free employer care subsidy (voluntarily insured only)"),
                  ("alv", "unemployment insurance"), ("other", "other premiums (liability, accident, risk life)")):
         a.add_argument(f"--{k}", type=float, default=0, help=h + ", EUR")
     a.add_argument("--subsidized-persons", type=int, default=1, help="persons with an employer subsidy (cap 1,900 each)")
@@ -128,6 +156,8 @@ def main(argv=None):
 
     ny = sub.add_parser("new-year", help="archive private/my-tax-data.md and start a new one for a tax year")
     ny.add_argument("--year", type=int, required=True)
+    ny.add_argument("--carry", action="store_true",
+                    help="copy answers that rarely change, marked '(from YEAR, confirm)', for the user to confirm")
     isn = sub.add_parser("intake-sync", help="add template questions that are missing from private/my-tax-data.md")
     isn.add_argument("--file", default=str(PRIVATE / "my-tax-data.md"))
     ist = sub.add_parser("intake-set", help="record one answer in private/my-tax-data.md")
@@ -159,7 +189,17 @@ def main(argv=None):
     try:
         if args.cmd == "calc":
             if args.what == "commute":
-                out = calc.commute(args.year, args.km, args.days, uses_car=not args.no_car)
+                benefit, extra = args.employer_benefit, []
+                if args.docs_file:
+                    from . import docs as docmod
+                    dv = docmod.load(args.docs_file, year=args.year)
+                    extra = docmod.year_warnings(dv, args.year)
+                    if benefit is None:
+                        benefit = dv.get("commute_benefit", 0.0)
+                out = calc.commute(args.year, args.km, args.days, uses_car=not args.no_car, employer_benefit=benefit or 0.0)
+                out["warnings"] += extra
+            elif args.what == "equipment":
+                out = calc.equipment(args.year, [_parse_item(s) for s in args.item])
             elif args.what == "homeoffice":
                 out = calc.homeoffice(args.year, args.days)
             elif args.what == "compare":
@@ -182,18 +222,27 @@ def main(argv=None):
                 from . import workdays
                 out = workdays.commute_days(args.year, args.state, vacation_days=args.vacation, sick_days=args.sick,
                                             home_office_days=args.homeoffice, other_absent_days=args.other_absent,
-                                            weekdays=tuple(int(x) for x in args.weekdays.split(",")))
+                                            weekdays=tuple(int(x) for x in args.weekdays.split(",")),
+                                            office_days=args.office)
+                if args.office is not None:
+                    h = calc.homeoffice(args.year, out["home_office_days_estimate"])
+                    out["homeoffice_flat_rate"] = h["amount"]
+                    out["homeoffice_days_counted"] = h["days_counted"]
+                    out["warnings"] += h["warnings"]
             elif args.what == "vorsorge":
                 v = dict(rv_employee=args.rv_employee, rv_employer=args.rv_employer, kv_total=args.kv_total,
                          kv_employer=args.kv_employer, pv_total=args.pv_total, pv_employer=args.pv_employer, alv=args.alv)
+                extra = []
                 if args.docs_file:
                     from . import docs as docmod
-                    dv = docmod.load(args.docs_file)
+                    dv = docmod.load(args.docs_file, year=args.year)
+                    extra = docmod.year_warnings(dv, args.year)
                     for k in v:
                         if k in dv:
                             v[k] = dv[k]
                 out = calc.vorsorge(args.year, other_sonstige=args.other, employer_subsidy_persons=args.subsidized_persons,
                                     other_persons=args.other_persons, statutory_kv=not args.private_kv, **v)
+                out["warnings"] = extra + out["warnings"]
             elif args.what == "kap":
                 out = calc.kap(args.year, args.interest, withheld_tax=args.withheld, joint=args.joint,
                                allowance_used=args.allowance_used, church_rate=args.church_rate)
@@ -224,7 +273,7 @@ def main(argv=None):
                                               state=args.state), indent=2))
         elif args.cmd == "new-year":
             from . import intake
-            archived = intake.new_year(args.year, PRIVATE)
+            archived = intake.new_year(args.year, PRIVATE, carry=args.carry)
             print(f"Started private/my-tax-data.md for {args.year}." + (f" Previous file archived as {Path(archived).name}." if archived else ""))
         elif args.cmd == "intake-sync":
             from . import intake
@@ -250,7 +299,7 @@ def main(argv=None):
             from . import intake
             report = intake.check(args.file)
             print(intake.format_report(report))
-            return 1 if report["unanswered"] else 0
+            return 1 if report["unanswered"] or report["to_confirm"] else 0
         elif args.cmd == "extract":
             _require_api_key()
             if not args.yes and input("Send documents to the Anthropic API? [y/N] ").strip().lower() != "y":

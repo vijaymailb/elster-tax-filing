@@ -53,7 +53,10 @@ The master list of questions is `templates/my-tax-data.template.md` (sections A 
 - Before sharing an image or screenshot in chat, black out the Steuer-ID, Steuernummer, IBAN, full name and address. Type only the amounts. Files with personal data belong in `private/`.
 
 ## Helpers
-- Office days: `python -m taxhelper calc commute-days --year Y --state XX --vacation N --sick N --homeoffice N`. It estimates working days minus Bundesland holidays and absences; the user confirms the real number.
+- Office days: `python -m taxhelper calc commute-days --year Y --state XX --vacation N --sick N --homeoffice N`. For people mostly at home who know their office days, use `--office N` instead; it returns home-office days and the flat rate. The user confirms the real numbers.
+- Commute: `calc commute --docs-file private/documents.md` subtracts the tax-free Jobticket shown on the certificate.
+- Work equipment: `calc equipment` with the work share the user states; household items are not work equipment.
+- New year: `new-year --year Y --carry` archives last year's files and carries stable answers marked `(from YEAR, confirm)`; `intake-check` lists them until confirmed. Put `tax_year`, `kinderfreibetraege` and `bundesland` into `private/documents.md` so `crosscheck` can check them.
 - Taxable income: `python -m taxhelper calc vorsorge --docs-file private/documents.md` for the deductible Vorsorge, then `calc zve --vorsorge N ...`, then `calc refund`.
 
 ## Further follow-ups

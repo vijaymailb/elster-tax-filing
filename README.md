@@ -133,5 +133,7 @@ MIT
 - `calc kap` capital income already taxed by a German bank: refund from declaring it in Anlage KAP.
 - `calc estimate` a refund range with certain versus borderline deductions, Kindergeld versus Kinderfreibetrag and optional KAP.
 - `deadline` filing deadline status for a tax year (data is reported, verify). A deadline on a weekend or public holiday moves to the next working day (§ 108 Abs. 3 AO); add `--state XX` for your Finanzamt's Bundesland holidays.
-- `new-year`, `intake-sync`, `intake-set` start a new year, add new template questions to an old file, and record one answer.
-- `crosscheck` also flags children's birth dates, equipment or internet claims without home days, commute-benefit conflicts and implausible certificate lines.
+- `new-year`, `intake-sync`, `intake-set` start a new year, add new template questions to an old file, and record one answer. `new-year` also archives `private/documents.md`; `--carry` copies answers that rarely change (marriage, children's birth dates, church tax) marked for confirmation.
+- `calc equipment` work equipment: GWG limit, digital assets, AfA and the work share you state.
+- `calc commute` subtracts the tax-free Jobticket (`--docs-file` or `--employer-benefit`); `calc commute-days --office N` gives home-office days and the flat rate.
+- `crosscheck` also flags a documents file from another tax year, a Kinderfreibetrag count on the certificate that does not match your children, a Kindergeld amount that does not fit the year's rate, a Bundesland mismatch, children's birth dates, equipment or internet claims without home days, commute-benefit conflicts and implausible certificate lines.

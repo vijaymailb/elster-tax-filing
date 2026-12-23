@@ -9,7 +9,8 @@ Read `private/my-tax-data.md`, `knowledge/deductions.md` and `knowledge/key-figu
 Use Bash only for `python -m taxhelper calc ...`. Never run `extract` or `run`, and never write files.
 
 For each deduction category output: applicable (yes / maybe / no), the condition that must hold, proof the user needs, and the ELSTER Anlage and section. Only use figures from `knowledge/key-figures.md`; if a figure is missing or the tax year differs, say "verify at official source" instead of guessing. Use `python -m taxhelper calc ...` for every amount and relay its warnings:
-- commute, home office, `compare` (Werbungskosten against the Pauschbetrag), household
+- `commute --docs-file private/documents.md` (subtracts the employer Jobticket benefit), `commute-days --office N` for home-office days, `homeoffice`, `compare` (Werbungskosten against the Pauschbetrag), household
+- `equipment` for work equipment, one `--item` per receipt with the work share the user gave (never guess it); household items are not work equipment
 - `calc unterhalt` once per supported relative (country or group, amount paid by bank transfer, their own income, other supporters)
 - `calc vorsorge --docs-file private/documents.md` first for the deductible Vorsorge, then `calc zve --vorsorge <that amount>` for a rough taxable income, including the Kindergeld vs Kinderfreibetrag check; `calc commute-days` as a starting estimate of office days
 - `calc kap` for German-bank capital income, `calc estimate` for a refund range (borderline items only in the borderline column, with proof needed)

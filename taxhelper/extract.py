@@ -59,7 +59,8 @@ fields by doc_type:
 - lohnsteuerbescheinigung: employer, period_start, period_end, steuerklasse (1-6 or null), brutto_arbeitslohn (Zeile 3), lohnsteuer (Zeile 4), solidaritaetszuschlag (Zeile 5), kirchensteuer (Zeile 6),
   lohnersatzleistungen (Kurzarbeitergeld, Elterngeld or similar wage-replacement amounts used for Progressionsvorbehalt; null if none shown),
   an_anteil_rentenversicherung, an_anteil_krankenversicherung, an_anteil_pflegeversicherung, an_anteil_arbeitslosenversicherung (employee shares of social insurance, copy by label, not by line number)
-- invoice: vendor, date, total_gross, labour_cost (only if shown separately), category (handwerker | household_service | work_equipment | training | other), paid_by_bank_transfer (true/false/null)
+- invoice: vendor, date, description (the items bought, short), total_gross, labour_cost (only if shown separately), category (handwerker | household_service | work_equipment | training | other), paid_by_bank_transfer (true/false/null).
+  category work_equipment only for items typically used for work (computer, monitor, keyboard, storage drive, office chair, desk, specialist books); household goods (laundry, kitchen, heating, decoration, general furniture) are other. The user confirms work use later.
 - donation_receipt: recipient, date, amount
 - insurance_statement: provider, insurance_type, annual_contribution
 - unterhalt_payment (bank transfer proof or statement line for money sent to a relative, e.g. parent abroad): recipient_relationship (mother | father | other), recipient_country, date, amount_eur (amount in EUR; if only a foreign-currency amount is shown use null and put it in notes), paid_by_bank_transfer (true if it is a bank/transfer-service transfer, false if cash, null if unclear), to_recipient_own_account (true/false/null)

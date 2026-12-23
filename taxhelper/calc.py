@@ -13,8 +13,11 @@ def _non_negative(**kw):
             raise ValueError(f"{name} must be >= 0 (got {v})")
 
 
-def commute(year, km_one_way, days, uses_car=True):
-    _non_negative(km=km_one_way, days=days)
+def commute(year, km_one_way, days, uses_car=True, employer_benefit=0.0):
+    """Entfernungspauschale for office days. employer_benefit: tax-free employer commute benefits (Jobticket,
+    travel allowance) shown on the Lohnsteuerbescheinigung; they reduce the deductible amount (par. 9 Abs. 1 Nr. 4
+    Satz 5 EStG), so `amount` is the figure to use in the Werbungskosten comparison."""
+    _non_negative(km=km_one_way, days=days, employer_benefit=employer_benefit)
     f = Figures(year)
     km = int(km_one_way)  # only full kilometres count
     t = f.get("commute_threshold_km")
@@ -27,8 +30,75 @@ def commute(year, km_one_way, days, uses_car=True):
         cap = f.get("commute_cap_without_car")
         if total > cap:
             total, cap_note = cap, f"Capped at {cap} EUR (no own car)."
-    return {"amount": _r(total), "per_day": _r(per_day), "km_counted": km, "days": days,
-            "note": cap_note, "warnings": f.warnings()}
+    warnings = f.warnings()
+    amount = max(0.0, total - employer_benefit)
+    if employer_benefit and employer_benefit >= total:
+        warnings.append("The tax-free employer commute benefit is at least as high as the flat rate, so no commute "
+                        "deduction is left. Own ticket costs only count where they exceed the benefit and the flat rate.")
+    return {"amount": _r(amount), "flat_rate_before_benefit": _r(total), "employer_benefit": _r(employer_benefit),
+            "per_day": _r(per_day), "km_counted": km, "days": days, "note": cap_note, "warnings": warnings}
+
+
+def equipment(year, items):
+    """Work equipment (Arbeitsmittel) deductible in `year`. items: list of dicts with name, gross (EUR incl. VAT),
+    date (YYYY-MM-DD), share (work share 0..1, required: never guessed), optional vat (default 0.19),
+    digital (computer hardware or software: one-year useful life), life_years (useful life for other items above the
+    GWG limit, from the AfA table).
+
+    Rules applied: net price up to the GWG limit -> full deduction in the purchase year; digital assets -> full
+    deduction in the purchase year (BMF letter of 22.02.2022, reported); otherwise straight-line AfA, pro rata by month
+    in the first year. Work share 10% or less -> not deductible; between 10% and 90% -> that share only. Every item
+    is a borderline claim that needs the receipt and an explanation of the work use.
+    """
+    f = Figures(year)
+    limit = f.get("gwg_limit_net")
+    out, total, warnings = [], 0.0, f.warnings()
+    for it in items:
+        name, gross, share = it.get("name", "item"), float(it["gross"]), it.get("share")
+        _non_negative(gross=gross)
+        if share is None:
+            raise ValueError(f"{name}: work share is required (0 to 1). Never guess it; ask the user.")
+        share = float(share)
+        if not 0 <= share <= 1:
+            raise ValueError(f"{name}: share must be between 0 and 1 (got {share}).")
+        vat = float(it.get("vat", 0.19))
+        bought = str(it.get("date", ""))
+        row = {"name": name, "gross": _r(gross), "share": share, "date": bought, "deductible": 0.0}
+        y = int(bought[:4]) if bought[:4].isdigit() else None
+        net = gross / (1 + vat)
+        if y is None:
+            row["method"] = "no date"
+            row["warning"] = "Purchase date missing; add it from the receipt."
+        elif y > int(year):
+            row["method"] = "bought after the tax year"
+        elif share <= 0.10:
+            row["method"] = "mainly private (work share 10% or less): not deductible"
+        elif y < int(year) and (net <= limit or it.get("digital")):
+            row["method"] = "fully deducted in its purchase year"
+        elif net <= limit or it.get("digital"):
+            row["method"] = "GWG: full deduction in the purchase year" if net <= limit else \
+                            "digital asset: one-year useful life (BMF 22.02.2022, reported)"
+            row["deductible"] = _r(gross * share)
+        else:
+            life = it.get("life_years")
+            if not life:
+                raise ValueError(f"{name}: net price {net:.2f} EUR is above the GWG limit of {limit} EUR; give "
+                                 "life_years from the AfA table or mark it digital if it is computer hardware/software.")
+            per_year = gross / float(life)
+            month = int(bought[5:7]) if bought[5:7].isdigit() else 1
+            months = (13 - month) if y == int(year) else 12
+            remaining = gross - per_year * max(0, (int(year) - y - 1)) - (per_year * (13 - month) / 12 if y < int(year) else 0)
+            amount = min(per_year * months / 12, max(0.0, remaining))
+            row["method"] = f"AfA over {life} years, {months} month(s) in {year}"
+            row["deductible"] = _r(amount * share)
+        if 0.10 < share < 0.90:
+            row["note"] = "Mixed use: only the work share counts; keep a note of how you estimated it."
+        total += row["deductible"]
+        out.append(row)
+    warnings.append("Equipment is a borderline claim: keep each receipt and be ready to explain the work use. "
+                    "Items the employer provides or reimburses do not count.")
+    return {"items": out, "borderline_total": _r(total), "warnings": warnings,
+            "note": "Use borderline_total as --borderline-werbungskosten in calc estimate."}
 
 
 def homeoffice(year, days):
@@ -247,9 +317,10 @@ def vorsorge(year, rv_employee=0.0, rv_employer=0.0, kv_total=0.0, kv_employer=0
     """Deductible Vorsorgeaufwendungen (Sonderausgaben, par. 10 EStG) from the Lohnsteuerbescheinigung lines.
 
     rv_employee / rv_employer: employee and employer share of statutory pension insurance.
-    kv_total / pv_total: TOTAL health and care contributions including the employer share (the electronic certificate
-    shows the employee line as total contributions; this tool warns if it looks like the employee share only).
-    kv_employer / pv_employer: tax-free employer subsidies. alv: unemployment insurance. other_sonstige: other
+    kv_total / pv_total: the certificate's "Arbeitnehmerbeitraege" line for health / care insurance. Voluntarily
+    insured (an employer subsidy is shown): that line is the total contribution, and kv_employer / pv_employer are the
+    tax-free subsidies. Compulsorily insured: the line is the employee share and kv_employer / pv_employer stay 0.
+    Both cases give the right result with the formula below. alv: unemployment insurance. other_sonstige: other
     premiums (liability, accident, risk life, disability).
     employer_subsidy_persons / other_persons: persons whose cap for Nr. 3 and 3a is 1,900 (employer subsidy) or 2,800.
     Reading of the statute (unverified application): RV 100% of employee plus employer share minus the employer
@@ -362,6 +433,11 @@ def estimate(year, gross_wages, joint=False, wage_earners=1, certain_werbungskos
     lo = min(out["certain_only"]["refund"], out["with_borderline"]["refund"])
     hi = max(out["certain_only"]["refund"], out["with_borderline"]["refund"])
     out["refund_range"] = [lo, hi]
+    if lo < 0 and lo > -300:
+        out["warnings"].append(
+            "A small additional payment on the wage part is normal here: payroll already applied the "
+            f"Arbeitnehmer-Pauschbetrag ({Figures(year).get('arbeitnehmer_pauschbetrag')} EUR) and estimated insurance "
+            "with a flat formula, so work costs only slightly above the Pauschbetrag can leave a few euros to pay.")
     out["note"] = ("Rough range of refund (positive) or additional payment (negative) for the wage tax return only; "
                    "KAP refund is separate. Not a promise; ELSTER's calculation decides.")
     return out

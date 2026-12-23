@@ -92,6 +92,11 @@ def aggregate(extracted_dir, year=None):
                 s["invoices"]["household_service_labour"] += _n(f.get("labour_cost"))
             elif cat in ("work_equipment", "training"):
                 s["invoices"][cat] += _n(f.get("total_gross"))
+                if cat == "work_equipment":
+                    s["needs_review"].append({"file": r.get("source_file"), "warnings": [
+                        f"Possible work equipment ({f.get('description') or 'item'}, {_n(f.get('total_gross')):.2f} EUR): "
+                        "the category is a guess. Claim it only if you use it for work; give the work share and run "
+                        "`calc equipment`."]})
             else:
                 s["invoices"]["other"] += _n(f.get("total_gross"))
             if cat in ("handwerker", "household_service") and f.get("labour_cost") is None:
@@ -116,7 +121,8 @@ def to_markdown(s):
                  f"{who} {v['paid']:.2f} EUR ({v['payments']} payments)" for who, v in s["unterhalt"]["by_person"].items())
                  or "none") + f"; excluded (not a bank transfer): {s['unterhalt']['excluded_not_bank_transfer']:.2f} EUR",
              f"- Craftsman labour: {i['handwerker_labour']:.2f}, household service labour: {i['household_service_labour']:.2f}",
-             f"- Work equipment: {i['work_equipment']:.2f}, training: {i['training']:.2f}, other invoices: {i['other']:.2f}", ""]
+             f"- Possible work equipment (not counted until you confirm the work use): {i['work_equipment']:.2f}, "
+             f"training: {i['training']:.2f}, other invoices: {i['other']:.2f}", ""]
     if s["needs_review"]:
         lines.append("## Needs manual review")
         for n in s["needs_review"]:

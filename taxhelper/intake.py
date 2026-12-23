@@ -7,6 +7,15 @@ import re
 from pathlib import Path
 
 UNKNOWN = {"unknown", "?", "tbd", "todo", "not sure", "unsure", "dont know", "don't know"}
+CARRIED = re.compile(r"\(from (?:19|20)\d\d, confirm\)")
+# Answers that rarely change between years; `new-year --carry` copies them, marked "(from YEAR, confirm)".
+CARRY_LABELS = (
+    "date you (and your spouse) became tax resident", "church tax applies", "disability or care grade",
+    "elster account", "own or rent your home", "marital status", "date of marriage", "spouse lives with you",
+    "spouse religion", "spouse income or assets abroad", "spouse health insurance", "health insurance [",
+    "care insurance [", "kind of account your salary", "commute one-way kilometres", "commute transport",
+    "each child's birth date", "other parent and arrangement", "any child living abroad",
+)
 FIELD = re.compile(r"^\s*[-*]\s+(?P<label>[^:]+?):\s*(?P<value>.*)$")
 
 
@@ -46,17 +55,19 @@ def check(path, template=TEMPLATE):
         items = [(s, l, have[l]) for s, l in order if l in have]
     unanswered = [(s, l) for s, l, v in items if not v] + missing
     unknown = [(s, l) for s, l, v in items if v.strip().lower() in UNKNOWN]
+    to_confirm = [(s, l) for s, l, v in items if CARRIED.search(v)]
     total = len(items) + len(missing)
-    return {"total": total, "answered": total - len(unanswered) - len(unknown),
-            "unanswered": unanswered, "unknown": unknown, "missing": missing}
+    return {"total": total, "answered": total - len(unanswered) - len(unknown) - len(to_confirm),
+            "unanswered": unanswered, "unknown": unknown, "to_confirm": to_confirm, "missing": missing}
 
 
 def format_report(r):
     lines = [f"Questions: {r['total']}, answered: {r['answered']}, unanswered: {len(r['unanswered'])}, "
-             f"marked unknown: {len(r['unknown'])}"]
+             f"to confirm: {len(r.get('to_confirm', []))}, marked unknown: {len(r['unknown'])}"]
     for title, key in (("UNANSWERED (answer, or write n/a if it does not apply)", "unanswered"),
+                       ("CARRIED OVER FROM LAST YEAR (confirm or correct, then remove the '(from YEAR, confirm)' note)", "to_confirm"),
                        ("MARKED UNKNOWN (find out before filing)", "unknown")):
-        if r[key]:
+        if r.get(key):
             lines.append("")
             lines.append(title)
             last = None
@@ -65,7 +76,7 @@ def format_report(r):
                     lines.append(f"  {section}")
                     last = section
                 lines.append(f"    - {label}")
-    if not r["unanswered"]:
+    if not r["unanswered"] and not r.get("to_confirm"):
         lines.append("")
         lines.append("Intake is complete. Open items above (if any) still need to be resolved.")
     return "\n".join(lines)
@@ -126,32 +137,57 @@ def sync(path, template=TEMPLATE):
     return added
 
 
-def new_year(year, private_dir, template=TEMPLATE, force=False):
-    """Archive private/my-tax-data.md (named by its tax year) and start a new one from the template."""
+def _archive(path, tag, force=False):
+    dest = path.with_name(f"{path.stem}.{tag}{path.suffix}")
+    n = 1
+    while dest.exists() and not force:
+        n += 1
+        dest = path.with_name(f"{path.stem}.{tag}-{n}{path.suffix}")
+    path.replace(dest)
+    return dest
+
+
+DOCS_TEMPLATE = TEMPLATE.with_name("documents.template.md")
+
+
+def new_year(year, private_dir, template=TEMPLATE, force=False, carry=False, docs_template=DOCS_TEMPLATE):
+    """Archive private/my-tax-data.md and private/documents.md (named by their tax year) and start new ones.
+
+    carry=True copies answers that rarely change (CARRY_LABELS) into the new file, marked "(from YEAR, confirm)";
+    intake-check lists them until the user confirms each one. Returns the archived my-tax-data path or None.
+    """
     private_dir = Path(private_dir)
     private_dir.mkdir(exist_ok=True)
     target = private_dir / "my-tax-data.md"
-    archived = None
+    archived, old_items, tag = None, [], "previous"
     if target.is_file() and target.read_text(encoding="utf-8").strip():
-        old_year = next((v for _, l, v in parse(target.read_text(encoding="utf-8")) if l.lower().startswith("tax year")), "")
-        import re
+        old_items = parse(target.read_text(encoding="utf-8"))
+        old_year = next((v for _, l, v in old_items if l.lower().startswith("tax year")), "")
         m = re.search(r"(20\d\d)", old_year or "")
         tag = m.group(1) if m else "previous"
-        archived = private_dir / f"my-tax-data.{tag}.md"
-        n = 1
-        while archived.exists():
-            if not force:
-                n += 1
-                archived = private_dir / f"my-tax-data.{tag}-{n}.md"
-            else:
-                break
-        target.replace(archived)
+        archived = _archive(target, tag, force)
+    docs_file = private_dir / "documents.md"
+    if docs_file.is_file() and docs_file.read_text(encoding="utf-8").strip():
+        from . import docs as docmod
+        dtag = docmod.parse(docs_file.read_text(encoding="utf-8")).get("tax_year") or tag
+        if str(dtag) != str(year):
+            _archive(docs_file, dtag, force)
+    if not docs_file.exists() and Path(docs_template).is_file():
+        dt = Path(docs_template).read_text(encoding="utf-8").replace("- tax_year:", f"- tax_year: {int(year)}", 1)
+        docs_file.write_text(dt, encoding="utf-8")
+    old = {l: v for _, l, v in old_items}
     text = Path(template).read_text(encoding="utf-8")
     out = []
     for line in text.split("\n"):
         m = FIELD.match(line)
-        if m and m.group("label").lower().startswith("tax year or years to file") and not m.group("value"):
-            line = line.rstrip() + f" {int(year)}"
+        if m and not m.group("value"):
+            label = m.group("label").strip()
+            if label.lower().startswith("tax year or years to file"):
+                line = line.rstrip() + f" {int(year)}"
+            elif carry and archived and any(label.lower().startswith(c) for c in CARRY_LABELS):
+                prev = CARRIED.sub("", old.get(label, "")).strip()
+                if prev and prev.lower() not in UNKNOWN:
+                    line = f"- {label}: {prev} (from {tag}, confirm)"
         out.append(line)
     target.write_text("\n".join(out), encoding="utf-8")
     return str(archived) if archived else None

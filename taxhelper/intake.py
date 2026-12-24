@@ -186,7 +186,7 @@ DOCS_TEMPLATE = TEMPLATE.with_name("documents.template.md")
 
 
 def new_year(year, private_dir, template=TEMPLATE, force=False, carry=False, docs_template=DOCS_TEMPLATE):
-    """Archive private/my-tax-data.md and private/documents.md (named by their tax year) and start new ones.
+    """Archive private/my-tax-data.md, documents.md and inputs.md (named by their tax year) and start new ones.
 
     carry=True copies answers that rarely change (CARRY_LABELS) into the new file, marked "(from YEAR, confirm)";
     intake-check lists them until the user confirms each one. Returns the archived my-tax-data path or None.
@@ -210,6 +210,15 @@ def new_year(year, private_dir, template=TEMPLATE, force=False, carry=False, doc
     if not docs_file.exists() and Path(docs_template).is_file():
         dt = Path(docs_template).read_text(encoding="utf-8").replace("- tax_year:", f"- tax_year: {int(year)}", 1)
         docs_file.write_text(dt, encoding="utf-8")
+    inputs_file, inputs_template = private_dir / "inputs.md", Path(docs_template).with_name("inputs.template.md")
+    if inputs_file.is_file() and inputs_file.read_text(encoding="utf-8").strip():
+        ym = re.search(r"^\s*[-*]\s*tax_year\s*:\s*(20\d\d)", inputs_file.read_text(encoding="utf-8"), re.M)
+        itag = ym.group(1) if ym else tag
+        if str(itag) != str(year):
+            _archive(inputs_file, itag, force)
+    if not inputs_file.exists() and inputs_template.is_file():
+        it = inputs_template.read_text(encoding="utf-8").replace("- tax_year:", f"- tax_year: {int(year)}", 1)
+        inputs_file.write_text(it, encoding="utf-8")
     old = {l: v for _, l, v in old_items}
     text = Path(template).read_text(encoding="utf-8")
     out = []

@@ -61,6 +61,14 @@ def build(s):
     if w.get("other_certain"):
         L.append(f"- [ ] Other work costs: {_eur(w['other_certain'])} (one line per cost, with proof)")
     L.append("")
+    if inp.get("spouse_gross"):
+        L += ["## Anlage N for your spouse",
+              f"- [ ] Bruttoarbeitslohn: {_eur(inp['spouse_gross'])} (compare with the spouse's Lohnsteuerbescheinigung)",
+              f"- [ ] Lohnsteuer: {_eur(inp.get('spouse_lohnsteuer', 0))}; Soli: {_eur(inp.get('spouse_soli', 0))}; "
+              f"Kirchensteuer: {_eur(inp.get('spouse_kirchensteuer', 0))}",
+              ("- [ ] Werbungskosten of the spouse: " + (f"{_eur(inp['spouse_werbungskosten'])} in total, one line per cost"
+                                                         if inp.get("spouse_werbungskosten") else "none given; the Pauschbetrag applies automatically")),
+              "- [ ] Anlage Vorsorgeaufwand also needs the spouse's insurance contributions", ""]
 
     vk = ("rv_employee", "kv_total", "pv_total")
     if any(k in d for k in vk):
@@ -90,6 +98,20 @@ def build(s):
     if inp.get("sonderausgaben"):
         L += ["## Sonderausgaben", f"- [ ] Donations, church tax paid and similar: {_eur(inp['sonderausgaben'])} "
               "(one line per item, with receipts)", ""]
+
+    if s["support"]:
+        L += ["## Anlage Unterhalt - one block per person"]
+        for u in s["support"]:
+            L.append(f"- [ ] {u['name']}: paid {_eur(u['paid'])} by bank transfer; country of residence, months, own income and "
+                     "assets, other supporters (ELSTER works out the limit)")
+        L.append("")
+    if s["household"]:
+        L += ["## Anlage Haushaltsnahe Aufwendungen (labour cost only, paid by bank transfer)"]
+        if inp.get("household_services"):
+            L.append(f"- [ ] Haushaltsnahe Dienstleistungen (cleaning, caretaker, garden, winter service): {_eur(inp['household_services'])}")
+        if inp.get("craftsman_labour"):
+            L.append(f"- [ ] Handwerkerleistungen: {_eur(inp['craftsman_labour'])}")
+        L.append("")
 
     L += ["## Before you send",
           f"- [ ] Use 'Pruefen' in ELSTER and fix every error and hint",

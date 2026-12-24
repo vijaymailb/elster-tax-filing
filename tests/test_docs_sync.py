@@ -66,11 +66,23 @@ class DocsSyncTests(unittest.TestCase):
 
     def test_inputs_template_matches_parser(self):
         keys = re.findall(r"^- ([a-z_]+):", (ROOT / "templates" / "inputs.template.md").read_text(encoding="utf-8"), re.M)
-        self.assertEqual(set(keys), set(summary.NUMERIC) | set(summary.FLAGS) | set(summary.TEXT) | {"item"})
+        self.assertEqual(set(keys), set(summary.NUMERIC) | set(summary.FLAGS) | set(summary.TEXT) | {"item", "support"})
 
     def test_documents_template_matches_parser(self):
         keys = re.findall(r"^- ([a-z_]+):", (ROOT / "templates" / "documents.template.md").read_text(encoding="utf-8"), re.M)
         self.assertEqual(set(keys), set(docs.KEYS) | set(docs.TEXT_KEYS))
+
+    def test_changelog_has_current_version(self):
+        import taxhelper
+        self.assertIn(f"## {taxhelper.__version__}\n", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
+
+    def test_user_guide_example_is_valid_input(self):
+        guide = (ROOT / "docs" / "USER_GUIDE.md").read_text(encoding="utf-8")
+        block = next(b for b in guide.split("```") if "- joint:" in b)
+        r = summary.parse_inputs(block)
+        self.assertEqual((r["joint"], len(r["items"]), len(r["support"])), (True, 1, 1))
+        table = set(re.findall(r"`((?:spouse_|kap_|household_|craftsman_)[a-z_]+)`", guide))
+        self.assertLessEqual(table, set(summary.NUMERIC))
 
     def test_settings_cover_agent_commands(self):
         import json

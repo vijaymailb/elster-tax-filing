@@ -31,6 +31,8 @@ def parse(text):
         if k in TEXT_KEYS and v:
             out[k] = v
         elif k in KEYS:
+            if re.match(r"-\s*\d", v):
+                raise ValueError(f"{k}: negative value '{v}' in the documents file; enter the amount as printed, without a minus.")
             n = consistency.num(v)
             if n is not None:
                 out[k] = int(n) if k == "tax_year" else n

@@ -9,10 +9,17 @@ from . import calc, consistency, deadlines, docs as docmod, intake, workdays
 from .figures import Figures
 
 LINE = re.compile(r"^\s*[-*]\s*(?P<k>[a-z_]+)\s*:\s*(?P<v>.*)$")
-NUMERIC = ("tax_year", "earners", "spouse_gross", "spouse_lohnsteuer", "children", "kindergeld_months", "church_rate",
+NUMERIC = ("tax_year", "earners", "spouse_gross", "spouse_lohnsteuer", "spouse_soli",
+           "spouse_kirchensteuer", "spouse_werbungskosten", "spouse_vorsorge", "children", "kindergeld_months", "church_rate",
            "office_days", "vacation_days", "sick_days", "home_office_days", "km_one_way", "filing_costs",
            "account_fees", "other_werbungskosten", "borderline_werbungskosten", "sonderausgaben", "kap_interest",
-           "kap_withheld", "kap_allowance_used")
+           "kap_withheld", "kap_allowance_used",
+           "household_services", "craftsman_labour")
+WHOLE = ("tax_year", "earners", "children", "kindergeld_months", "office_days", "vacation_days", "sick_days",
+         "home_office_days")
+SPOUSE = ("spouse_gross", "spouse_lohnsteuer", "spouse_soli", "spouse_kirchensteuer", "spouse_werbungskosten",
+          "spouse_vorsorge")
+SUPPORT_KEYS = ("name", "country", "group", "paid", "own_income", "kv_pv", "other_supporters")
 FLAGS = ("joint", "uses_car", "private_kv")
 TEXT = ("bundesland",)
 
@@ -24,26 +31,64 @@ def _value(raw):
     return re.sub(r"\s+\([^()]*\)\s*$", "", v).strip()  # drop a trailing "(note)" only
 
 
+def _number(key, v):
+    if re.match(r"-\s*\d", v):
+        raise ValueError(f"inputs.md: {key} is negative ('{v}'); enter it without a minus.")
+    n = consistency.num(v)
+    if n is None:
+        raise ValueError(f"inputs.md: cannot read a number for {key} from '{v}'. Leave the line empty if it is unknown.")
+    if key == "church_rate" and ("%" in v or n >= 1):
+        n = round(n / 100, 4)
+    if key in WHOLE:
+        if n != int(n):
+            raise ValueError(f"inputs.md: {key} must be a whole number (got '{v}').")
+        n = int(n)
+    return n
+
+
+def _flag(key, v):
+    low = v.lower()
+    if re.match(r"(yes|y|ja|j|true)\b", low):
+        return True
+    if re.match(r"(no|n|nein|false|none|n/a)\b", low):
+        return False
+    raise ValueError(f"inputs.md: {key} must be yes or no (got '{v}').")
+
+
+def _support(v):
+    """support: name=Mother,country=India,paid=2400,own_income=0,other_supporters=0,kv_pv=0"""
+    d = {}
+    for part in (x.strip() for x in v.split(",") if x.strip()):
+        k, eq, val = (x.strip() for x in part.partition("="))
+        if not eq or k not in SUPPORT_KEYS:
+            raise ValueError(f"inputs.md: cannot read '{part}' in the support line. Allowed: {', '.join(SUPPORT_KEYS)}.")
+        d[k] = val if k in ("name", "country") else _number(f"support {k}", val)
+    if "paid" not in d or not ("country" in d or "group" in d):
+        raise ValueError("inputs.md: every support line needs paid= and country= (or group=).")
+    return d
+
+
 def parse_inputs(text):
-    out, items = {}, []
+    out = {"items": [], "support": []}
     for line in text.splitlines():
         m = LINE.match(line)
         if not m:
             continue
         k, v = m.group("k"), _value(m.group("v"))
-        if not v:
+        if not v or v.lower() in intake.UNKNOWN:
             continue
         if k == "item":
-            items.append(v)
+            out["items"].append(v)
+        elif k == "support":
+            out["support"].append(_support(v))
         elif k in NUMERIC:
-            n = consistency.num(v)
-            if n is not None:
-                out[k] = int(n) if k in ("tax_year", "earners", "children", "kindergeld_months") else n
+            out[k] = _number(k, v)
         elif k in FLAGS:
-            out[k] = v.lower().startswith(("y", "ja", "true"))
+            out[k] = _flag(k, v)
         elif k in TEXT:
             out[k] = v
-    out["items"] = items
+        else:
+            raise ValueError(f"inputs.md: unknown line '{k}'. See templates/inputs.template.md.")
     return out
 
 
@@ -71,15 +116,33 @@ def compute(year, private_dir):
             if w not in out["warnings"]:
                 out["warnings"].append(w)
 
+    # --- facts that change the result a lot are never assumed silently ---
+    assumed = []
+    if "joint" not in inp:
+        assumed.append("joint is empty in inputs.md: calculated as a single person.")
+    if "children" not in inp:
+        assumed.append("children is empty in inputs.md: calculated without children (enter 0 if there are none).")
+    elif inp["children"] and "kindergeld_months" not in inp:
+        assumed.append("kindergeld_months is empty in inputs.md: calculated with 12 months.")
+    if "church_rate" not in inp:
+        assumed.append("church_rate is empty in inputs.md: calculated without church tax (enter 0 if none applies).")
+    opened += [f"ASSUMED: {a}" for a in assumed]
     joint = inp.get("joint", False)
-    earners = inp.get("earners", 2 if joint and inp.get("spouse_gross") else 1)
+    if not joint and any(inp.get(k) for k in SPOUSE):
+        raise ValueError("inputs.md has spouse amounts but not 'joint: yes'. For separate assessment leave the spouse lines empty.")
+    earners = 2 if inp.get("spouse_gross") else 1
+    if inp.get("earners", earners) != earners:
+        opened.append(f"inputs.md says earners: {inp['earners']}, but spouse_gross is "
+                      f"{'given' if earners == 2 else 'empty'}; calculated with {earners}.")
+    if earners == 1 and any(inp.get(k) for k in SPOUSE):
+        raise ValueError("inputs.md has spouse amounts but no spouse_gross; add it from the spouse's Lohnsteuerbescheinigung.")
+    if earners == 2 and "spouse_lohnsteuer" not in inp:
+        opened.append("spouse_lohnsteuer is empty: the spouse's withheld tax is not counted, so the refund is too low.")
     gross = dv.get("gross")
     if gross is None:
         raise ValueError("private/documents.md has no 'gross' value; enter the Lohnsteuerbescheinigung first.")
     gross_all = gross + inp.get("spouse_gross", 0.0)
     withheld = dv.get("lohnsteuer", 0.0) + inp.get("spouse_lohnsteuer", 0.0)
-    if joint and earners > 1 and "spouse_gross" not in inp:
-        opened.append("Two earners but no spouse_gross / spouse_lohnsteuer in inputs.md.")
 
     # --- days ---
     office = inp.get("office_days")
@@ -125,6 +188,9 @@ def compute(year, private_dir):
     eq = calc.equipment(year, [_parse_item(s) for s in inp["items"]]) if inp["items"] else None
     if eq:
         warn(eq["warnings"])
+        for it in eq["items"]:
+            if it["method"] == "no date":
+                opened.append(f"Equipment '{it['name']}' has no purchase date and is not counted; add date= from the receipt.")
     certain = sum(x["amount"] for x in wk.values()) + filing_counted + inp.get("other_werbungskosten", 0.0)
     borderline = (eq["borderline_total"] if eq else 0.0) + inp.get("account_fees", 0.0) \
         + inp.get("borderline_werbungskosten", 0.0)
@@ -138,15 +204,36 @@ def compute(year, private_dir):
     v = calc.vorsorge(year, employer_subsidy_persons=2 if joint else 1, statutory_kv=not inp.get("private_kv", False),
                       **{k: dv.get(k, 0.0) for k in vkeys})
     warn(v["warnings"])
-    if joint and inp.get("spouse_gross"):
-        opened.append("Spouse insurance contributions are not in documents.md; Vorsorge covers your certificate only.")
+    if earners == 2 and "spouse_vorsorge" not in inp:
+        opened.append("spouse_vorsorge is empty: the spouse's insurance contributions are not counted (run `calc vorsorge` "
+                      "with the spouse's certificate and enter total_deductible).")
+
+    # --- support for relatives (Anlage Unterhalt) and household tax reduction (par. 35a) ---
+    support = []
+    for i, person in enumerate(inp["support"], 1):
+        u = calc.unterhalt(year, group=int(person["group"]) if "group" in person else None, country=person.get("country"),
+                           paid=person["paid"], own_income=person.get("own_income", 0.0),
+                           kv_pv_paid=person.get("kv_pv", 0.0), other_supporters_paid=person.get("other_supporters", 0.0))
+        warn(u["warnings"])
+        name = person.get("name", f"person {i}")
+        if "own_income" not in person:
+            opened.append(f"Support for {name}: own_income not given, calculated with 0.")
+        support.append(dict(u, name=name))
+    support_total = sum(u["deductible"] for u in support)
+    house = None
+    if inp.get("household_services") or inp.get("craftsman_labour"):
+        house = calc.household(year, inp.get("craftsman_labour", 0.0), inp.get("household_services", 0.0))
+        warn(house["warnings"])
 
     # --- estimate ---
     common = dict(joint=joint, wage_earners=earners, sonderausgaben=inp.get("sonderausgaben", 0.0),
-                  vorsorge_deductible=v["total_deductible"], children=inp.get("children", 0),
+                  vorsorge_deductible=v["total_deductible"] + inp.get("spouse_vorsorge", 0.0),
+                  other_deductions=support_total, spouse_werbungskosten=inp.get("spouse_werbungskosten", 0.0),
+                  tax_reduction=house["total_tax_reduction"] if house else 0.0, children=inp.get("children", 0),
                   kindergeld_months=inp.get("kindergeld_months", 12 if inp.get("children") else 0),
-                  withheld_lohnsteuer=withheld, withheld_soli=dv.get("soli", 0.0),
-                  withheld_kirchensteuer=dv.get("kirchensteuer", 0.0), church_rate=inp.get("church_rate", 0.0),
+                  withheld_lohnsteuer=withheld, withheld_soli=dv.get("soli", 0.0) + inp.get("spouse_soli", 0.0),
+                  withheld_kirchensteuer=dv.get("kirchensteuer", 0.0) + inp.get("spouse_kirchensteuer", 0.0),
+                  church_rate=inp.get("church_rate", 0.0),
                   kap_interest=inp.get("kap_interest", 0.0), kap_withheld=inp.get("kap_withheld"),
                   kap_allowance_used=inp.get("kap_allowance_used", 0.0))
     est = calc.estimate(year, gross_all, certain_werbungskosten=certain, borderline_werbungskosten=borderline, **common)
@@ -178,6 +265,7 @@ def compute(year, private_dir):
                            "other_borderline": inp.get("borderline_werbungskosten", 0.0),
                            "certain_total": round(certain, 2), "borderline_total": round(borderline, 2),
                            "pauschbetrag": cmp_["pauschbetrag"], "itemise": cmp_["itemise"]},
+        "support": support, "support_total": round(support_total, 2), "household": house, "assumed": assumed,
         "vorsorge": v, "estimate": est, "kap_refund": kap_refund,
         "total_range": [round(est["refund_range"][0] + kap_refund, 2), round(est["refund_range"][1] + kap_refund, 2)],
         "sensitivity": sens,
@@ -190,7 +278,8 @@ def compute(year, private_dir):
         opened.append(str(err))
     tax_file = private_dir / "my-tax-data.md"
     if tax_file.is_file():
-        out["crosscheck"] = consistency.check(tax_file.read_text(encoding="utf-8"), dv)
+        answers = tax_file.read_text(encoding="utf-8")
+        out["crosscheck"] = consistency.check(answers, dv) + consistency.check_inputs(answers, inp)
         r = intake.check(tax_file)
         if r["unanswered"] or r["to_confirm"] or r["unknown"]:
             opened.append(f"Intake: {len(r['unanswered'])} unanswered, {len(r['to_confirm'])} to confirm, "
@@ -233,7 +322,10 @@ def to_markdown(s):
     L += ["", "## Other deductions",
           f"- Vorsorge deductible: {_eur(s['vorsorge']['total_deductible'])}",
           f"- Children: {est['certain_only'].get('guenstigerpruefung') or 'none'} is better (Finanzamt checks)",
-          "", "## Result",
+          *[f"- Support for {u['name']}: {_eur(u['deductible'])} deductible of {_eur(u['paid'])} paid" for u in s["support"]],
+          *([f"- Household services and craftsmen: {_eur(s['household']['total_tax_reduction'])} directly off the tax"]
+            if s["household"] else []),
+          "", "## Result", *[f"- **ASSUMED:** {a}" for a in s["assumed"]],
           f"- Taxable income (zvE), certain only: {est['certain_only']['zve']:,} EUR; income tax "
           f"{est['certain_only']['income_tax']:,} EUR",
           f"- Wage part: {_eur(est['refund_range'][0])} to {_eur(est['refund_range'][1])} "

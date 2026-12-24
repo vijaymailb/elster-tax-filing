@@ -4,6 +4,8 @@ A Claude-powered helper for employees in Germany preparing their income tax retu
 
 Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein. This is a free, open-source project; it does not offer tax services, and you remain responsible for your own return. Check amounts against official sources before submitting.
 
+**New here?** Follow the step-by-step [user guide](docs/USER_GUIDE.md). Changes per version are in the [changelog](CHANGELOG.md).
+
 ## What it can do
 - **Tax years 2023 to 2026:** deadlines for each year (mandatory filers and the 4-year voluntary window, moved off weekends and holidays), year-specific figures and the correct income tax tariff for each.
 - **Intake and scoping:** interviews you about your year, screens for out-of-scope situations first, and shows deadline status (regular, with advisor, voluntary-filing window, late-filing penalty). A new year can carry over answers that rarely change, for you to confirm.
@@ -11,11 +13,11 @@ Not tax advice. Not a replacement for a Steuerberater or Lohnsteuerhilfeverein. 
 - **Documents check:** compares what you have with what you need and says where to get the rest (employer, insurer, ELSTER Belegabruf, bank).
 - **Deductions with conditions and proof:** Werbungskosten, Sonderausgaben, Vorsorgeaufwendungen, haushaltsnahe Aufwendungen, Kinder, Spenden, grouped by ELSTER Anlage.
 - **Calculators (deterministic, unit-tested):** commute allowance (minus a tax-free Jobticket), home-office flat rate and home-office days, work equipment (GWG limit, digital assets, AfA, work share), itemised Werbungskosten versus the Pauschbetrag, Vorsorge from the certificate, taxable income with the Kindergeld versus Kinderfreibetrag check, capital income taxed by a German bank (Anlage KAP), household and craftsman tax reduction, and maintenance for needy relatives including abroad.
-- **One-step estimate:** `summary` runs every calculator from your files and writes a refund range with sensitivity (office days, per 100 EUR of deductions) and a list of open items. It is an approximation, not a promise.
+- **One-step estimate:** `summary` runs every calculator from your files and writes a refund range with sensitivity (office days, per 100 EUR of deductions) and a list of open items. It covers a second earner, household services, craftsmen and support for relatives, and marks every important fact that is missing as ASSUMED. It is an approximation, not a promise.
 - **Joint filing:** explains Zusammenveranlagung and its conditions, asks about the spouse's residence and income, and compares joint (Splitting) with separate assessment.
 - **Your situation:** a German salary paid into a non-German SEPA account is treated as normal wage income; support for parents abroad is handled in Anlage Unterhalt.
 - **ELSTER sheet, walkthrough and final review:** `elster-sheet` writes a tick-box list of what to type into which form; then an independent check of your prepared figures before you submit.
-- **Privacy checks:** a git pre-commit hook and a CI step block committing personal files, PDFs, a Steuer-ID or an IBAN.
+- **Privacy checks:** a git pre-commit hook and a CI step block committing personal files, PDFs, images, Word files, a Steuer-ID or an IBAN.
 
 ## What it cannot do
 - It does not log in to ELSTER, file, or submit anything, and it cannot see your ELSTER screen. You enter and send everything yourself.
@@ -85,14 +87,14 @@ Tests: `python -m unittest discover -s tests -t .`
 Supported documents: `read-pdf` needs PDFs with a text layer (for example the employer's certificate printout or an online-shop invoice). `extract` takes PDF (up to ~30 MB) and JPG/PNG/WEBP/GIF (up to ~5 MB); convert iPhone HEIC photos to JPG first.
 
 ## Tool reference
-- `read-pdf` reads the certificate by the printed label next to each value (line numbers change between years) and invoices (date, total, description, a household or possible-work-equipment hint). `--write-documents` fills only empty lines of `private/documents.md`, never overwrites, reports conflicts and refuses a certificate from another year.
-- `summary` reads `private/inputs.md`, `private/documents.md` and `private/my-tax-data.md`; a missing fact becomes an open item, never a guess. Filing costs count up to 100 EUR (simplification rule, reported); account fees and equipment are borderline.
-- `elster-sheet` lists raw facts as ELSTER asks for them (days, km, the Jobticket amount, which ELSTER subtracts itself) for Hauptvordruck, Anlage N, Vorsorgeaufwand, Kind and KAP.
+- `read-pdf` reads the certificate by the printed label next to each value (line numbers change between years) and invoices (date, total, every item with its amount, a household or possible-work-equipment hint). `--write-documents` fills only empty lines of `private/documents.md`, never overwrites, reports conflicts and refuses a certificate from another year.
+- `summary` reads `private/inputs.md`, `private/documents.md` and `private/my-tax-data.md`; a missing fact becomes an open item. Missing household facts (joint, children, Kindergeld months, church tax) are marked ASSUMED in the result; unreadable, negative or misspelt lines are errors. Spouse wages, household services, craftsmen and support for relatives have their own lines in the template. Filing costs count up to 100 EUR (simplification rule, reported); account fees and equipment are borderline.
+- `elster-sheet` lists raw facts as ELSTER asks for them (days, km, the Jobticket amount, which ELSTER subtracts itself) for Hauptvordruck, Anlage N (one per earner), Vorsorgeaufwand, Kind, KAP, Unterhalt and Haushaltsnahe Aufwendungen.
 - `calc estimate` gives a range with certain versus borderline deductions, Kindergeld versus Kinderfreibetrag, optional KAP and the effect of 100 EUR more deductions.
 - `calc zve` rough taxable income with the Kindergeld versus Kinderfreibetrag check; `calc refund --kindergeld-addback` for the result.
 - `deadline` filing deadline status; a deadline on a weekend or public holiday moves to the next working day (§ 108 Abs. 3 AO); `--state XX` adds the Bundesland's holidays.
-- `new-year` archives `private/my-tax-data.md` and `private/documents.md` by year; `--carry` copies answers that rarely change (marriage, children's birth dates, church tax), marked for confirmation. `intake-sync` adds new template questions to an old file; `intake-set` records one answer or a whole section.
-- `crosscheck` finds conflicts between your typed answers and your documents (documents win): a documents file from another tax year, Steuerklasse and amounts, a Kinderfreibetrag count on the certificate that does not match your children, a Kindergeld amount that does not fit the year's rate, a Bundesland mismatch, children's birth dates, equipment or internet claims without home days, commute-benefit conflicts and implausible certificate lines.
+- `new-year` archives `private/my-tax-data.md`, `private/documents.md` and `private/inputs.md` by year and starts new ones; `--carry` copies answers that rarely change (marriage, children's birth dates, church tax), marked for confirmation. `intake-sync` adds new template questions to an old file; `intake-set` records one answer or a whole section.
+- `crosscheck` compares your typed answers with your documents (documents win) and with `private/inputs.md`: a documents file from another tax year, Steuerklasse and amounts, a Kinderfreibetrag count on the certificate that does not match your children, a Kindergeld amount that does not fit the year's rate, a Bundesland mismatch, children's birth dates, equipment or internet claims without home days, commute-benefit conflicts and implausible certificate lines.
 - `pii-scan` checks tracked (or with `--staged`, staged) files for personal data; `figures-check` reports missing figures or deadlines for this or last year.
 
 ## How it is built
@@ -112,8 +114,8 @@ Supported documents: `read-pdf` needs PDFs with a text layer (for example the em
 - Share screenshots in batches of 3-5, sharp and full-page. Ask the agent to show what it read and correct wrong numbers before they are saved to `private/my-tax-data.md`.
 - Agent rules (`CLAUDE.md`): it never asks for Steuer-ID, Steuernummer, IBAN or address; never writes personal data outside `private/`; never claims to file or submit anything; never invents figures or facts; flags out-of-scope income early; ends every answer with open items for you.
 - Permissions (`.claude/settings.json`): the agent may write only under `private/`; it may run the local `taxhelper` commands (`calc`, `summary`, `elster-sheet`, `read-pdf`, `crosscheck`, `deadline`, `intake-*`, `new-year`, `aggregate`, `pii-scan`, `figures-check`) without asking; the subagents are told exactly which of these they may run; `curl`, `wget`, `git push` and `git add -f` are denied; it may not run `extract` or `run` itself (you run them and confirm); web access is limited to elster.de, bundesfinanzministerium.de, gesetze-im-internet.de and bzst.de.
-- Agent hook (`.claude/hooks/guard.py`): blocks writing a Steuer-ID or IBAN of any country (checksum validated) outside `private/`, staging or committing `private/` in any spelling (`private`, `./private`, `private/x`), network commands or Python network libraries used together with `private/`, and shell commands containing a Steuer-ID or IBAN unless they only write into `private/`.
-- Limits: the agent hook and permissions are enforced by Claude Code and the Agent SDK. Other apps may not apply them, so rely on your own care. The hook is pattern-based (it does not stop you pasting something into chat) and does not check files the agent reads.
+- Agent hook (`.claude/hooks/guard.py`): blocks writing a Steuer-ID or IBAN of any country (checksum validated) outside `private/`, staging or committing `private/` in any spelling (`private`, `./private`, `private/x`), network commands or Python network libraries used together with `private/`, shell commands containing a Steuer-ID or IBAN unless they only write into `private/`, copying, moving, packing or redirecting `private/` content to another folder, forced `git add`, `git stash --all`, and commits that skip the pre-commit hook.
+- Limits: the agent hook and permissions are enforced by Claude Code and the Agent SDK. Other apps may not apply them, so rely on your own care. The hook is pattern-based: a script can still get around it, it does not stop you pasting something into chat, and it does not check files the agent reads.
 
 ### Python commands
 - `extract` and `run` ask `Send documents ... to the Anthropic API? [y/N]` before anything is uploaded. `--yes` skips the prompt; do not use it unless you have already redacted your files.
@@ -122,7 +124,7 @@ Supported documents: `read-pdf` needs PDFs with a text layer (for example the em
 
 ### Git and GitHub
 - Everything personal lives in `private/` (git-ignored: `private/*`, plus `*.pdf`, `*.xlsx`, `*.csv`, `.env`). Keep documents inside `private/`; image files outside it are not ignored.
-- Enable the pre-commit hook once per clone: `git config core.hooksPath .githooks`. It runs `python -m taxhelper pii-scan --staged` and blocks files under `private/`, PDFs and spreadsheets, and any valid Steuer-ID (structure and check digit) or IBAN (public example IBANs are allowed). CI runs the same scan on every push.
+- Enable the pre-commit hook once per clone: `git config core.hooksPath .githooks`. It runs `python -m taxhelper pii-scan --staged` and blocks files under `private/`, PDFs, spreadsheets, Word files, images, e-mails and archives, and any valid Steuer-ID (structure and check digit, with or without spaces) or IBAN (public example IBANs are allowed). It cannot recognise names, addresses or amounts, so still look at what you commit. CI runs the same scan on every push.
 - Before your first commit, set your identity to your GitHub noreply address with your real numeric ID (GitHub settings, Emails): `git config user.email "<ID>+<username>@users.noreply.github.com"`. A wrong ID can credit commits to another account.
 - Run `git status` before every commit and make sure nothing from `private/` appears. Never include personal data in pull requests.
 
@@ -145,6 +147,8 @@ knowledge/                 intake protocol, checklists, deductions, ELSTER form 
 private/                   your data, git-ignored (only README.md is tracked)
 tests/                     unit tests (fictional data only)
 examples/                  fictional sample data
+docs/USER_GUIDE.md         step-by-step guide with troubleshooting
+CHANGELOG.md               changes per version
 UPDATING.md                yearly refresh checklist
 ```
 

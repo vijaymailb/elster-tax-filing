@@ -118,21 +118,47 @@ def _date(text):
     return f"{y}-{int(mo):02d}-{int(d):02d}" if mo else None
 
 
+ROW = re.compile(r"^(?P<d>.+?)\s+(?P<q>\d+)\s+-?\d[\d.]*,\d{2}\s*€.*?(?P<g>-?\d[\d.]*,\d{2})\s*€\s*$")
+
+
+def _kind(text):
+    low = text.lower()
+    if any(h in low for h in HOUSEHOLD):
+        return "household"
+    return "possible work equipment" if any(re.search(rf"\b{re.escape(w)}\b", low) for w in WORK) else "unclear"
+
+
+def _clean(text):
+    from . import pii
+    text = pii.mask(text, pii.find_steuer_ids(text), "[ID]")
+    return pii.mask(REDACT.sub("[ID]", text), pii.find_ibans(REDACT.sub("[ID]", text)), "[IBAN]")[:90]
+
+
 def parse_invoice(text):
+    """Date, total and, when the invoice has a table with a price per line, every item with its own amount."""
     total = None
     for label in ("Zahlbetrag", "Gesamtpreis", "Rechnungsbetrag", "Gesamtbetrag", "Endbetrag", "Summe", "Total"):
         m = re.search(label + r"\D{0,15}?(-?\d[\d.]*,\d{2})", text)
         if m:
             total = consistency.num(m.group(1))
             break
-    desc = None
+    desc, items = None, []
     m = re.search(r"Beschreibung[^\n]*\n(?:\([^\n]*\n)?([^\n]+)", text)
     if m:
         desc = re.split(r"\s+\d+\s+\d[\d.]*,\d{2}\s*€", m.group(1))[0].strip()
-    low = (desc or text).lower()
-    kind = "household" if any(h in low for h in HOUSEHOLD) else ("possible work equipment" if any(
-        re.search(rf"\b{re.escape(w)}\b", low) for w in WORK) else "unclear")
-    return {"date": _date(text), "total_gross": total, "description": REDACT.sub("[ID]", desc or "")[:90], "kind": kind}
+        for line in text[m.start():].split("\n")[1:]:
+            if re.match(r"\s*(Gesamtpreis|Gesamtbetrag|Rechnungsbetrag|Summe|Total)\b", line):
+                break
+            row = ROW.match(line.strip())
+            if row:
+                items.append({"description": _clean(row.group("d")), "gross": consistency.num(row.group("g")),
+                              "kind": _kind(row.group("d"))})
+    kind = _kind(desc or text)
+    if len(items) > 1:
+        kind = "several items"
+        desc = f"{len(items)} items"
+    return {"date": _date(text), "total_gross": total, "description": _clean(desc or ""), "kind": kind,
+            "items": items if len(items) > 1 else []}
 
 
 def scan(paths):
@@ -168,6 +194,10 @@ def to_markdown(r, year=None):
             flag = "" if not year or not i["date"] or i["date"].startswith(str(year)) else f" (not in {year})"
             L.append(f"- {i['file']}: {i['description'] or '?'} | {i['total_gross']} EUR | {i['date']}{flag} | "
                      f"{i['kind']}")
+            for x in i.get("items", []):
+                L.append(f"  - {x['description']} | {x['gross']} EUR | {x['kind']}")
+            if i.get("items") and i["total_gross"] and abs(sum(x["gross"] for x in i["items"]) - i["total_gross"]) > 0.01:
+                L.append("  - The item prices do not add up to the total (discount or shipping): split it by hand.")
         L.append("")
     if r["skipped"]:
         L += ["## Skipped"] + [f"- {s}" for s in r["skipped"]]

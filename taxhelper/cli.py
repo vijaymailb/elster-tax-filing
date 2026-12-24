@@ -84,6 +84,7 @@ def main(argv=None):
     a.add_argument("--kirchensteuer", type=float, default=0, help="church tax withheld")
     a.add_argument("--church-rate", type=float, default=0, choices=[0, 0.08, 0.09], help="0, 0.08 (BY, BW) or 0.09")
     a.add_argument("--prepaid", type=float, default=0, help="other prepayments (Vorauszahlungen)")
+    a.add_argument("--tax-reduction", type=float, default=0, help="household tax reduction from calc household, EUR")
     a.add_argument("--kindergeld-addback", type=float, default=0, help="Kindergeld added back when the Kinderfreibetrag wins")
 
     a = cs.add_parser("zve", help="rough taxable income (zvE) from gross wages, with the Kindergeld/Kinderfreibetrag check")
@@ -91,6 +92,7 @@ def main(argv=None):
     a.add_argument("--gross", type=float, required=True, help="taxable gross wages of all earners together, EUR")
     a.add_argument("--werbungskosten", type=float, default=0, help="itemised work costs, EUR")
     a.add_argument("--earners", type=int, default=1, help="number of people with wages")
+    a.add_argument("--spouse-werbungskosten", type=float, default=0, help="itemised work costs of the second earner, EUR")
     a.add_argument("--joint", action="store_true")
     a.add_argument("--sonderausgaben", type=float, default=0, help="Sonderausgaben other than Vorsorge, EUR")
     a.add_argument("--vorsorge", type=float, default=0, help="deductible Vorsorge amount you computed, EUR")
@@ -137,6 +139,8 @@ def main(argv=None):
     a.add_argument("--joint", action="store_true")
     a.add_argument("--earners", type=int, default=1)
     a.add_argument("--certain-werbungskosten", type=float, default=0)
+    a.add_argument("--spouse-werbungskosten", type=float, default=0, help="itemised work costs of the second earner, EUR")
+    a.add_argument("--tax-reduction", type=float, default=0, help="household tax reduction from calc household, EUR")
     a.add_argument("--borderline-werbungskosten", type=float, default=0)
     a.add_argument("--sonderausgaben", type=float, default=0)
     a.add_argument("--vorsorge", type=float, default=0)
@@ -178,6 +182,7 @@ def main(argv=None):
     cc = sub.add_parser("crosscheck", help="find conflicts inside private/my-tax-data.md and against document values")
     cc.add_argument("--file", default=str(PRIVATE / "my-tax-data.md"))
     cc.add_argument("--docs-file", default=str(PRIVATE / "documents.md"), help="values from documents (used if it exists)")
+    cc.add_argument("--inputs-file", help="facts for the estimate (default: inputs.md next to --file, used if it exists)")
     for k in ("steuerklasse", "gross", "lohnsteuer", "soli", "kirchensteuer"):
         cc.add_argument(f"--doc-{k}", type=float, help=f"{k} as shown on the document")
 
@@ -241,12 +246,13 @@ def main(argv=None):
                 out = calc.refund(args.year, args.zve, joint=args.joint, withheld_lohnsteuer=args.lohnsteuer,
                                   withheld_soli=args.soli, withheld_kirchensteuer=args.kirchensteuer,
                                   church_rate=args.church_rate, other_prepaid=args.prepaid,
-                                  kindergeld_addback=args.kindergeld_addback)
+                                  kindergeld_addback=args.kindergeld_addback, tax_reduction=args.tax_reduction)
             elif args.what == "zve":
                 out = calc.zve(args.year, args.gross, werbungskosten=args.werbungskosten, wage_earners=args.earners,
                                joint=args.joint, sonderausgaben=args.sonderausgaben, vorsorge_deductible=args.vorsorge,
                                other_deductions=args.other_deductions, children=args.children,
-                               kindergeld_months=args.kindergeld_months, tax_free_wages=args.tax_free_wages)
+                               kindergeld_months=args.kindergeld_months, tax_free_wages=args.tax_free_wages,
+                               spouse_werbungskosten=args.spouse_werbungskosten)
             elif args.what == "commute-days":
                 from . import workdays
                 out = workdays.commute_days(args.year, args.state, vacation_days=args.vacation, sick_days=args.sick,
@@ -285,7 +291,8 @@ def main(argv=None):
                                     withheld_lohnsteuer=args.lohnsteuer, withheld_soli=args.soli,
                                     withheld_kirchensteuer=args.kirchensteuer, church_rate=args.church_rate,
                                     other_prepaid=args.prepaid, kap_interest=args.kap_interest,
-                                    kap_withheld=args.kap_withheld, kap_allowance_used=args.kap_allowance_used)
+                                    kap_withheld=args.kap_withheld, kap_allowance_used=args.kap_allowance_used,
+                                    spouse_werbungskosten=args.spouse_werbungskosten, tax_reduction=args.tax_reduction)
             elif args.what == "unterhalt":
                 out = calc.unterhalt(args.year, group=args.group, country=args.country, paid=args.paid,
                                      own_income=args.own_income, kv_pv_paid=args.kv_pv,
@@ -336,6 +343,11 @@ def main(argv=None):
                     if getattr(args, f"doc_{k}") is not None}
             filedocs.update(docs)
             findings = consistency.check(path.read_text(encoding="utf-8"), filedocs)
+            inputs_file = Path(args.inputs_file) if args.inputs_file else path.with_name("inputs.md")
+            if inputs_file.is_file():
+                from . import summary
+                findings += consistency.check_inputs(path.read_text(encoding="utf-8"),
+                                                     summary.parse_inputs(inputs_file.read_text(encoding="utf-8")))
             print(consistency.format_report(findings))
             return 1 if any(l == "CONFLICT" for l, _ in findings) else 0
         elif args.cmd == "summary":

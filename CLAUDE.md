@@ -29,14 +29,14 @@ Subagents in `.claude/agents/`: `tax-intake`, `deduction-finder`, `return-review
 ## Tools (deterministic, preferred over your own arithmetic)
 - The full list of calculators and their arguments is in `.claude/skills/calculate/SKILL.md` (`python -m taxhelper calc -h`). Always relay their `warnings`.
 - `calc tax` and `calc splitting` approximate tariff income tax only (no Soli or Kirchensteuer). `calc refund` and `calc estimate` add Soli and church tax and give a refund or additional payment; present them as estimates or ranges, never as the amount the Finanzamt will pay.
-- `python -m taxhelper summary --year Y` runs every calculator from `private/inputs.md`, `private/documents.md` and `private/my-tax-data.md` and writes `private/Y-summary.md`; prefer it over chaining calculators by hand. `elster-sheet` writes the ELSTER checklist. `read-pdf` reads text PDFs locally (nothing is uploaded) and can fill empty lines of `documents.md`.
-- `python -m taxhelper crosscheck` (conflicts in `private/my-tax-data.md` and against `private/documents.md`), `deadline`, `intake-check`, `intake-set`, `intake-sync`, `new-year`, `aggregate`, `pii-scan`, `figures-check`.
+- `python -m taxhelper summary --year Y` runs every calculator from `private/inputs.md`, `private/documents.md` and `private/my-tax-data.md` and writes `private/Y-summary.md`; prefer it over chaining calculators by hand. If the result shows ASSUMED lines, ask the user for those facts before quoting a figure. `elster-sheet` writes the ELSTER checklist. `read-pdf` reads text PDFs locally (nothing is uploaded) and can fill empty lines of `documents.md`.
+- `python -m taxhelper crosscheck` (conflicts in `private/my-tax-data.md`, against `private/documents.md` and against `private/inputs.md`), `deadline`, `intake-check`, `intake-set`, `intake-sync`, `new-year`, `aggregate`, `pii-scan`, `figures-check`.
 - Extraction (`extract`, `run`) sends files to the Anthropic API and is run by the user after confirming; never run it yourself.
 - Figures live in `data/key_figures.json` (machine) and `knowledge/key-figures.md` (human); deadlines in `data/deadlines.json`. Keep them in sync.
 
 ## Data
 - Templates: `templates/my-tax-data.template.md` (to `private/my-tax-data.md`), `templates/documents.template.md` (to `private/documents.md`, certificate values entered once), `templates/inputs.template.md` (to `private/inputs.md`, stated facts for `summary`)
-- Knowledge: `knowledge/` (intake protocol, checklists, deductions, ELSTER form map, figures)
+- Knowledge: `knowledge/` (intake protocol, checklists, deductions, ELSTER form map, figures); `docs/USER_GUIDE.md` is the user's step-by-step guide
 
 ## Disclaimer to show once per session
 This is a general self-help guide, not tax or legal advice. Verify amounts against official sources before submitting.

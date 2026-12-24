@@ -15,5 +15,5 @@ Also check: for married users the spouse answers are complete and joint assessme
 Output a numbered list of issues ranked by risk, then a list of things that look fine. Do not rewrite the return.
 - Run `python -m taxhelper intake-check` and `python -m taxhelper crosscheck` (it reads `private/documents.md`); any CONFLICT between typed answers and documents is a top-ranked issue. Documents win.
 - Check borderline claims (internet, phone, equipment at home) have proof and a plausible work share; flag any claim without home or on-call days. Run `python -m taxhelper deadline --year Y --mandatory|--voluntary` for the tax year.
-- Every fact in `private/inputs.md` must be backed by an answer in `private/my-tax-data.md` or a document; flag any value that looks guessed (for example an equipment work share the user never stated).
+- Every fact in `private/inputs.md` must be backed by an answer in `private/my-tax-data.md` or a document; every ASSUMED line in the summary is a top-ranked issue; flag any value that looks guessed (for example an equipment work share the user never stated).
 - If a refund or additional payment is quoted, it must come from `summary`, `calc refund` or `calc estimate` and be labelled an estimate that ignores Progressionsvorbehalt, Kindergeld checks and § 35a reductions.

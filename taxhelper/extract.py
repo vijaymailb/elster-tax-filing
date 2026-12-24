@@ -9,6 +9,8 @@ import os
 import re
 from pathlib import Path
 
+from . import pii
+
 MODEL = os.environ.get("TAXHELPER_MODEL", "claude-sonnet-5-6")
 DOC_TYPES = ["lohnsteuerbescheinigung", "invoice", "donation_receipt", "insurance_statement",
              "unterhalt_payment", "other"]
@@ -19,20 +21,11 @@ MAX_IMAGE_BYTES = 5 * 1024 * 1024
 MAX_PDF_BYTES = 30 * 1024 * 1024
 
 STEUER_ID = re.compile(r"(?<!\d)[1-9]\d{10}(?!\d)")  # a Steuer-ID never starts with 0
-IBAN_CANDIDATE = re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]){11,30}\b", re.I)
-
-
-def _iban_ok(candidate):
-    """ISO 13616 mod-97 check, so only real IBANs (any country) are masked."""
-    s = re.sub(r"\s", "", candidate).upper()
-    if not 15 <= len(s) <= 34:
-        return False
-    digits = "".join(str(int(c, 36)) for c in s[4:] + s[:4])
-    return int(digits) % 97 == 1
 
 
 def mask_iban(text):
-    return IBAN_CANDIDATE.sub(lambda m: "[REDACTED-IBAN]" if _iban_ok(m.group(0)) else m.group(0), text)
+    return pii.mask(text, pii.find_ibans(text), "[REDACTED-IBAN]")
+
 
 TOOL = {
     "name": "record_document",
@@ -71,6 +64,7 @@ Call record_document exactly once."""
 def redact(obj):
     """Recursively mask Steuer-ID and IBAN patterns in strings."""
     if isinstance(obj, str):
+        obj = pii.mask(obj, pii.find_steuer_ids(obj), "[REDACTED-ID]")  # also the spaced form
         return mask_iban(STEUER_ID.sub("[REDACTED-ID]", obj))
     if isinstance(obj, list):
         return [redact(x) for x in obj]

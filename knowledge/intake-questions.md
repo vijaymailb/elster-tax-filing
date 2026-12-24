@@ -74,4 +74,4 @@ The master list of questions is `templates/my-tax-data.template.md` (sections A 
 ## Tools for these cases
 `calc vorsorge`, `calc kap`, `calc equipment`, `calc estimate` (range with certain versus borderline deductions), `deadline`, `new-year`, `intake-set` (one answer, or `--section X --all` for a whole section the user excluded), `intake-sync`, `read-pdf`, `summary`, `elster-sheet`.
 When the template changes, run `python -m taxhelper intake-sync` to add the new questions to an existing file; answer them, then run `intake-check`.
-Facts for the estimate (office, vacation and sick days, km, equipment with work share, filing costs, interest) go into `private/inputs.md` (template `templates/inputs.template.md`) exactly as the user stated them; `summary` turns them into the estimate.
+Facts for the estimate (office, vacation and sick days, km, equipment with work share, filing costs, interest, household services and craftsman labour, support for relatives, a spouse's wages) go into `private/inputs.md` (template `templates/inputs.template.md`) exactly as the user stated them; `summary` turns them into the estimate.

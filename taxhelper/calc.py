@@ -1,4 +1,6 @@
 """Deterministic calculations. No LLM involved. Every result lists figures that are not fully verified."""
+from datetime import datetime
+
 from . import laender
 from .figures import Figures
 
@@ -39,6 +41,19 @@ def commute(year, km_one_way, days, uses_car=True, employer_benefit=0.0):
             "per_day": _r(per_day), "km_counted": km, "days": days, "note": cap_note, "warnings": warnings}
 
 
+def _iso_date(name, value):
+    """YYYY-MM-DD from 2026-03-16 or 16.03.2026; '' when missing; an unreadable date is an error, never a silent 0."""
+    v = str(value or "").strip()
+    if not v:
+        return ""
+    for fmt in ("%Y-%m-%d", "%d.%m.%Y"):
+        try:
+            return datetime.strptime(v, fmt).date().isoformat()
+        except ValueError:
+            continue
+    raise ValueError(f"{name}: cannot read the date '{v}'. Use YYYY-MM-DD or DD.MM.YYYY.")
+
+
 def equipment(year, items):
     """Work equipment (Arbeitsmittel) deductible in `year`. items: list of dicts with name, gross (EUR incl. VAT),
     date (YYYY-MM-DD), share (work share 0..1, required: never guessed), optional vat (default 0.19),
@@ -62,7 +77,9 @@ def equipment(year, items):
         if not 0 <= share <= 1:
             raise ValueError(f"{name}: share must be between 0 and 1 (got {share}).")
         vat = float(it.get("vat", 0.19))
-        bought = str(it.get("date", ""))
+        if not 0 <= vat < 1:
+            raise ValueError(f"{name}: vat must be a rate such as 0.19 (got {vat}).")
+        bought = _iso_date(name, it.get("date"))
         row = {"name": name, "gross": _r(gross), "share": share, "date": bought, "deductible": 0.0}
         y = int(bought[:4]) if bought[:4].isdigit() else None
         net = gross / (1 + vat)
@@ -81,6 +98,8 @@ def equipment(year, items):
             row["deductible"] = _r(gross * share)
         else:
             life = it.get("life_years")
+            if life is not None and float(life) <= 0:
+                raise ValueError(f"{name}: useful life must be more than 0 years (got {life}).")
             if not life:
                 raise ValueError(f"{name}: net price {net:.2f} EUR is above the GWG limit of {limit} EUR; give "
                                  "life_years from the AfA table or mark it digital if it is computer hardware/software.")
@@ -225,7 +244,7 @@ def unterhalt(year, group=None, country=None, paid=0.0, own_income=0.0, kv_pv_pa
 
 
 def refund(year, zve, joint=False, withheld_lohnsteuer=0.0, withheld_soli=0.0, withheld_kirchensteuer=0.0,
-           church_rate=0.0, other_prepaid=0.0, kindergeld_addback=0.0):
+           church_rate=0.0, other_prepaid=0.0, kindergeld_addback=0.0, tax_reduction=0.0):
     """Rough estimate of the result of the assessment: tax due minus what was already withheld.
 
     zve: taxable income (zvE). With joint=True it is the couple's joint taxable income (Splitting).
@@ -239,7 +258,10 @@ def refund(year, zve, joint=False, withheld_lohnsteuer=0.0, withheld_soli=0.0, w
     if church_rate not in (0, 0.08, 0.09):
         raise ValueError("church_rate must be 0, 0.08 or 0.09")
     f = Figures(year)
+    _non_negative(tax_reduction=tax_reduction)
     tax = 2 * _tarif(f, int(zve) / 2) if joint else _tarif(f, zve)
+    reduction = min(tax_reduction, tax)  # par. 35a reduces the tax itself, at most to 0
+    tax -= reduction
     freigrenze = f.get("soli_freigrenze_joint" if joint else "soli_freigrenze_single")
     soli = 0.0 if tax <= freigrenze else min(0.055 * tax, 0.119 * (tax - freigrenze))
     soli = int(soli * 100) / 100  # fractions of a cent are dropped (par. 4 SolzG)
@@ -248,11 +270,11 @@ def refund(year, zve, joint=False, withheld_lohnsteuer=0.0, withheld_soli=0.0, w
     paid = withheld_lohnsteuer + withheld_soli + withheld_kirchensteuer + other_prepaid
     warnings = f.warnings()
     warnings.append("Estimate only: uses the tariff on the zvE you give. It ignores Progressionsvorbehalt "
-                    "(wage replacement), Kindergeld/Kinderfreibetrag comparison, Tarifermaessigungen, and the household "
-                    "tax reductions (par. 35a), which reduce the tax directly. ELSTER's calculation is authoritative.")
+                    "(wage replacement), Kindergeld/Kinderfreibetrag comparison and Tarifermaessigungen; household tax "
+                    "reductions (par. 35a) count only if you enter them. ELSTER's calculation is authoritative.")
     if withheld_soli == 0 and soli > 0:
         warnings.append("No Soli withheld was entered but Soli is due on this income; check the Lohnsteuerbescheinigung.")
-    return {"income_tax": tax, "soli": _r(soli), "church_tax": _r(kist), "total_tax": _r(owed),
+    return {"income_tax": _r(tax) if reduction else tax, "tax_reduction": _r(reduction), "soli": _r(soli), "church_tax": _r(kist), "total_tax": _r(owed),
             "already_paid": _r(paid), "refund": _r(paid - owed),
             "result": "refund" if paid >= owed else "additional payment",
             "note": "Positive refund = money back; the sign flips for an additional payment. Not a promise of any amount.",
@@ -260,12 +282,13 @@ def refund(year, zve, joint=False, withheld_lohnsteuer=0.0, withheld_soli=0.0, w
 
 
 def zve(year, gross_wages, werbungskosten=0.0, wage_earners=1, joint=False, sonderausgaben=0.0,
-        vorsorge_deductible=0.0, other_deductions=0.0, children=0, kindergeld_months=12, tax_free_wages=0.0):
+        vorsorge_deductible=0.0, other_deductions=0.0, children=0, kindergeld_months=12, tax_free_wages=0.0,
+        spouse_werbungskosten=0.0):
     """Rough taxable income (zvE) from gross wages, plus the Guenstigerpruefung for children.
 
     gross_wages: taxable gross wages of all earners together (Lohnsteuerbescheinigung, taxable gross wage).
-    werbungskosten: all itemised work costs together; the Arbeitnehmer-Pauschbetrag applies per earner, so the
-    larger of the itemised total and wage_earners x Pauschbetrag is used (a rough rule if earners differ).
+    werbungskosten: itemised work costs of the first earner; spouse_werbungskosten: those of the second earner.
+    The Arbeitnehmer-Pauschbetrag applies to each earner separately, so the larger amount is taken per person.
     sonderausgaben: Sonderausgaben other than Vorsorge (donations, church tax paid, ...); the Pauschbetrag applies
     if lower (doubled for joint assessment).
     vorsorge_deductible: the deductible amount of pension, health and care contributions that YOU worked out
@@ -276,13 +299,18 @@ def zve(year, gross_wages, werbungskosten=0.0, wage_earners=1, joint=False, sond
     _non_negative(gross_wages=gross_wages, werbungskosten=werbungskosten, sonderausgaben=sonderausgaben,
                   vorsorge_deductible=vorsorge_deductible, other_deductions=other_deductions,
                   children=children, kindergeld_months=kindergeld_months, tax_free_wages=tax_free_wages)
-    if wage_earners < 1 or int(wage_earners) != wage_earners:
-        raise ValueError("wage_earners must be a whole number >= 1")
+    _non_negative(spouse_werbungskosten=spouse_werbungskosten)
+    if wage_earners not in (1, 2):
+        raise ValueError("wage_earners must be 1 or 2")
+    if wage_earners == 2 and not joint:
+        raise ValueError("Two earners need joint assessment; otherwise estimate each person separately.")
+    if spouse_werbungskosten and wage_earners != 2:
+        raise ValueError("spouse_werbungskosten needs wage_earners=2.")
     if kindergeld_months > 12 * max(children, 1):
         raise ValueError("kindergeld_months is the months per child (0 to 12)")
     f = Figures(year)
-    pausch = f.get("arbeitnehmer_pauschbetrag") * wage_earners
-    wk = max(werbungskosten, pausch)
+    pausch = f.get("arbeitnehmer_pauschbetrag")
+    wk = max(werbungskosten, pausch) + (max(spouse_werbungskosten, pausch) if wage_earners == 2 else 0)
     sa_p = f.get("sonderausgaben_pauschbetrag") * (2 if joint else 1)
     sa = max(sonderausgaben, sa_p)
     taxable_wages = max(gross_wages - tax_free_wages, 0)
@@ -402,7 +430,8 @@ def kap(year, interest, withheld_tax=None, joint=False, allowance_used=0.0, chur
 def estimate(year, gross_wages, joint=False, wage_earners=1, certain_werbungskosten=0.0, borderline_werbungskosten=0.0,
              sonderausgaben=0.0, vorsorge_deductible=0.0, other_deductions=0.0, children=0, kindergeld_months=12,
              tax_free_wages=0.0, withheld_lohnsteuer=0.0, withheld_soli=0.0, withheld_kirchensteuer=0.0,
-             church_rate=0.0, other_prepaid=0.0, kap_interest=0.0, kap_withheld=None, kap_allowance_used=0.0):
+             church_rate=0.0, other_prepaid=0.0, kap_interest=0.0, kap_withheld=None, kap_allowance_used=0.0,
+             spouse_werbungskosten=0.0, tax_reduction=0.0):
     """Two scenarios in one call: only certain deductions versus certain plus borderline ones.
 
     Runs zve, the Kindergeld versus Kinderfreibetrag check and the refund for each scenario and adds the optional
@@ -414,10 +443,11 @@ def estimate(year, gross_wages, joint=False, wage_earners=1, certain_werbungskos
                      ("_plus_100", certain_werbungskosten + borderline_werbungskosten + 100)):
         z = zve(year, gross_wages, werbungskosten=wk, wage_earners=wage_earners, joint=joint,
                 sonderausgaben=sonderausgaben, vorsorge_deductible=vorsorge_deductible, other_deductions=other_deductions,
-                children=children, kindergeld_months=kindergeld_months, tax_free_wages=tax_free_wages)
+                children=children, kindergeld_months=kindergeld_months, tax_free_wages=tax_free_wages,
+                spouse_werbungskosten=spouse_werbungskosten)
         r = refund(year, z["zve"], joint=joint, withheld_lohnsteuer=withheld_lohnsteuer, withheld_soli=withheld_soli,
                    withheld_kirchensteuer=withheld_kirchensteuer, church_rate=church_rate, other_prepaid=other_prepaid,
-                   kindergeld_addback=z.get("kindergeld_addback", 0))
+                   kindergeld_addback=z.get("kindergeld_addback", 0), tax_reduction=tax_reduction)
         out[name] = {"werbungskosten_used": z["werbungskosten_used"], "zve": z["zve"], "income_tax": r["income_tax"],
                      "soli": r["soli"], "refund": r["refund"], "guenstigerpruefung": z.get("guenstigerpruefung")}
         warnings = out.setdefault("warnings", [])

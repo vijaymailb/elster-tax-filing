@@ -226,6 +226,56 @@ def check(text, docs=None):
     return out
 
 
+def check_inputs(text, inputs):
+    """Compare private/inputs.md (facts used by `summary`) with the intake answers. Blank answers are skipped."""
+    items, out = intake.parse(text), []
+
+    def answer(*needles):
+        v = _get(items, *needles).strip()
+        return "" if v.lower() in intake.UNKNOWN else v
+
+    def differ(label, typed, used):
+        out.append(("CONFLICT", f"{label}: the intake says {typed}, but inputs.md uses {used}. Ask the user and fix one of them."))
+
+    year = re.search(r"20\d\d", answer("tax year"))
+    if year and inputs.get("tax_year") and int(year.group(0)) != inputs["tax_year"]:
+        differ("Tax year", year.group(0), inputs["tax_year"])
+    pref = answer("preferred assessment").lower()
+    if "joint" in inputs and pref.startswith(("joint", "separate")) and pref.startswith("joint") != inputs["joint"]:
+        differ("Assessment", pref.split()[0], "joint" if inputs["joint"] else "separate")
+    kids = answer("number of children")
+    if kids and "children" in inputs:
+        n = 0 if _no(kids) else num(kids)
+        if n is not None and int(n) != inputs["children"]:
+            differ("Children", int(n), inputs["children"])
+    emp = answer("spouse employment").lower()
+    if emp.startswith(("none", "n/a")) and inputs.get("spouse_gross"):
+        differ("Spouse wages", "no employment", f"{inputs['spouse_gross']:,.2f} EUR")
+    if emp.startswith(("employed", "yes")) and inputs.get("joint") and not inputs.get("spouse_gross"):
+        out.append(("CHECK", "The intake says the spouse is employed, but inputs.md has no spouse_gross."))
+    church = answer("church tax applies")
+    if church and "church_rate" in inputs and (_yes(church) or _no(church)) and _yes(church) != bool(inputs["church_rate"]):
+        differ("Church tax", church.split()[0], f"rate {inputs['church_rate']:g}")
+    for label, needle, key, tol in (("Office days", "commute working days", "office_days", 0.5),
+                                    ("Home-office days", "home office days", "home_office_days", 0.5),
+                                    ("Commute km", "commute one-way", "km_one_way", 0.5),
+                                    ("Interest", "interest, dividends", "kap_interest", 1)):
+        v = answer(needle)
+        n = num(v) if re.search(r"\d", v) else None
+        if n is not None and key in inputs and abs(n - inputs[key]) > tol:
+            differ(label, f"{n:g}", f"{inputs[key]:g}")
+    for label, needle, keys in (("Interest or dividends", "interest, dividends", ("kap_interest",)),
+                                ("Support for relatives", "do you support anyone", ("support",)),
+                                ("Craftsman invoices", "craftsman invoices", ("craftsman_labour",)),
+                                ("Household services", "cleaning, gardening", ("household_services",))):
+        v = answer(needle)
+        if v and not _no(v) and not any(inputs.get(k) for k in keys):
+            out.append(("CHECK", f"{label}: answered in the intake, but not in inputs.md ({', '.join(keys)}), so the estimate leaves it out."))
+        if v and _no(v) and any(inputs.get(k) for k in keys):
+            differ(label, "none", "an amount")
+    return out
+
+
 def format_report(findings):
     if not findings:
         return "No conflicts found by the automatic checks. This does not prove the answers are right."

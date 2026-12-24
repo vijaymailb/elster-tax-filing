@@ -18,6 +18,7 @@ Always check figures in key-figures.md. Keep proof for 1 year after receiving th
 - Health and care insurance, pension contributions, other insurances. Mostly transmitted electronically by insurers; verify pre-filled values.
 
 ## Haushaltsnahe Aufwendungen
+- Tenants: the yearly Nebenkostenabrechnung often contains caretaker, cleaning, garden or winter service. Ask the landlord for a statement of the labour share (Bescheinigung nach § 35a EStG).
 - Tax reduction (not deduction) on household services and craftsman labour costs. Bank transfer required; cash is not accepted. Only the labour cost portion counts. Check current limits at official sources.
 
 ## Unterhalt an bedürftige Angehörige (Anlage Unterhalt, § 33a Abs. 1 EStG), also parents abroad

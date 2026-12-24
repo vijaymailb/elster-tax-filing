@@ -132,7 +132,7 @@ Supported documents: `read-pdf` needs PDFs with a text layer (for example the em
 ### Python commands
 - `extract` and `run` ask `Send documents ... to the Anthropic API? [y/N]` before anything is uploaded. `--yes` skips the prompt; do not use it unless you have already redacted your files.
 - Output goes only to `private/`: `extracted/`, `summary.json`, `extracted-summary.md`, `report.md`, `local-extracted.md`, `YEAR-summary.md` and `YEAR-elster-sheet.md`. Steuer-ID and IBAN patterns are masked in the saved extraction JSON; `read-pdf` never reads name, address or IDs into its output.
-- Duplicate scans are counted once and flagged. Documents with low confidence (< 0.7), implausible numbers, missing labour cost, unconfirmed bank transfer or guessed work equipment are listed under "Needs manual review". Check those against the originals.
+- Duplicate scans are counted once and flagged. Documents with low confidence (< 0.7), implausible numbers, missing labour cost, unconfirmed bank transfer, guessed work equipment, no date or another tax year are listed under "Needs manual review". Check those against the originals.
 
 ### Git and GitHub
 - Everything personal lives in `private/` (git-ignored: `private/*`, plus `*.pdf`, `*.xlsx`, `*.csv`, `.env`). Keep documents inside `private/`; image files outside it are not ignored.

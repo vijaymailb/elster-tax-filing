@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+Fixed (only the optional Claude API flow: `extract`, `aggregate`, `run`)
+- Documents for another tax year were left out without a word; they are now listed under "Needs manual review".
+- Documents without a date or tax year are still counted, but flagged for you to check.
+- A damaged results file stopped `aggregate`; it is now skipped and named.
+
 ## 0.5.0
 Fixed
 - A missing certificate line (Lohnsteuer, pension, health or care insurance) is marked ASSUMED instead of silently counting as 0.

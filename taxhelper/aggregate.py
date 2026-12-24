@@ -9,11 +9,22 @@ def _n(v):
 
 
 def aggregate(extracted_dir, year=None):
-    recs = []
+    recs, notes = [], []
     for p in sorted(Path(extracted_dir).glob("*.json")):
-        recs.append(json.loads(p.read_text(encoding="utf-8")))
-    if year is not None:
-        recs = [r for r in recs if r.get("tax_year") in (None, int(year))]
+        try:
+            r = json.loads(p.read_text(encoding="utf-8-sig"))
+        except ValueError:  # damaged JSON or wrong encoding
+            r = None
+        if not isinstance(r, dict):
+            notes.append({"file": p.name, "warnings": [
+                "This results file is damaged and was skipped. Delete it and run `extract` again."]})
+            continue
+        if year is not None and r.get("tax_year") not in (None, int(year)):
+            notes.append({"file": r.get("source_file") or p.name, "warnings": [
+                f"Read as a document for tax year {r['tax_year']}, not {year}: not counted. If that is wrong, correct "
+                f"tax_year in private/extracted/{p.name}."]})
+            continue
+        recs.append(r)
     s = {"employment": {"brutto": 0.0, "lohnsteuer": 0.0, "soli": 0.0, "kirchensteuer": 0.0, "documents": 0,
                         "lohnersatz": 0.0, "an_rv": 0.0, "an_kv": 0.0, "an_pv": 0.0, "an_av": 0.0,
                         "steuerklassen": []},
@@ -21,7 +32,7 @@ def aggregate(extracted_dir, year=None):
          "unterhalt": {"by_person": {}, "excluded_not_bank_transfer": 0.0},
          "invoices": {"handwerker_labour": 0.0, "household_service_labour": 0.0,
                       "work_equipment": 0.0, "training": 0.0, "other": 0.0},
-         "needs_review": []}
+         "needs_review": notes}
     seen = {}
     for r in recs:
         f, t = r.get("fields") or {}, r.get("doc_type")
@@ -43,6 +54,13 @@ def aggregate(extracted_dir, year=None):
                 f"Dated {d}, not in tax year {year}. Deductions count in the year of payment; not counted here. "
                 "If it was paid in this year, correct the date in the extracted JSON."]})
             continue
+        payment = t in ("invoice", "donation_receipt", "unterhalt_payment")
+        dated = isinstance(d, str) and re.match(r"^\d{4}-", d)
+        if year is not None and r.get("tax_year") is None and t in (
+                "lohnsteuerbescheinigung", "insurance_statement", "invoice", "donation_receipt", "unterhalt_payment") \
+                and not (payment and dated):
+            s["needs_review"].append({"file": r.get("source_file"), "warnings": [
+                f"No date or tax year found; counted for {year}. Check the original and remove it if it belongs to another year."]})
         if t == "lohnsteuerbescheinigung":
             e = s["employment"]
             e["brutto"] += _n(f.get("brutto_arbeitslohn")); e["lohnsteuer"] += _n(f.get("lohnsteuer"))

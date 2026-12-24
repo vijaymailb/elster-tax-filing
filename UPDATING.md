@@ -7,6 +7,7 @@ GitHub workflow (`.github/workflows/figures-reminder.yml`) runs `python -m taxhe
 1. Check official sources first: ELSTER, Bundesfinanzministerium, EStG at gesetze-im-internet.de. Consumer guides only to cross-check.
 2. Add a new year block to `data/key_figures.json`. Do not overwrite earlier years. Every year block must have the same keys, including the income tax tariff (`tarif_*`, from the consolidated § 32a EStG of that year, e.g. https://www.buzer.de/32a_EStG.htm), the Grundfreibetrag and maintenance cap, Soli Freigrenze (§ 3 SolzG), Pauschbeträge, commute rates, Kindergeld and Kinderfreibetrag, the Vorsorge caps, the filing-costs simplification and the Ländergruppe factors.
 3. Status values: `verified` (statute or official publication read directly), `reported` (consumer guides), `unverified` (not checked). Add every source to `_sources`.
+   Add a `pension_share_YEAR` key for the new start year to every year block (§ 22 Nr. 1 EStG).
 4. Mirror the changes in `knowledge/key-figures.md` (one column per year).
 5. Add the new year to `data/deadlines.json` (regular, adviser, voluntary), with a source. Store the statutory date; `taxhelper/deadlines.py` applies the weekend and holiday shift itself.
 6. Update the BMF Ländergruppen list in `taxhelper/laender.py` (`SUPPORTED_YEARS`, `VERIFIED_YEARS` and the country data).

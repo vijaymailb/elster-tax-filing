@@ -9,7 +9,9 @@ from . import intake
 
 def num(s):
     """First number in a string, understanding 1.234,56 and 1,234.56. Returns None if none."""
-    m = re.search(r"\d[\d.,]*", s or "")
+    # thousands may be written with a space or apostrophe: 1 200,50 or 1'200.50
+    s = re.sub(r"(?<![\d.,])\d{1,3}(?:[ \u00a0\u202f'\u2019]\d{3})+(?!\d)", lambda g: re.sub(r"\D", "", g.group(0)), s or "")
+    m = re.search(r"\d[\d.,]*", s)
     if not m:
         return None
     t = m.group(0).rstrip(".,")
@@ -77,8 +79,11 @@ def check(text, docs=None):
         add("CHECK", "Steuerklasse 3 normally means the spouse has no or low income (class 5 for the spouse if both work). Check the spouse's class and income.")
     if klasse == 5 and spouse_emp.startswith(("none", "n/a")):
         add("CHECK", "Steuerklasse 5 normally pairs with a spouse in class 3 who works. Check.")
-    if klasse in (3, 5):
-        add("INFO", "Steuerklasse 3 or 5: filing is generally mandatory.")
+    if klasse in (3, 5) and spouse_emp.startswith(("employed", "yes")):
+        add("INFO", "Both spouses have wages with Steuerklasse 3 and 5: filing is mandatory (par. 46 Abs. 2 Nr. 3a EStG).")
+    if klasse == 3 and spouse_emp.startswith(("none", "n/a")) and _get(items, "filing is mandatory").lower().startswith("mandatory"):
+        add("CHECK", "Steuerklasse 3 alone does not make filing mandatory when the spouse has no wages. Check for another reason "
+                     "(par. 46 EStG), for example a Freibetrag, benefits above 410 EUR or a letter from the Finanzamt.")
     if s_klasse and klasse and s_klasse.strip().lower() not in ("n/a", "none", "unknown"):
         sk = num(s_klasse)
         if sk:
@@ -264,9 +269,20 @@ def check_inputs(text, inputs):
         n = num(v) if re.search(r"\d", v) else None
         if n is not None and key in inputs and abs(n - inputs[key]) > tol:
             differ(label, f"{n:g}", f"{inputs[key]:g}")
-    for label, needle, keys in (("Interest or dividends", "interest, dividends", ("kap_interest",)),
+    for label, needle, keys in (("Disability or care grade", "disability or care grade", ("disability", "care")),
+                                ("Second household or moving", "moving costs for work", ("second_home", "other_werbungskosten")),
+                                ("Pension", "pension or other retirement", ("pension",)),
+                                ("Union fees", "union or professional", ("union_fees", "other_werbungskosten")),
+                                ("First training or degree", "first degree", ("training", "other_werbungskosten")),
+                                ("Alimony or school fees", "alimony to an ex-spouse", ("alimony", "school_fees")),
+                                ("Medical costs", "medical costs", ("medical_costs",)),
+                                ("Care or funeral costs", "care costs or funeral", ("medical_costs",)),
+                                ("Childcare or school costs", "childcare or school", ("childcare", "school_fees")),
+                                ("Wage replacement", "wage replacement received", ("wage_replacement",)),
+                                ("Interest or dividends", "interest, dividends", ("kap_interest",)),
                                 ("Support for relatives", "do you support anyone", ("support",)),
                                 ("Craftsman invoices", "craftsman invoices", ("craftsman_labour",)),
+                                ("Household minijob", "minijob household", ("household_minijob",)),
                                 ("Household services", "cleaning, gardening", ("household_services",))):
         v = answer(needle)
         if v and not _no(v) and not any(inputs.get(k) for k in keys):

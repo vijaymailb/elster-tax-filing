@@ -41,13 +41,13 @@ def check(path, template=TEMPLATE):
     path = Path(path)
     if not path.is_file():
         raise ValueError(f"{path} not found. Copy templates/my-tax-data.template.md to private/my-tax-data.md first.")
-    items = parse(path.read_text(encoding="utf-8"))
+    items = parse(path.read_text(encoding="utf-8-sig"))
     if not items:
         raise ValueError(f"No question lines found in {path}. Use the format '- Question: answer'.")
     template = Path(template) if template else None
     missing = []
     if template and template.is_file():
-        order = [(s, l) for s, l, _ in parse(template.read_text(encoding="utf-8"))]
+        order = [(s, l) for s, l, _ in parse(template.read_text(encoding="utf-8-sig"))]
         have = {}
         for s, l, v in items:
             have.setdefault(l, v)
@@ -83,7 +83,7 @@ def format_report(r):
 
 
 def _template_questions(template=TEMPLATE):
-    return [(s, l) for s, l, _ in parse(Path(template).read_text(encoding="utf-8"))]
+    return [(s, l) for s, l, _ in parse(Path(template).read_text(encoding="utf-8-sig"))]
 
 
 def set_answer(path, match, value, section=None):
@@ -91,7 +91,7 @@ def set_answer(path, match, value, section=None):
     path = Path(path)
     if not path.is_file():
         raise ValueError(f"{path} not found.")
-    lines = path.read_text(encoding="utf-8").split("\n")
+    lines = path.read_text(encoding="utf-8-sig").split("\n")
     hits, sec = [], "(start)"
     for i, line in enumerate(lines):
         if line.startswith("## "):
@@ -105,6 +105,7 @@ def set_answer(path, match, value, section=None):
     if len(hits) > 1:
         raise ValueError("More than one question matches; use a longer text or --section: " +
                          "; ".join(l for _, l in hits[:5]))
+    value = " ".join(str(value).split())  # one line only, so an answer can never add or change other questions
     i, label = hits[0]
     lines[i] = f"- {label}: {value}"
     path.write_text("\n".join(lines), encoding="utf-8")
@@ -122,7 +123,7 @@ def set_section(path, section, value):
         raise ValueError(f"{path} not found.")
     if not value.strip():
         raise ValueError("A value is needed, for example 'none (user: whole section does not apply)'.")
-    lines = path.read_text(encoding="utf-8").split("\n")
+    lines = path.read_text(encoding="utf-8-sig").split("\n")
     sec, hits, sections = "(start)", [], set()
     for i, line in enumerate(lines):
         if line.startswith("## "):
@@ -140,6 +141,7 @@ def set_section(path, section, value):
         raise ValueError("More than one section matches: " + "; ".join(sorted(sections)))
     if next(iter(sections)).startswith(BULK_REFUSED):
         raise ValueError("Scope questions (section A) must be answered one by one.")
+    value = " ".join(value.split())
     for i, label in hits:
         lines[i] = f"- {label}: {value}"
     path.write_text("\n".join(lines), encoding="utf-8")
@@ -151,7 +153,7 @@ def sync(path, template=TEMPLATE):
     path = Path(path)
     if not path.is_file():
         raise ValueError(f"{path} not found.")
-    lines = path.read_text(encoding="utf-8").split("\n")
+    lines = path.read_text(encoding="utf-8-sig").split("\n")
     have = {l for _, l, _ in parse("\n".join(lines))}
     added, order = [], _template_questions(template)
     for idx, (sec, label) in enumerate(order):
@@ -172,10 +174,10 @@ def sync(path, template=TEMPLATE):
     return added
 
 
-def _archive(path, tag, force=False):
+def _archive(path, tag):
     dest = path.with_name(f"{path.stem}.{tag}{path.suffix}")
     n = 1
-    while dest.exists() and not force:
+    while dest.exists():
         n += 1
         dest = path.with_name(f"{path.stem}.{tag}-{n}{path.suffix}")
     path.replace(dest)
@@ -195,32 +197,34 @@ def new_year(year, private_dir, template=TEMPLATE, force=False, carry=False, doc
     private_dir.mkdir(exist_ok=True)
     target = private_dir / "my-tax-data.md"
     archived, old_items, tag = None, [], "previous"
-    if target.is_file() and target.read_text(encoding="utf-8").strip():
-        old_items = parse(target.read_text(encoding="utf-8"))
+    if target.is_file() and target.read_text(encoding="utf-8-sig").strip():
+        old_items = parse(target.read_text(encoding="utf-8-sig"))
         old_year = next((v for _, l, v in old_items if l.lower().startswith("tax year")), "")
         m = re.search(r"(20\d\d)", old_year or "")
         tag = m.group(1) if m else "previous"
-        archived = _archive(target, tag, force)
+        if tag == str(year) and not force:
+            raise ValueError(f"private/my-tax-data.md is already for {year}. Nothing was changed. Use --force to archive it and start again.")
+        archived = _archive(target, tag)
     docs_file = private_dir / "documents.md"
-    if docs_file.is_file() and docs_file.read_text(encoding="utf-8").strip():
+    if docs_file.is_file() and docs_file.read_text(encoding="utf-8-sig").strip():
         from . import docs as docmod
-        dtag = docmod.parse(docs_file.read_text(encoding="utf-8")).get("tax_year") or tag
+        dtag = docmod.parse(docs_file.read_text(encoding="utf-8-sig")).get("tax_year") or tag
         if str(dtag) != str(year):
-            _archive(docs_file, dtag, force)
+            _archive(docs_file, dtag)
     if not docs_file.exists() and Path(docs_template).is_file():
-        dt = Path(docs_template).read_text(encoding="utf-8").replace("- tax_year:", f"- tax_year: {int(year)}", 1)
+        dt = Path(docs_template).read_text(encoding="utf-8-sig").replace("- tax_year:", f"- tax_year: {int(year)}", 1)
         docs_file.write_text(dt, encoding="utf-8")
     inputs_file, inputs_template = private_dir / "inputs.md", Path(docs_template).with_name("inputs.template.md")
-    if inputs_file.is_file() and inputs_file.read_text(encoding="utf-8").strip():
-        ym = re.search(r"^\s*[-*]\s*tax_year\s*:\s*(20\d\d)", inputs_file.read_text(encoding="utf-8"), re.M)
+    if inputs_file.is_file() and inputs_file.read_text(encoding="utf-8-sig").strip():
+        ym = re.search(r"^\s*[-*]\s*tax_year\s*:\s*(20\d\d)", inputs_file.read_text(encoding="utf-8-sig"), re.M)
         itag = ym.group(1) if ym else tag
         if str(itag) != str(year):
-            _archive(inputs_file, itag, force)
+            _archive(inputs_file, itag)
     if not inputs_file.exists() and inputs_template.is_file():
-        it = inputs_template.read_text(encoding="utf-8").replace("- tax_year:", f"- tax_year: {int(year)}", 1)
+        it = inputs_template.read_text(encoding="utf-8-sig").replace("- tax_year:", f"- tax_year: {int(year)}", 1)
         inputs_file.write_text(it, encoding="utf-8")
     old = {l: v for _, l, v in old_items}
-    text = Path(template).read_text(encoding="utf-8")
+    text = Path(template).read_text(encoding="utf-8-sig")
     out = []
     for line in text.split("\n"):
         m = FIELD.match(line)

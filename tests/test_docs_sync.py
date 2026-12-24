@@ -66,7 +66,7 @@ class DocsSyncTests(unittest.TestCase):
 
     def test_inputs_template_matches_parser(self):
         keys = re.findall(r"^- ([a-z_]+):", (ROOT / "templates" / "inputs.template.md").read_text(encoding="utf-8"), re.M)
-        self.assertEqual(set(keys), set(summary.NUMERIC) | set(summary.FLAGS) | set(summary.TEXT) | {"item", "support"})
+        self.assertEqual(set(keys), set(summary.NUMERIC) | set(summary.FLAGS) | set(summary.TEXT) | {"item"} | set(summary.RECORDS))
 
     def test_documents_template_matches_parser(self):
         keys = re.findall(r"^- ([a-z_]+):", (ROOT / "templates" / "documents.template.md").read_text(encoding="utf-8"), re.M)
@@ -83,6 +83,14 @@ class DocsSyncTests(unittest.TestCase):
         self.assertEqual((r["joint"], len(r["items"]), len(r["support"])), (True, 1, 1))
         table = set(re.findall(r"`((?:spouse_|kap_|household_|craftsman_)[a-z_]+)`", guide))
         self.assertLessEqual(table, set(summary.NUMERIC))
+
+    def test_guides_only_name_existing_input_lines(self):
+        known = set(summary.NUMERIC) | set(summary.FLAGS) | set(summary.TEXT) | set(summary.RECORDS) | {"item", "spouse_"}
+        for name in ("USER_GUIDE.md", "BENUTZERHANDBUCH.md"):
+            text = (ROOT / "docs" / name).read_text(encoding="utf-8")
+            for row in re.findall(r"^\| [^|]+ \| (`[a-z_`, ]+.*)\|$", text.split("## 6.")[0], re.M):
+                for key in re.findall(r"`([a-z_]+)`", row):
+                    self.assertIn(key, known, f"{name}: {key}")
 
     def test_settings_cover_agent_commands(self):
         import json

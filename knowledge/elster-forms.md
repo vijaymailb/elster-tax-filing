@@ -11,6 +11,9 @@ Layouts change every year. Use ELSTER's on-screen help if a name differs.
 | Anlage Unterhalt | Maintenance for needy relatives, also abroad: one block per person (relationship, months, amounts paid, their own income and assets, country of residence) | Transfer records, recipient's declaration, proof of their income and assets |
 | Anlage Kind | Child data, care costs | Birth certificates, invoices |
 | Anlage Haushaltsnahe Aufwendungen | Household services, craftsman labour | Invoices + bank transfers |
+| Anlage Außergewöhnliche Belastungen | Medical costs, disability and care allowances (a child's disability allowance: Anlage Kind) | Receipts, refund letters, official notice |
+| Anlage R | Statutory pension, one per person | Rentenbezugsmitteilung (usually pre-filled) |
+| Anlage U / Anlage SO | Alimony paid (recipient signs Anlage U) / alimony received | Transfer records |
 | Anlage KAP | Capital income at a German bank: request to review the tax withheld, interest, tax and Soli withheld, Sparer-Pauschbetrag used | Bank's Steuerbescheinigung |
 
 `python -m taxhelper elster-sheet --year Y` writes `private/Y-elster-sheet.md`, a checklist of what to type where, from your own files.

@@ -33,6 +33,11 @@ def build(s):
     if "lohnsteuer" in d:
         L.append(f"- [ ] Lohnsteuer: {_eur(d['lohnsteuer'])}; Soli: {_eur(d.get('soli', 0))}; "
                  f"Kirchensteuer: {_eur(d.get('kirchensteuer', 0))} (pre-filled; compare)")
+    if d.get("certificates"):
+        L.append(f"- [ ] The amounts above are the total of {d['certificates']} certificates; ELSTER needs each one separately")
+    if inp.get("wage_replacement"):
+        L.append(f"- [ ] Lohnersatzleistungen (Elterngeld, Kurzarbeitergeld and similar): {_eur(inp['wage_replacement'])}; "
+                 "Kurzarbeitergeld goes into Anlage N, other benefits into the Hauptvordruck (often pre-filled)")
     c = w.get("commute")
     if c:
         L += [f"- [ ] Wege zwischen Wohnung und erster Taetigkeitsstaette: {c['days']} Arbeitstage, "
@@ -58,6 +63,16 @@ def build(s):
                  f"(paid in {y}; keep the invoice)")
     if w.get("account_fees"):
         L.append(f"- [ ] Weitere Werbungskosten: Kontofuehrungsgebuehren {_eur(w['account_fees'])} (flat amount)")
+    for h in w["second_homes"]:
+        x = h["inputs"]
+        L.append(f"- [ ] Doppelte Haushaltsfuehrung ({h['name']}): {x['months']:g} months, rent {_eur(x['rent'])} per month, "
+                 f"{x.get('trips', 0):g} trips home of {x.get('km', 0):g} km, meal days {x.get('meal_full_days', 0):g} full and "
+                 f"{x.get('meal_partial_days', 0):g} partial, other {_eur(x.get('other', 0))}, reimbursed {_eur(x.get('reimbursed', 0))}")
+    for t in w["business_trips"]:
+        L.append(f"- [ ] Reisekosten ({t['name']}): travel {_eur(t['travel'])}, lodging {_eur(t['lodging'])}, meals {_eur(t['meals'])}, "
+                 f"other {_eur(t['other'])}; reimbursed by the employer {_eur(t['reimbursed'])}")
+    if w["union_fees"]:
+        L.append(f"- [ ] Beitraege zu Berufsverbaenden (union fees): {_eur(w['union_fees'])}")
     if w.get("other_certain"):
         L.append(f"- [ ] Other work costs: {_eur(w['other_certain'])} (one line per cost, with proof)")
     L.append("")
@@ -84,7 +99,16 @@ def build(s):
         L += [f"## Anlage Kind - one per child ({n})",
               f"- [ ] Each child: name, birth date, Steuer-ID of the child (type in ELSTER), months in your household, "
               f"Kindergeld months ({inp.get('kindergeld_months', 12)})",
-              "- [ ] The Finanzamt compares Kindergeld with the Kinderfreibetrag itself; nothing to calculate", ""]
+              "- [ ] The Finanzamt compares Kindergeld with the Kinderfreibetrag itself; nothing to calculate"]
+        if inp.get("single_parent"):
+            L.append(f"- [ ] Entlastungsbetrag fuer Alleinerziehende: child registered with you, "
+                     f"{inp.get('single_parent_months', 12):g} months, no other adult in the household")
+        L += [f"- [ ] Freibetrag for a child in training away from home, {c['name']}: {c.get('months', 12):g} months" for c in inp["child_away"]]
+        L += [f"- [ ] Kinderbetreuungskosten, {c.get('name', 'child')}: {_eur(c['costs'])} (full cost; ELSTER works out the share)"
+              for c in inp["childcare"]]
+        L += [f"- [ ] Schulgeld, {c.get('name', 'child')}: {_eur(c['costs'])} (full amount without boarding, care and meals)"
+              for c in inp["school_fees"]]
+        L.append("")
 
     if inp.get("kap_interest"):
         L += ["## Anlage KAP (capital income at a German bank)",
@@ -99,6 +123,28 @@ def build(s):
         L += ["## Sonderausgaben", f"- [ ] Donations, church tax paid and similar: {_eur(inp['sonderausgaben'])} "
               "(one line per item, with receipts)", ""]
 
+    if inp["pension"]:
+        L += ["## Anlage R (pension) - one per person"]
+        L += [f"- [ ] {p.get('name', 'state pension')}: {_eur(p['amount'])} gross, start {p['start']:g}; health and care insurance "
+              f"{_eur(p.get('kv_pv', 0))} goes into Anlage Vorsorgeaufwand (usually pre-filled)" for p in inp["pension"]] + [""]
+    if inp["alimony"] or inp["training"]:
+        L += ["## Anlage Sonderausgaben"]
+        L += [f"- [ ] Unterhaltsleistungen an den geschiedenen Ehegatten ({a.get('name', 'ex-spouse')}): {_eur(a['paid'])}, their insurance "
+              f"{_eur(a.get('insurance', 0))}; attach or keep the signed Anlage U" for a in inp["alimony"]]
+        L += [f"- [ ] Berufsausbildungskosten ({x.get('name', 'you')}): {_eur(x['costs'])}" for x in inp["training"]] + [""]
+    if inp.get("alimony_received"):
+        L += ["## Anlage SO", f"- [ ] Unterhaltsleistungen received from your ex-spouse: {_eur(inp['alimony_received'])}", ""]
+    if inp.get("medical_costs") or s["disability"]:
+        L += ["## Anlage Aussergewoehnliche Belastungen"]
+        if inp.get("medical_costs"):
+            L.append(f"- [ ] Krankheitskosten and similar: {_eur(inp['medical_costs'])} after refunds (full amount; the Finanzamt "
+                     "subtracts your own burden)")
+        for p in inp["disability"]:
+            L.append(f"- [ ] Behinderten-Pauschbetrag, {p.get('name', 'person')}: " + ("helpless or blind" if p.get("helpless")
+                     else f"degree {p['degree']:g}") + f", travel flat rate: {p.get('travel', 'none')} (for a child: Anlage Kind)")
+        for c in inp["care"]:
+            L.append(f"- [ ] Pflege-Pauschbetrag, {c.get('name', 'person')}: care grade {c['grade']:g}, {c.get('caregivers', 1):g} carer(s)")
+        L.append("")
     if s["support"]:
         L += ["## Anlage Unterhalt - one block per person"]
         for u in s["support"]:
@@ -109,6 +155,8 @@ def build(s):
         L += ["## Anlage Haushaltsnahe Aufwendungen (labour cost only, paid by bank transfer)"]
         if inp.get("household_services"):
             L.append(f"- [ ] Haushaltsnahe Dienstleistungen (cleaning, caretaker, garden, winter service): {_eur(inp['household_services'])}")
+        if inp.get("household_minijob"):
+            L.append(f"- [ ] Haushaltsnahes Beschaeftigungsverhaeltnis (minijob): {_eur(inp['household_minijob'])}")
         if inp.get("craftsman_labour"):
             L.append(f"- [ ] Handwerkerleistungen: {_eur(inp['craftsman_labour'])}")
         L.append("")

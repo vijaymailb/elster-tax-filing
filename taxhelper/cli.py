@@ -57,6 +57,7 @@ def main(argv=None):
     a.add_argument("--other", type=float, default=0)
     a = cs.add_parser("household"); a.add_argument("--year", type=int, required=True)
     a.add_argument("--handwerker", type=float, default=0); a.add_argument("--services", type=float, default=0)
+    a.add_argument("--minijob", type=float, default=0, help="yearly cost of household help in a minijob, EUR")
 
     a = cs.add_parser("unterhalt", help="maintenance for one needy relative (Anlage Unterhalt); run once per person")
     a.add_argument("--year", type=int, required=True)
@@ -66,6 +67,55 @@ def main(argv=None):
     a.add_argument("--own-income", type=float, default=0, help="recipient's own income/benefits in EUR")
     a.add_argument("--kv-pv", type=float, default=0, help="health/care insurance you paid for the recipient, EUR")
     a.add_argument("--other-supporters", type=float, default=0, help="EUR others (siblings) paid the same person")
+    a.add_argument("--months", type=float, default=12, help="months in which you supported the person")
+
+    a = cs.add_parser("family", help="single-parent relief, childcare costs and school fees")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--single-parent", action="store_true", help="you live with your child and no other adult")
+    a.add_argument("--children", type=int, default=0)
+    a.add_argument("--months", type=float, default=12, help="months in which you were a single parent")
+    a.add_argument("--childcare", type=float, action="append", default=[], help="yearly cost of one child under 14, EUR; repeat per child")
+    a.add_argument("--school-fees", type=float, action="append", default=[], help="yearly private-school fee of one child, EUR; repeat per child")
+    a = cs.add_parser("medical", help="medical and similar costs above your own burden (zumutbare Belastung)")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--costs", type=float, required=True, help="costs you paid yourself after refunds, EUR")
+    a.add_argument("--income", type=float, required=True, help="gross wages minus Werbungskosten (minus single-parent relief), EUR")
+    a.add_argument("--joint", action="store_true"); a.add_argument("--children", type=int, default=0)
+    a = cs.add_parser("disability", help="disability and care allowances")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--person", action="append", default=[], help="name=Me,degree=50[,helpless][,share=0.5][,travel=general|severe]; repeat")
+    a.add_argument("--care", action="append", default=[], help="name=Mother,grade=3[,caregivers=2]; repeat")
+    a = cs.add_parser("second-home", help="second household for work (doppelte Haushaltsfuehrung)")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--months", type=float, required=True); a.add_argument("--rent", type=float, required=True, help="per month incl. utilities, EUR")
+    for k, h in (("trips", "trips home, at most one per week"), ("km", "one way between both homes"),
+                 ("meal-full-days", "full days away in the first 3 months"), ("meal-partial-days", "arrival and departure days in the first 3 months"),
+                 ("other", "furniture and moving costs, EUR"), ("reimbursed", "tax-free employer payments, EUR")):
+        a.add_argument(f"--{k}", type=float, default=0, help=h)
+    abroad = lambda q: (q.add_argument("--abroad", action="store_true"),  # noqa: E731
+                        q.add_argument("--full-rate", type=float, help="meal rate per full day abroad (BMF list)"),
+                        q.add_argument("--partial-rate", type=float, help="meal rate per partial day abroad (BMF list)"))
+    abroad(a)
+    a = cs.add_parser("business-trip", help="work trips: travel, lodging and meal rates")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--other-vehicle", action="store_true", help="motorcycle or similar instead of your own car")
+    for k, h in (("km", "all km driven with your own vehicle"), ("tickets", "train, flight, taxi, EUR"), ("lodging", "EUR"),
+                 ("full-days", "24 hours away"), ("partial-days", "arrival, departure or more than 8 hours"),
+                 ("breakfasts", "breakfasts the employer provided"), ("mains", "lunches and dinners the employer provided"),
+                 ("other", "parking, fees, EUR"), ("reimbursed", "tax-free employer payments, EUR")):
+        a.add_argument(f"--{k}", type=float, default=0, help=h)
+    abroad(a)
+    a = cs.add_parser("alimony", help="alimony to a divorced or separated spouse (Realsplitting)")
+    a.add_argument("--year", type=int, required=True); a.add_argument("--paid", type=float, required=True)
+    a.add_argument("--insurance", type=float, default=0, help="their basic health and care insurance you paid, EUR")
+    a = cs.add_parser("training", help="first vocational training or first degree")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--costs", type=float, action="append", required=True, help="costs of one person, EUR; repeat for the spouse")
+    a = cs.add_parser("pension", help="taxable part of a state pension (gesetzliche Rente)")
+    a.add_argument("--year", type=int, required=True)
+    a.add_argument("--amount", type=float, required=True, help="gross pension per year, EUR")
+    a.add_argument("--start", type=int, required=True, help="year the pension started")
+    a.add_argument("--allowance", type=float, help="tax-free amount from the last Steuerbescheid, EUR")
 
     a = cs.add_parser("tax", help="tariff income tax for a taxable income (zvE), one person")
     a.add_argument("--year", type=int, required=True); a.add_argument("--zve", type=float, required=True)
@@ -85,6 +135,8 @@ def main(argv=None):
     a.add_argument("--church-rate", type=float, default=0, choices=[0, 0.08, 0.09], help="0, 0.08 (BY, BW) or 0.09")
     a.add_argument("--prepaid", type=float, default=0, help="other prepayments (Vorauszahlungen)")
     a.add_argument("--tax-reduction", type=float, default=0, help="household tax reduction from calc household, EUR")
+    a.add_argument("--wage-replacement", type=float, default=0, help="Elterngeld, Kurzarbeitergeld etc. (Progressionsvorbehalt), EUR")
+    a.add_argument("--surcharge-zve", type=float, help="zvE after the Kinderfreibetrag, base for Soli and church tax")
     a.add_argument("--kindergeld-addback", type=float, default=0, help="Kindergeld added back when the Kinderfreibetrag wins")
 
     a = cs.add_parser("zve", help="rough taxable income (zvE) from gross wages, with the Kindergeld/Kinderfreibetrag check")
@@ -93,6 +145,10 @@ def main(argv=None):
     a.add_argument("--werbungskosten", type=float, default=0, help="itemised work costs, EUR")
     a.add_argument("--earners", type=int, default=1, help="number of people with wages")
     a.add_argument("--spouse-werbungskosten", type=float, default=0, help="itemised work costs of the second earner, EUR")
+    a.add_argument("--wage-replacement", type=float, default=0, help="Elterngeld, Kurzarbeitergeld etc. (Progressionsvorbehalt), EUR")
+    a.add_argument("--child-share", type=float, default=1, choices=[0.5, 1], help="0.5 for a parent filing alone who shares the allowance")
+    a.add_argument("--single-parent-relief", type=float, default=0, help="from calc family, EUR")
+    a.add_argument("--medical-costs", type=float, default=0, help="unreimbursed costs before the own burden, EUR")
     a.add_argument("--joint", action="store_true")
     a.add_argument("--sonderausgaben", type=float, default=0, help="Sonderausgaben other than Vorsorge, EUR")
     a.add_argument("--vorsorge", type=float, default=0, help="deductible Vorsorge amount you computed, EUR")
@@ -140,6 +196,10 @@ def main(argv=None):
     a.add_argument("--earners", type=int, default=1)
     a.add_argument("--certain-werbungskosten", type=float, default=0)
     a.add_argument("--spouse-werbungskosten", type=float, default=0, help="itemised work costs of the second earner, EUR")
+    a.add_argument("--wage-replacement", type=float, default=0, help="Elterngeld, Kurzarbeitergeld etc. (Progressionsvorbehalt), EUR")
+    a.add_argument("--child-share", type=float, default=1, choices=[0.5, 1], help="0.5 for a parent filing alone who shares the allowance")
+    a.add_argument("--single-parent-relief", type=float, default=0, help="from calc family, EUR")
+    a.add_argument("--medical-costs", type=float, default=0, help="unreimbursed costs before the own burden, EUR")
     a.add_argument("--tax-reduction", type=float, default=0, help="household tax reduction from calc household, EUR")
     a.add_argument("--borderline-werbungskosten", type=float, default=0)
     a.add_argument("--sonderausgaben", type=float, default=0)
@@ -159,7 +219,7 @@ def main(argv=None):
 
     dl = sub.add_parser("deadline", help="filing deadline status for a tax year (reported data)")
     dl.add_argument("--year", type=int, required=True)
-    dl.add_argument("--mandatory", action="store_true", help="filing is mandatory (for example Steuerklasse 3 or 5)")
+    dl.add_argument("--mandatory", action="store_true", help="filing is mandatory (for example both spouses with wages and Steuerklasse 3 and 5)")
     dl.add_argument("--voluntary", action="store_true")
     dl.add_argument("--adviser", action="store_true", help="filed through a Steuerberater or Lohnsteuerhilfeverein")
     dl.add_argument("--today", help="YYYY-MM-DD (default: today)")
@@ -167,6 +227,7 @@ def main(argv=None):
 
     ny = sub.add_parser("new-year", help="archive private/my-tax-data.md and start a new one for a tax year")
     ny.add_argument("--year", type=int, required=True)
+    ny.add_argument("--force", action="store_true", help="start again although the file is already for this year (it is archived)")
     ny.add_argument("--carry", action="store_true",
                     help="copy answers that rarely change, marked '(from YEAR, confirm)', for the user to confirm")
     isn = sub.add_parser("intake-sync", help="add template questions that are missing from private/my-tax-data.md")
@@ -202,7 +263,9 @@ def main(argv=None):
                     help="fill EMPTY lines of private/documents.md from the certificate (never overwrites)")
 
     ps = sub.add_parser("pii-scan", help="check files git would publish for personal data (used by the pre-commit hook and CI)")
+    ps.add_argument("--message", help="scan one text file, for example the commit message")
     ps.add_argument("--staged", action="store_true", help="scan staged files only (pre-commit)")
+    sub.add_parser("doctor", help="check the setup: Python, PDF reader, git hooks, private/ ignored, matching tax years")
     fc = sub.add_parser("figures-check", help="warn when key figures for the current or last tax year are missing")
     fc.add_argument("--today", help="YYYY-MM-DD (default: today)")
 
@@ -246,13 +309,16 @@ def main(argv=None):
                 out = calc.refund(args.year, args.zve, joint=args.joint, withheld_lohnsteuer=args.lohnsteuer,
                                   withheld_soli=args.soli, withheld_kirchensteuer=args.kirchensteuer,
                                   church_rate=args.church_rate, other_prepaid=args.prepaid,
-                                  kindergeld_addback=args.kindergeld_addback, tax_reduction=args.tax_reduction)
+                                  kindergeld_addback=args.kindergeld_addback, tax_reduction=args.tax_reduction,
+                                  surcharge_zve=args.surcharge_zve, wage_replacement=args.wage_replacement)
             elif args.what == "zve":
                 out = calc.zve(args.year, args.gross, werbungskosten=args.werbungskosten, wage_earners=args.earners,
                                joint=args.joint, sonderausgaben=args.sonderausgaben, vorsorge_deductible=args.vorsorge,
                                other_deductions=args.other_deductions, children=args.children,
                                kindergeld_months=args.kindergeld_months, tax_free_wages=args.tax_free_wages,
-                               spouse_werbungskosten=args.spouse_werbungskosten)
+                               spouse_werbungskosten=args.spouse_werbungskosten,
+                               wage_replacement=args.wage_replacement, child_share=args.child_share,
+                                    single_parent_relief=args.single_parent_relief, medical_costs=args.medical_costs)
             elif args.what == "commute-days":
                 from . import workdays
                 out = workdays.commute_days(args.year, args.state, vacation_days=args.vacation, sick_days=args.sick,
@@ -292,13 +358,40 @@ def main(argv=None):
                                     withheld_kirchensteuer=args.kirchensteuer, church_rate=args.church_rate,
                                     other_prepaid=args.prepaid, kap_interest=args.kap_interest,
                                     kap_withheld=args.kap_withheld, kap_allowance_used=args.kap_allowance_used,
-                                    spouse_werbungskosten=args.spouse_werbungskosten, tax_reduction=args.tax_reduction)
+                                    spouse_werbungskosten=args.spouse_werbungskosten, tax_reduction=args.tax_reduction,
+                                    wage_replacement=args.wage_replacement, child_share=args.child_share,
+                                    single_parent_relief=args.single_parent_relief, medical_costs=args.medical_costs)
+            elif args.what == "family":
+                out = calc.family(args.year, single_parent=args.single_parent, children=args.children, months=args.months,
+                                  childcare=args.childcare, school_fees=args.school_fees)
+            elif args.what == "medical":
+                out = calc.medical(args.year, args.costs, args.income, joint=args.joint, children=args.children)
+            elif args.what == "disability":
+                from . import summary
+                out = calc.disability(args.year, [summary._record("disability", x) for x in args.person],
+                                      [summary._record("care", x) for x in args.care])
+            elif args.what == "second-home":
+                out = calc.second_home(args.year, args.months, args.rent, trips=args.trips, km=args.km,
+                                       meal_full_days=args.meal_full_days, meal_partial_days=args.meal_partial_days,
+                                       other=args.other, reimbursed=args.reimbursed, abroad=args.abroad,
+                                       full_rate=args.full_rate, partial_rate=args.partial_rate)
+            elif args.what == "business-trip":
+                out = calc.business_trip(args.year, km=args.km, own_car=not args.other_vehicle, tickets=args.tickets, lodging=args.lodging,
+                                         full_days=args.full_days, partial_days=args.partial_days, breakfasts=args.breakfasts,
+                                         mains=args.mains, other=args.other, reimbursed=args.reimbursed, abroad=args.abroad,
+                                         full_rate=args.full_rate, partial_rate=args.partial_rate)
+            elif args.what == "alimony":
+                out = calc.alimony(args.year, args.paid, args.insurance)
+            elif args.what == "training":
+                out = calc.training(args.year, args.costs)
+            elif args.what == "pension":
+                out = calc.other_income(args.year, [{"amount": args.amount, "start": args.start, "allowance": args.allowance}])
             elif args.what == "unterhalt":
                 out = calc.unterhalt(args.year, group=args.group, country=args.country, paid=args.paid,
                                      own_income=args.own_income, kv_pv_paid=args.kv_pv,
-                                     other_supporters_paid=args.other_supporters)
+                                     other_supporters_paid=args.other_supporters, months=args.months)
             else:
-                out = calc.household(args.year, args.handwerker, args.services)
+                out = calc.household(args.year, args.handwerker, args.services, args.minijob)
             print(json.dumps(out, indent=2))
         elif args.cmd == "deadline":
             from . import deadlines
@@ -309,7 +402,7 @@ def main(argv=None):
                                               state=args.state), indent=2))
         elif args.cmd == "new-year":
             from . import intake
-            archived = intake.new_year(args.year, PRIVATE, carry=args.carry)
+            archived = intake.new_year(args.year, PRIVATE, carry=args.carry, force=args.force)
             from . import figures
             known = figures.coverage(__import__("datetime").date(args.year, 6, 1))["figure_years"]
             if args.year not in known:
@@ -342,12 +435,12 @@ def main(argv=None):
             docs = {k: getattr(args, f"doc_{k}") for k in ("steuerklasse", "gross", "lohnsteuer", "soli", "kirchensteuer")
                     if getattr(args, f"doc_{k}") is not None}
             filedocs.update(docs)
-            findings = consistency.check(path.read_text(encoding="utf-8"), filedocs)
+            findings = consistency.check(path.read_text(encoding="utf-8-sig"), filedocs)
             inputs_file = Path(args.inputs_file) if args.inputs_file else path.with_name("inputs.md")
             if inputs_file.is_file():
                 from . import summary
-                findings += consistency.check_inputs(path.read_text(encoding="utf-8"),
-                                                     summary.parse_inputs(inputs_file.read_text(encoding="utf-8")))
+                findings += consistency.check_inputs(path.read_text(encoding="utf-8-sig"),
+                                                     summary.parse_inputs(inputs_file.read_text(encoding="utf-8-sig")))
             print(consistency.format_report(findings))
             return 1 if any(l == "CONFLICT" for l, _ in findings) else 0
         elif args.cmd == "summary":
@@ -384,14 +477,20 @@ def main(argv=None):
                     return 1
         elif args.cmd == "pii-scan":
             from . import pii
-            findings = pii.scan(staged=args.staged)
+            findings = ([("commit message", f) for f in pii.scan_text(Path(args.message).read_text(encoding="utf-8", errors="replace"))]
+                        if args.message else pii.scan(staged=args.staged))
             for name, f in findings:
                 print(f"BLOCKED {name}: {f}")
             if findings:
                 print("Personal data must not be committed. Unstage the file (git restore --staged FILE) or remove "
                       "the value. Example IBANs DE89370400440532013000 and GB82WEST12345698765432 are allowed.")
                 return 1
-            print("pii-scan: no personal data found in " + ("staged" if args.staged else "tracked") + " files.")
+            print("pii-scan: no personal data found in " + ("the commit message." if args.message else ("staged" if args.staged else "tracked") + " files."))
+        elif args.cmd == "doctor":
+            from . import doctor
+            rows = doctor.run(PRIVATE.parent)
+            print("\n".join(f"{level}: {msg}" for level, msg in rows))
+            return 1 if any(level == "FIX" for level, _ in rows) else 0
         elif args.cmd == "figures-check":
             from . import figures
             from datetime import date

@@ -165,7 +165,13 @@ def scan(paths):
     out = {"certificates": [], "invoices": [], "skipped": []}
     for p in paths:
         p = Path(p)
-        words, text = _words(p)
+        try:
+            words, text = _words(p)
+        except ImportError:
+            raise
+        except Exception as err:  # damaged or password-protected file: skip it, read the others
+            out["skipped"].append(f"{p.name}: cannot be opened ({type(err).__name__}); damaged or password-protected?")
+            continue
         if not text.strip():
             out["skipped"].append(f"{p.name}: no text layer (a scan); use `extract` after redacting it")
         elif "Lohnsteuerbescheinigung" in text:
@@ -211,16 +217,18 @@ def fill_documents(docs_path, cert, year):
     if cert.get("tax_year") and int(cert["tax_year"]) != int(year):
         raise ValueError(f"The certificate is for {cert['tax_year']}, not {year}.")
     path = Path(docs_path)
-    existing = docmod.parse(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    existing = docmod.parse(path.read_text(encoding="utf-8-sig")) if path.is_file() else {}
     if existing.get("tax_year") and int(existing["tax_year"]) != int(year):
         raise ValueError(f"{path} is for tax year {existing['tax_year']}; run new-year first.")
+    if existing.get("certificates"):
+        raise ValueError(f"{path} holds several certificates; add the values by hand under the right '- employer:' line.")
     new = dict(cert["values"])
     new.pop("lohnersatz", None)
     for k in ("steuerklasse", "kinderfreibetraege"):
         if cert.get(k) is not None:
             new[k] = cert[k]
     new["tax_year"] = int(year)
-    lines = path.read_text(encoding="utf-8").split("\n") if path.is_file() else ["# Values from my documents"]
+    lines = path.read_text(encoding="utf-8-sig").split("\n") if path.is_file() else ["# Values from my documents"]
     filled, conflicts = [], []
     keyed = {}
     for i, line in enumerate(lines):

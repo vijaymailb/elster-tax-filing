@@ -60,7 +60,7 @@ class WiringTests(unittest.TestCase):
                 if "*" not in p:
                     self.assertTrue((ROOT / p).exists(), f"{f} mentions missing {p}")
         cli_src = text("taxhelper/cli.py")
-        for cmd in set(re.findall(r"python3? -m taxhelper ([a-z][\w-]*(?: [a-z]\w*)?)", text("README.md") + text("CLAUDE.md"))):
+        for cmd in set(re.findall(r"python3? -m taxhelper ([a-z][\w-]*(?: [a-z][\w-]*)?)", text("README.md") + text("CLAUDE.md"))):
             name = cmd.split()[-1] if cmd.startswith("calc ") else cmd.split()[0]
             self.assertIn(f'"{name}"', cli_src, f"documented command '{cmd}' is not in the CLI")
 

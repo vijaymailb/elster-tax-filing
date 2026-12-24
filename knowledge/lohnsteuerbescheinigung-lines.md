@@ -28,6 +28,6 @@ line into `kv_total` / `pv_total`. If you are voluntarily insured, the certifica
 share: leave `kv_employer` / `pv_employer` empty. `calc vorsorge` gives the right result in both cases. Never infer the
 insurance type; read which lines are filled. Status: unverified reading, ELSTER decides.
 
-Put the values once into `private/documents.md` (template: `templates/documents.template.md`), starting with `tax_year`, or let
+Put the values once into `private/documents.md` (template: `templates/documents.template.md`), starting with `tax_year` (several employers: one `- employer: name` line per certificate, main job first), or let
 `python -m taxhelper read-pdf --year Y --write-documents` fill the empty lines from the certificate printout (matched by label,
 never overwriting). `crosscheck`, `calc vorsorge --docs-file`, `calc commute --docs-file` and `summary` read it.

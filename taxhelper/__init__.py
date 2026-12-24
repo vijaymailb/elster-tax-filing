@@ -1,2 +1,2 @@
 """German tax helper: deterministic calculators, Claude-based document extraction, agent pipeline."""
-__version__ = "0.4.1"
+__version__ = "0.5.0"

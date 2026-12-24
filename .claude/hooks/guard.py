@@ -106,6 +106,8 @@ def leaks_private(cmd, proj):
             continue
         if any(inside(a) for a in plain):
             reads_private = True
+        if name in COPY and any(re.match(r"^(-[a-zA-Z]*t|--target-directory)", a) for a in args) and any(inside(a) for a in plain):
+            return "files from private/ must not be copied with -t; name the target last."
         if name in COPY and len(plain) > 1 and any(inside(a) for a in plain[:-1]) and not inside(plain[-1]):
             return "files from private/ must not be copied, moved or linked to another folder."
         if name in PACK and any(inside(a) for a in plain) and not all(inside(a) for a in plain):

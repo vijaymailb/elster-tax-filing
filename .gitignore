@@ -4,6 +4,15 @@ private/*
 *.pdf
 *.xlsx
 *.csv
+*.docx
+*.doc
+*.odt
+*.png
+*.jpg
+*.jpeg
+*.heic
+*.eml
+*.zip
 .env
 .DS_Store
 __pycache__/

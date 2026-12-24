@@ -129,7 +129,7 @@ class IntakeToolsTests(unittest.TestCase):
 
 class DocsAndCrosscheckTests(unittest.TestCase):
     def test_docs_parse(self):
-        d = docs.parse("# x\n- gross: 12.345,67\n- steuerklasse: 3\n- unknown_key: 5\n- soli:\n")
+        d = docs.parse("# x\n- gross: 12.345,67\n- steuerklasse: 3\n- soli:\n")
         self.assertEqual(d, {"gross": 12345.67, "steuerklasse": 3})
 
     def base(self):

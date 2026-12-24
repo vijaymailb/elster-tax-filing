@@ -14,7 +14,12 @@
     "https://www.gesetze-im-internet.de/solzg_1995/__3.html and __4.html (Soli 5.5%, max 11.9% of the excess over the Freigrenze; Freigrenze 20,350 / 40,700 for 2026). 2023-2025 Freigrenzen from https://finanztip.de/solidaritaetszuschlag/ (Steuerfortentwicklungsgesetz); one source gave 19,450 for 2025, so treat as reported.",
     "Kindergeld per month and Kinderfreibetrag (both parents, incl. Betreuungs-/Erziehungs-/Ausbildungsfreibetrag 2,928) per child: § 32 Abs. 6 and § 66 EStG; values not yet checked against the statute text, so treat as reported/unverified until verified.",
     "https://www.gesetze-im-internet.de/estg/__32.html and __66.html (read Dec 2026: Kinderfreibetrag 3,414 + 1,464 per parent, doubled for joint = 9,756; Kindergeld 259 per month). 2023 to 2025 values remain reported.",
-    "https://www.gesetze-im-internet.de/estg/__10.html (read Dec 2026: Vorsorge Abs. 1 Nr. 2, 3, 3a; Krankengeld reduction 4%; RV 100% from 2023 less employer share, Abs. 3 Satz 5 and 6; caps 2,800 / 1,900 per person, Abs. 4); __20.html Abs. 9 (Sparer-Pauschbetrag 1,000 / 2,000); __32d.html (25% flat rate on capital income, Abs. 4 review of withholding on application); __9.html Abs. 1 Nr. 4 Satz 5 (tax-free employer commute benefits reduce the Entfernungspauschale), Abs. 2 Satz 2 (public transport costs only if above the flat rate); __4.html Abs. 5 Nr. 6c (Tagespauschale 6 EUR per day, max 1,260 EUR, work mainly at home and no first workplace visited, or no other workplace available)."
+    "https://www.gesetze-im-internet.de/estg/__10.html (read Dec 2026: Vorsorge Abs. 1 Nr. 2, 3, 3a; Krankengeld reduction 4%; RV 100% from 2023 less employer share, Abs. 3 Satz 5 and 6; caps 2,800 / 1,900 per person, Abs. 4); __20.html Abs. 9 (Sparer-Pauschbetrag 1,000 / 2,000); __32d.html (25% flat rate on capital income, Abs. 4 review of withholding on application); __9.html Abs. 1 Nr. 4 Satz 5 (tax-free employer commute benefits reduce the Entfernungspauschale), Abs. 2 Satz 2 (public transport costs only if above the flat rate); __4.html Abs. 5 Nr. 6c (Tagespauschale 6 EUR per day, max 1,260 EUR, work mainly at home and no first workplace visited, or no other workplace available).",
+    "https://www.gesetze-im-internet.de/estg/__24b.html, __10.html, __33.html, __33b.html, __9.html (single-parent relief, childcare, school fees, medical costs, disability, care, second household; read 2026-12-24 for 2026)",
+    "https://www.steuerzahler.de/bayern/newsticker-archiv/newsticker/news/kinderbetreuungskosten-ab-2025-verstaerkt-absetzbar/ (childcare rule before and from 2025)",
+    "https://www.gesetze-im-internet.de/estg/__22.html, __9a.html and brkg_2005/__5.html (pension share, 102 EUR flat amount, union fees on top, km rates; read 2026-12-24)",
+    "https://www.lohnsteuer-kompakt.de/steuerwissen/doppelter-haushalt-im-ausland-2-000-euro-grenze-ab-2026/ (second home abroad: 2,000 EUR limit from 2026, no fixed limit before)",
+    "https://www.gesetze-im-internet.de/estg/__33a.html, __35a.html, __46.html (support per month, child in training away from home, household minijob, who must file; read 2026-12-24)"
   ],
   "years": {
     "2023": {
@@ -177,6 +182,226 @@
       "vorsorge_cap_without_subsidy": {
         "value": 2800,
         "status": "verified"
+      },
+      "filing_threshold_wage_replacement": {
+        "value": 410,
+        "status": "reported"
+      },
+      "childcare_rate": {
+        "value": 0.666667,
+        "status": "reported"
+      },
+      "childcare_max": {
+        "value": 4000,
+        "status": "reported"
+      },
+      "single_parent_relief": {
+        "value": 4260,
+        "status": "reported"
+      },
+      "single_parent_relief_extra_child": {
+        "value": 240,
+        "status": "reported"
+      },
+      "school_fee_rate": {
+        "value": 0.3,
+        "status": "reported"
+      },
+      "school_fee_max": {
+        "value": 5000,
+        "status": "reported"
+      },
+      "second_home_rent_max_month": {
+        "value": 1000,
+        "status": "reported"
+      },
+      "meal_full_day": {
+        "value": 28,
+        "status": "reported"
+      },
+      "meal_partial_day": {
+        "value": 14,
+        "status": "reported"
+      },
+      "disability_helpless": {
+        "value": 7400,
+        "status": "reported"
+      },
+      "disability_travel_general": {
+        "value": 900,
+        "status": "reported"
+      },
+      "disability_travel_severe": {
+        "value": 4500,
+        "status": "reported"
+      },
+      "care_grade_2": {
+        "value": 600,
+        "status": "reported"
+      },
+      "care_grade_3": {
+        "value": 1100,
+        "status": "reported"
+      },
+      "care_grade_4_5": {
+        "value": 1800,
+        "status": "reported"
+      },
+      "burden_step_1": {
+        "value": 15340,
+        "status": "reported"
+      },
+      "burden_step_2": {
+        "value": 51130,
+        "status": "reported"
+      },
+      "disability_20": {
+        "value": 384,
+        "status": "reported"
+      },
+      "disability_30": {
+        "value": 620,
+        "status": "reported"
+      },
+      "disability_40": {
+        "value": 860,
+        "status": "reported"
+      },
+      "disability_50": {
+        "value": 1140,
+        "status": "reported"
+      },
+      "disability_60": {
+        "value": 1440,
+        "status": "reported"
+      },
+      "disability_70": {
+        "value": 1780,
+        "status": "reported"
+      },
+      "disability_80": {
+        "value": 2120,
+        "status": "reported"
+      },
+      "disability_90": {
+        "value": 2460,
+        "status": "reported"
+      },
+      "disability_100": {
+        "value": 2840,
+        "status": "reported"
+      },
+      "burden_single_1": {
+        "value": 0.05,
+        "status": "reported"
+      },
+      "burden_single_2": {
+        "value": 0.06,
+        "status": "reported"
+      },
+      "burden_single_3": {
+        "value": 0.07,
+        "status": "reported"
+      },
+      "burden_splitting_1": {
+        "value": 0.04,
+        "status": "reported"
+      },
+      "burden_splitting_2": {
+        "value": 0.05,
+        "status": "reported"
+      },
+      "burden_splitting_3": {
+        "value": 0.06,
+        "status": "reported"
+      },
+      "burden_children_1_2_1": {
+        "value": 0.02,
+        "status": "reported"
+      },
+      "burden_children_1_2_2": {
+        "value": 0.03,
+        "status": "reported"
+      },
+      "burden_children_1_2_3": {
+        "value": 0.04,
+        "status": "reported"
+      },
+      "burden_children_3_1": {
+        "value": 0.01,
+        "status": "reported"
+      },
+      "burden_children_3_2": {
+        "value": 0.01,
+        "status": "reported"
+      },
+      "burden_children_3_3": {
+        "value": 0.02,
+        "status": "reported"
+      },
+      "second_home_rent_max_month_abroad": {
+        "value": 0,
+        "status": "reported"
+      },
+      "trip_km_car": {
+        "value": 0.3,
+        "status": "reported"
+      },
+      "trip_km_other": {
+        "value": 0.2,
+        "status": "reported"
+      },
+      "meal_cut_breakfast": {
+        "value": 0.2,
+        "status": "reported"
+      },
+      "meal_cut_main": {
+        "value": 0.4,
+        "status": "reported"
+      },
+      "alimony_max": {
+        "value": 13805,
+        "status": "reported"
+      },
+      "training_max": {
+        "value": 6000,
+        "status": "reported"
+      },
+      "pension_costs_pauschbetrag": {
+        "value": 102,
+        "status": "reported"
+      },
+      "union_fees_on_top": {
+        "value": 0,
+        "status": "reported"
+      },
+      "pension_share_2022": {
+        "value": 0.82,
+        "status": "verified"
+      },
+      "pension_share_2023": {
+        "value": 0.825,
+        "status": "verified"
+      },
+      "pension_share_2024": {
+        "value": 0.83,
+        "status": "verified"
+      },
+      "pension_share_2025": {
+        "value": 0.835,
+        "status": "verified"
+      },
+      "pension_share_2026": {
+        "value": 0.84,
+        "status": "verified"
+      },
+      "household_minijob_max_reduction": {
+        "value": 510,
+        "status": "reported"
+      },
+      "child_away_training": {
+        "value": 1200,
+        "status": "reported"
       }
     },
     "2024": {
@@ -339,6 +564,226 @@
       "vorsorge_cap_without_subsidy": {
         "value": 2800,
         "status": "verified"
+      },
+      "filing_threshold_wage_replacement": {
+        "value": 410,
+        "status": "reported"
+      },
+      "childcare_rate": {
+        "value": 0.666667,
+        "status": "reported"
+      },
+      "childcare_max": {
+        "value": 4000,
+        "status": "reported"
+      },
+      "single_parent_relief": {
+        "value": 4260,
+        "status": "reported"
+      },
+      "single_parent_relief_extra_child": {
+        "value": 240,
+        "status": "reported"
+      },
+      "school_fee_rate": {
+        "value": 0.3,
+        "status": "reported"
+      },
+      "school_fee_max": {
+        "value": 5000,
+        "status": "reported"
+      },
+      "second_home_rent_max_month": {
+        "value": 1000,
+        "status": "reported"
+      },
+      "meal_full_day": {
+        "value": 28,
+        "status": "reported"
+      },
+      "meal_partial_day": {
+        "value": 14,
+        "status": "reported"
+      },
+      "disability_helpless": {
+        "value": 7400,
+        "status": "reported"
+      },
+      "disability_travel_general": {
+        "value": 900,
+        "status": "reported"
+      },
+      "disability_travel_severe": {
+        "value": 4500,
+        "status": "reported"
+      },
+      "care_grade_2": {
+        "value": 600,
+        "status": "reported"
+      },
+      "care_grade_3": {
+        "value": 1100,
+        "status": "reported"
+      },
+      "care_grade_4_5": {
+        "value": 1800,
+        "status": "reported"
+      },
+      "burden_step_1": {
+        "value": 15340,
+        "status": "reported"
+      },
+      "burden_step_2": {
+        "value": 51130,
+        "status": "reported"
+      },
+      "disability_20": {
+        "value": 384,
+        "status": "reported"
+      },
+      "disability_30": {
+        "value": 620,
+        "status": "reported"
+      },
+      "disability_40": {
+        "value": 860,
+        "status": "reported"
+      },
+      "disability_50": {
+        "value": 1140,
+        "status": "reported"
+      },
+      "disability_60": {
+        "value": 1440,
+        "status": "reported"
+      },
+      "disability_70": {
+        "value": 1780,
+        "status": "reported"
+      },
+      "disability_80": {
+        "value": 2120,
+        "status": "reported"
+      },
+      "disability_90": {
+        "value": 2460,
+        "status": "reported"
+      },
+      "disability_100": {
+        "value": 2840,
+        "status": "reported"
+      },
+      "burden_single_1": {
+        "value": 0.05,
+        "status": "reported"
+      },
+      "burden_single_2": {
+        "value": 0.06,
+        "status": "reported"
+      },
+      "burden_single_3": {
+        "value": 0.07,
+        "status": "reported"
+      },
+      "burden_splitting_1": {
+        "value": 0.04,
+        "status": "reported"
+      },
+      "burden_splitting_2": {
+        "value": 0.05,
+        "status": "reported"
+      },
+      "burden_splitting_3": {
+        "value": 0.06,
+        "status": "reported"
+      },
+      "burden_children_1_2_1": {
+        "value": 0.02,
+        "status": "reported"
+      },
+      "burden_children_1_2_2": {
+        "value": 0.03,
+        "status": "reported"
+      },
+      "burden_children_1_2_3": {
+        "value": 0.04,
+        "status": "reported"
+      },
+      "burden_children_3_1": {
+        "value": 0.01,
+        "status": "reported"
+      },
+      "burden_children_3_2": {
+        "value": 0.01,
+        "status": "reported"
+      },
+      "burden_children_3_3": {
+        "value": 0.02,
+        "status": "reported"
+      },
+      "second_home_rent_max_month_abroad": {
+        "value": 0,
+        "status": "reported"
+      },
+      "trip_km_car": {
+        "value": 0.3,
+        "status": "reported"
+      },
+      "trip_km_other": {
+        "value": 0.2,
+        "status": "reported"
+      },
+      "meal_cut_breakfast": {
+        "value": 0.2,
+        "status": "reported"
+      },
+      "meal_cut_main": {
+        "value": 0.4,
+        "status": "reported"
+      },
+      "alimony_max": {
+        "value": 13805,
+        "status": "reported"
+      },
+      "training_max": {
+        "value": 6000,
+        "status": "reported"
+      },
+      "pension_costs_pauschbetrag": {
+        "value": 102,
+        "status": "reported"
+      },
+      "union_fees_on_top": {
+        "value": 0,
+        "status": "reported"
+      },
+      "pension_share_2022": {
+        "value": 0.82,
+        "status": "verified"
+      },
+      "pension_share_2023": {
+        "value": 0.825,
+        "status": "verified"
+      },
+      "pension_share_2024": {
+        "value": 0.83,
+        "status": "verified"
+      },
+      "pension_share_2025": {
+        "value": 0.835,
+        "status": "verified"
+      },
+      "pension_share_2026": {
+        "value": 0.84,
+        "status": "verified"
+      },
+      "household_minijob_max_reduction": {
+        "value": 510,
+        "status": "reported"
+      },
+      "child_away_training": {
+        "value": 1200,
+        "status": "reported"
       }
     },
     "2025": {
@@ -501,6 +946,226 @@
       "vorsorge_cap_without_subsidy": {
         "value": 2800,
         "status": "verified"
+      },
+      "filing_threshold_wage_replacement": {
+        "value": 410,
+        "status": "reported"
+      },
+      "childcare_rate": {
+        "value": 0.8,
+        "status": "reported"
+      },
+      "childcare_max": {
+        "value": 4800,
+        "status": "reported"
+      },
+      "single_parent_relief": {
+        "value": 4260,
+        "status": "reported"
+      },
+      "single_parent_relief_extra_child": {
+        "value": 240,
+        "status": "reported"
+      },
+      "school_fee_rate": {
+        "value": 0.3,
+        "status": "reported"
+      },
+      "school_fee_max": {
+        "value": 5000,
+        "status": "reported"
+      },
+      "second_home_rent_max_month": {
+        "value": 1000,
+        "status": "reported"
+      },
+      "meal_full_day": {
+        "value": 28,
+        "status": "reported"
+      },
+      "meal_partial_day": {
+        "value": 14,
+        "status": "reported"
+      },
+      "disability_helpless": {
+        "value": 7400,
+        "status": "reported"
+      },
+      "disability_travel_general": {
+        "value": 900,
+        "status": "reported"
+      },
+      "disability_travel_severe": {
+        "value": 4500,
+        "status": "reported"
+      },
+      "care_grade_2": {
+        "value": 600,
+        "status": "reported"
+      },
+      "care_grade_3": {
+        "value": 1100,
+        "status": "reported"
+      },
+      "care_grade_4_5": {
+        "value": 1800,
+        "status": "reported"
+      },
+      "burden_step_1": {
+        "value": 15340,
+        "status": "reported"
+      },
+      "burden_step_2": {
+        "value": 51130,
+        "status": "reported"
+      },
+      "disability_20": {
+        "value": 384,
+        "status": "reported"
+      },
+      "disability_30": {
+        "value": 620,
+        "status": "reported"
+      },
+      "disability_40": {
+        "value": 860,
+        "status": "reported"
+      },
+      "disability_50": {
+        "value": 1140,
+        "status": "reported"
+      },
+      "disability_60": {
+        "value": 1440,
+        "status": "reported"
+      },
+      "disability_70": {
+        "value": 1780,
+        "status": "reported"
+      },
+      "disability_80": {
+        "value": 2120,
+        "status": "reported"
+      },
+      "disability_90": {
+        "value": 2460,
+        "status": "reported"
+      },
+      "disability_100": {
+        "value": 2840,
+        "status": "reported"
+      },
+      "burden_single_1": {
+        "value": 0.05,
+        "status": "reported"
+      },
+      "burden_single_2": {
+        "value": 0.06,
+        "status": "reported"
+      },
+      "burden_single_3": {
+        "value": 0.07,
+        "status": "reported"
+      },
+      "burden_splitting_1": {
+        "value": 0.04,
+        "status": "reported"
+      },
+      "burden_splitting_2": {
+        "value": 0.05,
+        "status": "reported"
+      },
+      "burden_splitting_3": {
+        "value": 0.06,
+        "status": "reported"
+      },
+      "burden_children_1_2_1": {
+        "value": 0.02,
+        "status": "reported"
+      },
+      "burden_children_1_2_2": {
+        "value": 0.03,
+        "status": "reported"
+      },
+      "burden_children_1_2_3": {
+        "value": 0.04,
+        "status": "reported"
+      },
+      "burden_children_3_1": {
+        "value": 0.01,
+        "status": "reported"
+      },
+      "burden_children_3_2": {
+        "value": 0.01,
+        "status": "reported"
+      },
+      "burden_children_3_3": {
+        "value": 0.02,
+        "status": "reported"
+      },
+      "second_home_rent_max_month_abroad": {
+        "value": 0,
+        "status": "reported"
+      },
+      "trip_km_car": {
+        "value": 0.3,
+        "status": "reported"
+      },
+      "trip_km_other": {
+        "value": 0.2,
+        "status": "reported"
+      },
+      "meal_cut_breakfast": {
+        "value": 0.2,
+        "status": "reported"
+      },
+      "meal_cut_main": {
+        "value": 0.4,
+        "status": "reported"
+      },
+      "alimony_max": {
+        "value": 13805,
+        "status": "reported"
+      },
+      "training_max": {
+        "value": 6000,
+        "status": "reported"
+      },
+      "pension_costs_pauschbetrag": {
+        "value": 102,
+        "status": "reported"
+      },
+      "union_fees_on_top": {
+        "value": 0,
+        "status": "reported"
+      },
+      "pension_share_2022": {
+        "value": 0.82,
+        "status": "verified"
+      },
+      "pension_share_2023": {
+        "value": 0.825,
+        "status": "verified"
+      },
+      "pension_share_2024": {
+        "value": 0.83,
+        "status": "verified"
+      },
+      "pension_share_2025": {
+        "value": 0.835,
+        "status": "verified"
+      },
+      "pension_share_2026": {
+        "value": 0.84,
+        "status": "verified"
+      },
+      "household_minijob_max_reduction": {
+        "value": 510,
+        "status": "reported"
+      },
+      "child_away_training": {
+        "value": 1200,
+        "status": "reported"
       }
     },
     "2026": {
@@ -662,6 +1327,226 @@
       },
       "vorsorge_cap_without_subsidy": {
         "value": 2800,
+        "status": "verified"
+      },
+      "filing_threshold_wage_replacement": {
+        "value": 410,
+        "status": "verified"
+      },
+      "childcare_rate": {
+        "value": 0.8,
+        "status": "verified"
+      },
+      "childcare_max": {
+        "value": 4800,
+        "status": "verified"
+      },
+      "single_parent_relief": {
+        "value": 4260,
+        "status": "verified"
+      },
+      "single_parent_relief_extra_child": {
+        "value": 240,
+        "status": "verified"
+      },
+      "school_fee_rate": {
+        "value": 0.3,
+        "status": "verified"
+      },
+      "school_fee_max": {
+        "value": 5000,
+        "status": "verified"
+      },
+      "second_home_rent_max_month": {
+        "value": 1000,
+        "status": "verified"
+      },
+      "meal_full_day": {
+        "value": 28,
+        "status": "verified"
+      },
+      "meal_partial_day": {
+        "value": 14,
+        "status": "verified"
+      },
+      "disability_helpless": {
+        "value": 7400,
+        "status": "verified"
+      },
+      "disability_travel_general": {
+        "value": 900,
+        "status": "verified"
+      },
+      "disability_travel_severe": {
+        "value": 4500,
+        "status": "verified"
+      },
+      "care_grade_2": {
+        "value": 600,
+        "status": "verified"
+      },
+      "care_grade_3": {
+        "value": 1100,
+        "status": "verified"
+      },
+      "care_grade_4_5": {
+        "value": 1800,
+        "status": "verified"
+      },
+      "burden_step_1": {
+        "value": 15340,
+        "status": "verified"
+      },
+      "burden_step_2": {
+        "value": 51130,
+        "status": "verified"
+      },
+      "disability_20": {
+        "value": 384,
+        "status": "verified"
+      },
+      "disability_30": {
+        "value": 620,
+        "status": "verified"
+      },
+      "disability_40": {
+        "value": 860,
+        "status": "verified"
+      },
+      "disability_50": {
+        "value": 1140,
+        "status": "verified"
+      },
+      "disability_60": {
+        "value": 1440,
+        "status": "verified"
+      },
+      "disability_70": {
+        "value": 1780,
+        "status": "verified"
+      },
+      "disability_80": {
+        "value": 2120,
+        "status": "verified"
+      },
+      "disability_90": {
+        "value": 2460,
+        "status": "verified"
+      },
+      "disability_100": {
+        "value": 2840,
+        "status": "verified"
+      },
+      "burden_single_1": {
+        "value": 0.05,
+        "status": "verified"
+      },
+      "burden_single_2": {
+        "value": 0.06,
+        "status": "verified"
+      },
+      "burden_single_3": {
+        "value": 0.07,
+        "status": "verified"
+      },
+      "burden_splitting_1": {
+        "value": 0.04,
+        "status": "verified"
+      },
+      "burden_splitting_2": {
+        "value": 0.05,
+        "status": "verified"
+      },
+      "burden_splitting_3": {
+        "value": 0.06,
+        "status": "verified"
+      },
+      "burden_children_1_2_1": {
+        "value": 0.02,
+        "status": "verified"
+      },
+      "burden_children_1_2_2": {
+        "value": 0.03,
+        "status": "verified"
+      },
+      "burden_children_1_2_3": {
+        "value": 0.04,
+        "status": "verified"
+      },
+      "burden_children_3_1": {
+        "value": 0.01,
+        "status": "verified"
+      },
+      "burden_children_3_2": {
+        "value": 0.01,
+        "status": "verified"
+      },
+      "burden_children_3_3": {
+        "value": 0.02,
+        "status": "verified"
+      },
+      "second_home_rent_max_month_abroad": {
+        "value": 2000,
+        "status": "verified"
+      },
+      "trip_km_car": {
+        "value": 0.3,
+        "status": "verified"
+      },
+      "trip_km_other": {
+        "value": 0.2,
+        "status": "verified"
+      },
+      "meal_cut_breakfast": {
+        "value": 0.2,
+        "status": "verified"
+      },
+      "meal_cut_main": {
+        "value": 0.4,
+        "status": "verified"
+      },
+      "alimony_max": {
+        "value": 13805,
+        "status": "verified"
+      },
+      "training_max": {
+        "value": 6000,
+        "status": "verified"
+      },
+      "pension_costs_pauschbetrag": {
+        "value": 102,
+        "status": "verified"
+      },
+      "union_fees_on_top": {
+        "value": 1,
+        "status": "verified"
+      },
+      "pension_share_2022": {
+        "value": 0.82,
+        "status": "verified"
+      },
+      "pension_share_2023": {
+        "value": 0.825,
+        "status": "verified"
+      },
+      "pension_share_2024": {
+        "value": 0.83,
+        "status": "verified"
+      },
+      "pension_share_2025": {
+        "value": 0.835,
+        "status": "verified"
+      },
+      "pension_share_2026": {
+        "value": 0.84,
+        "status": "verified"
+      },
+      "household_minijob_max_reduction": {
+        "value": 510,
+        "status": "verified"
+      },
+      "child_away_training": {
+        "value": 1200,
         "status": "verified"
       }
     }

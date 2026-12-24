@@ -141,7 +141,7 @@ class NewYearTests(unittest.TestCase):
         (d / "inputs.md").write_text("- tax_year: 2025\n- office_days: 10\n")
         intake.new_year(2026, d)
         self.assertIn("office_days: 10", (d / "inputs.2025.md").read_text())
-        self.assertEqual(summary.parse_inputs((d / "inputs.md").read_text()), {"items": [], "support": [], "tax_year": 2026})
+        self.assertEqual(summary.parse_inputs((d / "inputs.md").read_text()), {"items": [], **{k: [] for k in summary.RECORDS}, "tax_year": 2026})
 
 
 class InvoiceTests(unittest.TestCase):

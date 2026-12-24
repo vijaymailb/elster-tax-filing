@@ -12,6 +12,23 @@ Status: partly read from statute texts (marked verified in `data/key_figures.jso
 | Sonderausgaben-Pauschbetrag | 36 EUR | 36 EUR | 36 EUR | 36 EUR | 72 EUR joint. Verified (§ 10c EStG) |
 | Home office flat rate | 6 EUR/day, max 1,260 EUR (210 days) | same | same | same | Reported. Conditions apply. (Before 2023: 5 EUR, 120 days) |
 | Commuting allowance (Entfernungspauschale) | 0.30 EUR/km first 20 km, 0.38 from km 21 | same | same | 0.38 EUR/km from km 1 | 0.30 for the first 20 km is reported. 0.38 from km 21 for 2023/2024 is from memory (not found in the sources checked); 2026 rule (0.38 EUR from km 1) verified in the current § 9 EStG text. Verify 2023 to 2025 |
+| Single-parent relief (§ 24b EStG) | 4,260 EUR + 240 EUR per further child | same | same | same | 2026 verified; 2023 to 2025 reported. One twelfth less per full month without the conditions |
+| Childcare costs, child under 14 (§ 10 Abs. 1 Nr. 5 EStG) | 2/3, max 4,000 EUR per child | same as 2023 | 80%, max 4,800 EUR per child | same as 2025 | 2026 verified; 2023 to 2025 reported. Invoice and bank transfer required |
+| School fees, recognised private school (§ 10 Abs. 1 Nr. 9 EStG) | 30%, max 5,000 EUR per child | same | same | same | 2026 verified; earlier reported. Not for boarding, care or meals |
+| Medical and similar costs: own burden (§ 33 Abs. 3 EStG) | in steps up to 15,340 / 51,130 / above: single 5/6/7%, joint 4/5/6%, 1 to 2 children 2/3/4%, 3 or more 1/1/2% | same | same | same | 2026 verified; earlier reported. Applied step by step (Federal Fiscal Court, reported) |
+| Disability allowance (§ 33b Abs. 3 EStG) | degree 20 to 100: 384, 620, 860, 1,140, 1,440, 1,780, 2,120, 2,460, 2,840 EUR; helpless or blind 7,400 EUR | same | same | same | 2026 verified; earlier reported. Travel flat rate 900 or 4,500 EUR (§ 33 Abs. 2a) |
+| Care allowance (§ 33b Abs. 6 EStG) | care grade 2: 600, 3: 1,100, 4 or 5: 1,800 EUR | same | same | same | 2026 verified; earlier reported. Shared between carers; no payment received for the care |
+| Second household in Germany (§ 9 Abs. 1 Nr. 5 EStG) | rent max 1,000 EUR per month; one trip home per week at the commute rate; meals 28 / 14 EUR per day for the first 3 months | same | same | same | 2026 verified; earlier reported |
+| Second household abroad, rent limit | no fixed limit, necessary costs | same | same | 2,000 EUR per month | 2026 verified (§ 9 Abs. 1 Nr. 5 EStG); earlier reported. In the JSON 0 means no fixed limit |
+| Business trips (§ 9 Abs. 1 Nr. 4a, Abs. 4a EStG, § 5 BRKG) | 0.30 EUR/km car, 0.20 other motor vehicle; meals 28 / 14 EUR in Germany; a meal provided cuts 20% (breakfast) or 40% (lunch, dinner) of the full rate | same | same | same | 2026 verified; earlier reported. Rates abroad: yearly BMF list |
+| Union fees (§ 9a Satz 3 EStG) | part of the Werbungskosten | same | same | on top of the Pauschbetrag | 2026 verified; earlier reported |
+| Alimony to a divorced or separated spouse (§ 10 Abs. 1a Nr. 1 EStG) | max 13,805 EUR plus their basic health and care insurance | same | same | same | 2026 verified; earlier reported. The recipient must agree and pays tax on it |
+| First training or degree (§ 10 Abs. 1 Nr. 7 EStG) | max 6,000 EUR per person | same | same | same | 2026 verified; earlier reported |
+| Taxable share of a state pension, by start year (§ 22 Nr. 1 EStG) | 2022: 82%, 2023: 82.5%, 2024: 83%, 2025: 83.5%, 2026: 84% | same | same | same | Verified. The tax-free amount in EUR is fixed in the year after the start |
+| Flat amount for pension and alimony income (§ 9a Satz 1 Nr. 3 EStG) | 102 EUR per person | same | same | same | 2026 verified; earlier reported |
+| Wage replacement, or other income without wage tax, above which filing is mandatory (§ 46 Abs. 2 Nr. 1 EStG) | 410 EUR per year | same | same | same | 2026 verified; earlier reported |
+| Household help in a minijob (§ 35a Abs. 1 EStG) | 20%, max 510 EUR off the tax | same | same | same | 2026 verified; earlier reported |
+| Adult child in training living away from home (§ 33a Abs. 2 EStG) | 1,200 EUR per year, one twelfth per month | same | same | same | 2026 verified; earlier reported. Half per parent if they file alone |
 | Tax filing costs fully as Werbungskosten (simplification) | up to 100 EUR per year | same | same | same | Reported (BMF letter of 21.12.2007 on Steuerberatungskosten); above that only the work-related part counts. Counted in the year paid |
 | Work equipment immediate write-off | up to 800 EUR net per item | same | same | same | Verified (§ 6 Abs. 2 EStG, applies via § 9) |
 | Commute cap without own car | 4,500 EUR per year | same | same | same | Verified (§ 9 Abs. 1 Nr. 4 EStG; higher if own car is used) |
@@ -33,7 +50,7 @@ These rows mirror `data/key_figures.json`, which the calculators use. Keep both 
 ## Earlier years
 - The calculators support 2023 to 2026. Tax year 2022 and earlier are not covered (for example the home office flat rate was 5 EUR for at most 120 days in 2022).
 - Rules that changed in 2025 and so differ for 2023/2024: maintenance paid abroad must be sent by bank transfer to the recipient's own account since 2025; before that, other payment methods needed strict proof.
-- Check which filing deadline applies to you: mandatory filers (for example Steuerklasse III/V) have the regular deadline, voluntary filers the 4-year window.
+- Check which filing deadline applies to you: mandatory filers (§ 46 EStG, for example both spouses with wages and Steuerklasse III/V) have the regular deadline, voluntary filers the 4-year window.
 
 ## Official sources to check
 - https://www.elster.de

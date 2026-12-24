@@ -37,7 +37,7 @@ Always check figures in key-figures.md. Keep proof for 1 year after receiving th
 - The calculator is an approximation of tariff income tax only (no Solidaritätszuschlag, Kirchensteuer or Progressionsvorbehalt). ELSTER's own calculation is authoritative.
 - Allowances double: Grundfreibetrag (24,192 EUR for 2025), Sonderausgaben-Pauschbetrag (72 EUR). The Arbeitnehmer-Pauschbetrag applies per person with wage income. A non-working spouse has no Werbungskosten.
 - Income of the spouse that is not taxed but raises your rate (Progressionsvorbehalt: e.g. Arbeitslosengeld, Elterngeld, Kurzarbeitergeld, Krankengeld) must be declared. Ask for it. Mini-jobs, small side income or interest of the spouse must also be declared.
-- Tax classes: with Steuerklasse III/V, or IV with Faktor, filing is generally mandatory (§ 46 EStG; verify), which makes the deadline binding. Joint filing is also the default if the couple makes no other choice (§ 26 Abs. 3 EStG; verify).
+- Duty to file (§ 46 Abs. 2 EStG): mandatory if both spouses had wages and one was in Steuerklasse V or VI, or both in IV with Faktor. Steuerklasse III with a spouse without wages is no reason by itself. Joint filing is also the default if the couple makes no other choice (§ 26 Abs. 3 EStG; verify).
 - In the return, both spouses' data go into the Hauptvordruck; each spouse with wage income gets their own Anlage N. Support for the spouse's own parents is claimed per person in Anlage Unterhalt like your own parents.
 
 ## Kinder (Anlage Kind)
@@ -54,3 +54,18 @@ Tax-free employer benefits for the commute (for example a Jobticket) reduce the 
 
 ## Capital income already taxed by a German bank
 Tax is withheld at 25% plus Soli. With the Sparer-Pauschbetrag (1,000 EUR, 2,000 EUR joint) unused, declaring the income in Anlage KAP can refund tax withheld (§ 32d Abs. 4 EStG). Needs the bank's Steuerbescheinigung. Foreign banks are out of scope.
+
+## Families, health and second household (figures in key-figures.md)
+- Entlastungsbetrag für Alleinerziehende (§ 24b EStG): child registered in the household, not eligible for Splitting, no other adult in the household. Use `calc family`.
+- Kinderbetreuungskosten (§ 10 Abs. 1 Nr. 5): child under 14 (or disabled before 25), invoice and bank transfer. Not for lessons, sport, leisure or meals.
+- Schulgeld (§ 10 Abs. 1 Nr. 9): recognised private school in the EU/EEA or a German school abroad; not for boarding, care or meals.
+- Krankheitskosten (§ 33): necessary, unreimbursed, with prescription or certificate; only the part above the zumutbare Belastung counts. Collect all receipts of a year. Use `calc medical`.
+- Behinderten-Pauschbetrag and Pflege-Pauschbetrag (§ 33b): official notice of the degree or care grade. A child's allowance can be transferred to the parents, half each by default. Use `calc disability`.
+- Doppelte Haushaltsführung (§ 9 Abs. 1 Nr. 5): own main home elsewhere with a share in the living costs, second home for work. Use `calc second-home`, also abroad (2,000 EUR per month from 2026; meal rates from the BMF list).
+- Reisekosten (§ 9 Abs. 1 Nr. 4a, 5a, Abs. 4a): trips away from home and the first workplace, minus tax-free employer payments. Log with date, place, reason and hours. Use `calc business-trip`.
+- Gewerkschaftsbeiträge: from 2026 on top of the Pauschbetrag (§ 9a Satz 3), so they count even with low other work costs.
+- Realsplitting (§ 10 Abs. 1a Nr. 1): alimony to a divorced or separated spouse; needs Anlage U signed by the recipient, who pays tax on it. Use `calc alimony`.
+- Erstausbildung (§ 10 Abs. 1 Nr. 7): first training or degree, max 6,000 EUR; a second training is Werbungskosten. Use `calc training`.
+
+## Statutory pension (Anlage R, § 22 Nr. 1)
+- The taxable share depends on the start year; the tax-free amount in EUR is fixed from the year after the start (last Steuerbescheid). Use `calc pension`. Company, civil-service, Riester, private and foreign pensions: refer to a professional.

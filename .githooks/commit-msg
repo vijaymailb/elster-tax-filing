@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks a commit message that contains what looks like a real Steuer-ID or IBAN.
+exec python3 -m taxhelper pii-scan --message "$1"
